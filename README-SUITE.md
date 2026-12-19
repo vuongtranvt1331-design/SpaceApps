@@ -1,4 +1,6 @@
-# SPACE-APP 44.83.0
+# SPACE-APP 44.83.1 hotfix
+
+[Tools · Tư thế bàn tay và thứ tự nạp](docs/architecture-delta-44.83.1.md)
 
 [Tools · Cò súng cao bồi, đua ngựa và âm thanh](docs/architecture-delta-44.83.0.md)
 

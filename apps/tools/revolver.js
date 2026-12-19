@@ -1,5 +1,21 @@
 // Pixel art for the head-on Western stage. The dial and both hands move on
 // separate layers. No game state, student data or sounds are owned by the art.
+const reloadTimes = {open:395, insert:940, withdraw:1310, shut:1630, rotate:1720, end:2480};
+const easeFrame=(t,start,end)=>{
+  const x=Math.max(0,Math.min(1,(t-start)/(end-start)));
+  return x*x*(3-2*x);
+};
+// The hand must clear the open cylinder before it swings home. Only the
+// latched cylinder turns. The visible loading slot never reveals the draw.
+export function revolverReload(t){
+  const {open,insert,withdraw,shut,rotate,end}=reloadTimes;
+  const opening=easeFrame(t,0,open)*(1-easeFrame(t,withdraw,shut));
+  const travel=1-easeFrame(t,open,insert-30)+easeFrame(t,insert+58,withdraw);
+  const spin=easeFrame(t,rotate,end);
+  const brass=t<insert?0:1-easeFrame(t,rotate+80,rotate+340);
+  return {opening,travel,spin,brass};
+}
+
 export function createRevolver(canvas, onCue) {
   const doc=canvas.ownerDocument, win=doc.defaultView;
   const reduced=win.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -10,8 +26,7 @@ export function createRevolver(canvas, onCue) {
   const pine='#104e5d', teal='#087d80';
   const leather='#b7623f', shade='#d58d52', sand='#efbb73', cream='#ffe5ab';
   const clamp=x=>Math.max(0,Math.min(1,x));
-  const smooth=x=>x*x*(3-2*x);
-  const range=(t,a,b)=>smooth(clamp((t-a)/(b-a)));
+  const range=easeFrame;
   const arc=(x,y,r,a)=>[round(x+r*Math.sin(a)),round(y-r*Math.cos(a))];
   const raw=(x,y)=>[round(x),round(y)];
   const X=160, M=42, C=80;
@@ -129,35 +144,44 @@ export function createRevolver(canvas, onCue) {
   });
   const foundation=sprite(W,H,g=>{
     const {p,l,screw,d}=tools(g);
-    // Turned rosewood butt and back strap.
-    p(wine,[-19,106,-23,130,-25,167,-21,175,21,175,25,167,23,130,19,106],2);
-    p(rust,[-17,108,-22,163,-15,168,18,168,21,139,14,110],1);
-    p(chestnut,[-11,125,-13,153,-18,163,-7,166,13,165,11,128]);
-    for(const side of [-1,1]){
-      l(orange,1,side*16,132,side*14,156,side*19,163);
-      l(wine,2,side*11,133,side*8,159,side*11,165);
-      l(gold,1,side*21,151,side*20,166);
-    }
-    p(pewter,[-24,164,-17,167,17,167,24,164,24,172,18,176,-18,176,-24,172],2);
-    l(silver,2,-21,167,-16,169,18,169,22,167);
+    // Behind the grip, the wrist approaches from below. Only the cuff and
+    // the outside edges of the palm peek out past the knuckles.
+    p(pine,[-37,120,-55,130,-62,153,-62,167,-51,175,36,175,49,163,49,146,38,123],2);
+    p(blue,[-60,155,-48,137,-29,150,34,131,48,149,45,165,36,174,-48,174,-60,166]);
+    p(teal,[-57,145,-51,133,-42,130,-50,158,-59,164]);
+    p(slate,[-56,163,-46,147,-48,169,-43,173,-50,172]);
+    l(gold,3,-49,131,-54,148,-50,162,-36,173);
+    l(honey,1,-47,132,-52,148,-48,161);
+    l(gold,2,44,141,39,155,25,171);
+    screw(-54,164,3);
+    screw(39,165,3);
+    // Broad thenar pad at screen right, narrowing into one raised thumb.
+    p(wine,[-43,114,-30,102,5,97,31,91,44,104,51,126,48,145,35,161,17,169,-23,166,-46,145],2);
+    p(leather,[-45,119,-38,110,30,104,45,109,50,130,46,143,33,157,16,164,-38,149]);
+    p(shade,[21,124,44,111,48,128,45,140,37,149,26,155,17,152]);
+    p(sand,[37,125,45,119,46,131,41,141,33,147,35,138]);
+    l(chestnut,2,26,129,30,136,28,146,21,153);
+    l(wine,2,21,150,27,153,36,150);
+    // Side of the thumb, bent gently back in towards the steel frame.
+    p(chestnut,[26,112,34,101,35,90,40,81,48,80,54,85,56,95,53,108,51,118,44,127,33,133,23,129],2);
+    p(shade,[32,110,38,98,39,86,43,82,48,82,53,87,54,94,51,106,49,116,43,123,36,126,29,124]);
+    p(sand,[43,83,48,83,52,88,52,94,49,100,43,98,41,91]);
+    p(sand,[37,107,44,101,50,105,48,113,43,120,34,123,31,120]);
+    l(cream,2,46,84,49,86,50,89);
+    l(cream,2,42,105,39,110,34,114);
+    l(wine,2,39,99,46,99,50,102);
+    l(leather,1,47,104,43,102,41,103);
+    l(chestnut,1,42,116,36,119,32,119);
+    l(wine,2,29,127,36,129,41,128);
+    // The butt is mostly hidden by the three curled fingers.
+    p(wine,[-19,106,-23,130,-23,166,-18,174,18,174,22,166,21,130,19,106],2);
+    p(rust,[-17,108,-19,163,-15,168,17,168,20,139,14,110],1);
+    l(gold,1,19,139,20,163);
+    p(pewter,[-22,165,-17,168,17,168,22,165,22,172,17,176,-17,176,-22,172],2);
+    l(silver,2,-20,168,-15,170,16,170,20,168);
     l(slate,2,-17,174,17,174);
-    p(gold,[-10,168,-7,165,7,165,10,168,9,174,-9,174],1);
-    l(honey,2,-6,167,6,167);
-    screw(0,170,2);
-    // Rear panel of the leather glove and blue gauntlet cuff.
-    p(pine,[38,107,53,103,67,111,77,136,81,165,71,174,42,174,26,162,31,131],2);
-    p(blue,[59,110,65,114,75,140,79,164,71,172,36,172,45,154]);
-    p(teal,[49,110,60,109,68,133,67,148,58,142]);
-    p(slate,[61,120,68,126,75,148,74,160,67,150]);
-    l(gold,3,52,110,60,130,61,151,50,163,36,168);
-    l(honey,1,52,109,59,130,60,145);
-    l(ink,2,67,122,70,145,65,158);
-    screw(70,159,3);
-    p(leather,[13,89,27,85,40,92,51,104,57,120,59,140,48,158,31,166,21,164,9,135],2);
-    p(shade,[36,97,43,98,51,112,56,132,46,146,34,152,24,137]);
-    p(sand,[47,109,51,121,53,132,48,127,43,117]);
-    l(chestnut,2,39,106,45,117,48,131,40,148);
-    l(wine,2,29,153,39,154,52,143);
+    p(gold,[-9,170,-6,168,6,168,9,170,8,175,-8,175],1);
+    screw(0,172,2);
     // Symmetric steel frame. The exposed opening is visible when the dial swings out.
     p(slate,[-20,14,-30,24,-32,41,-44,54,-48,72,-44,101,-32,111,-24,120,-23,124,
        23,124,24,120,32,111,44,101,48,72,44,54,32,41,30,24,20,14],2);
@@ -255,44 +279,75 @@ export function createRevolver(canvas, onCue) {
     l(silver,1,20,60,15,64,10,66);
   });
 
+  // Four fingers come from the viewer's left. The lower three wrap around
+  // the grip and stay planted when the index bends inside the guard.
+  const fingers=sprite(W,H,g=>{
+    const {p,l}=tools(g);
+    // Little finger. The shortest knuckle tucks under the ring finger.
+    p(wine,[-38,155,-31,151,2,152,11,155,14,161,11,167,3,170,-19,171,-32,168,-38,163],2);
+    p(leather,[-37,156,-30,153,6,154,12,160,10,165,3,167,-19,169,-31,166,-37,162]);
+    p(shade,[-36,157,-30,153,6,155,10,159,8,163,-7,164,-21,166,-30,164,-35,161]);
+    p(sand,[-34,157,-27,154,3,155,7,158,0,161,-13,160,-23,163,-31,161]);
+    l(cream,1,-31,158,-25,157,-21,157);
+    l(chestnut,2,-18,157,-20,161,-19,165);
+    l(leather,1,-3,157,0,160,0,164);
+    // Ring finger. Bent joint and pad sit higher on the left edge.
+    p(wine,[-45,144,-40,138,-27,137,9,139,16,144,17,150,12,155,-7,157,-27,159,-40,156,-45,151],2);
+    p(leather,[-44,144,-38,139,7,140,14,144,16,149,10,154,-11,155,-26,157,-39,154,-44,150]);
+    p(shade,[-43,145,-37,139,-26,140,7,142,13,145,13,150,7,152,-14,153,-26,155,-38,152,-42,149]);
+    p(sand,[-41,145,-35,140,-26,141,8,143,11,146,7,149,-12,149,-23,151,-32,152,-40,149]);
+    p(cream,[-39,145,-34,142,-27,143,-30,145,-36,147]);
+    l(cream,1,-18,144,-9,144,-4,145);
+    l(chestnut,2,-23,143,-26,148,-24,153);
+    l(leather,1,-21,145,-23,148,-22,150);
+    l(chestnut,1,-6,144,-3,148,-4,153);
+    l(wine,1,10,152,13,149);
+    // Middle finger, braced directly underneath the trigger guard.
+    p(wine,[-48,128,-42,121,-26,120,-13,123,11,126,18,131,19,137,13,143,-1,144,-19,142,-34,144,-44,141,-48,136],2);
+    p(leather,[-47,129,-40,122,-28,121,-9,126,12,128,17,132,17,137,11,141,1,142,-20,140,-34,142,-44,139,-47,135]);
+    p(shade,[-46,129,-40,123,-27,123,-15,126,9,128,16,132,14,138,0,140,-19,137,-33,140,-43,137,-46,134]);
+    p(sand,[-44,129,-38,124,-27,124,-9,128,7,130,11,133,5,136,-18,134,-34,137,-43,134]);
+    p(cream,[-43,130,-37,126,-29,126,-32,129,-40,132]);
+    l(chestnut,2,-26,126,-29,131,-27,137);
+    l(leather,1,-23,128,-25,131,-24,134);
+    l(cream,1,-22,130,-17,130,-13,132);
+    l(chestnut,2,-8,135,-7,139);
+    l(wine,1,-42,136,-36,139,-32,139);
+  });
   const gestures=[];
   function grip(pull){
+    ctx.drawImage(fingers,0,0);
     const k=round(pull*8);
-    if(!gestures[k]){
-      gestures[k]=sprite(100,72,g=>paintGrip(g,k/8));
-    }
-    ctx.drawImage(gestures[k],X-29,106);
+    if(!gestures[k])gestures[k]=sprite(80,50,g=>paintGrip(g,k));
+    ctx.drawImage(gestures[k],X-54,96);
   }
-  function paintGrip(g,pull){
-    const {p,l}=tools(g,(x,y)=>raw(29+x,y-106));
-    // The index finger wraps into the guard from the right.
-    const u=2-round(pull*8),v=130-round(pull*7);
-    p(gold,[-4,110,5,110,4,v-4,u+3,v+6,u-4,v+9,u-8,v+6,u-4,v+3],1);
-    l(ivory,1,-2,116,-1,v+2,u-4,v+6);
-    p(leather,[47,110,54,119,54,133,42,145,24,145,12,v+8,u+1,v+5,u-1,v,u+2,v-6,u+11,v-9,31,115,37,110],2);
-    p(shade,[50,116,52,124,47,134,41,138,30,139,u+4,v+3,u,v,u+4,v-6,u+14,v-8,33,116,42,113]);
-    p(sand,[48,116,50,122,41,132,32,130,20,v-3,u+4,v-1,u+5,v-5,u+12,v-7,33,118,40,113]);
-    l(cream,2,42,114,36,116,31,120);
-    l(wine,2,28,119,24,125,24,131);
-    l(chestnut,2,u+13,v-6,u+10,v-3,u+10,v);
-    for(const [x,y,w] of [[-14,152,48],[-19,140,56]]){
-      p(chestnut,[x,y+4,x+7,y-1,x+36,y,x+w,y+5,x+w+1,y+11,x+w-6,y+16,x+5,y+15,x,y+10],1);
-      p(shade,[x+1,y+5,x+6,y,x+34,y+1,x+w,y+5,x+w-4,y+11,x+9,y+12,x+3,y+10]);
-      p(sand,[x+3,y+4,x+9,y,x+34,y+1,x+w-6,y+5,x+33,y+7,x+8,y+8]);
-      l(cream,1,x+9,y+2,x+25,y+2);
-      l(chestnut,1,x+16,y+3,x+13,y+7,x+13,y+11);
-      l(wine,1,x+31,y+4,x+33,y+8,x+32,y+11);
-      l(leather,1,x+28,y+3,x+30,y+6);
-    }
-    // Foreground edge of the trigger guard.
-    l(ink,9,-17,112,-19,133,-14,142,-7,145,7,145,15,141,18,132);
-    l(blue,6,-17,112,-19,133,-14,142,-7,145,7,145,15,141,18,132);
-    l(pewter,4,-18,115,-19,133,-14,141,-7,144,7,144,14,140,18,132);
-    l(silver,2,-18,116,-18,132,-13,140,-6,143,6,143);
-    l(frost,1,-18,126,-18,132,-16,135);
-    l(gold,2,-15,116,-15,131,-11,138,-5,141,7,141,14,137);
+  function paintGrip(g,k){
+    const {p,l}=tools(g,(x,y)=>raw(54+x,y-96));
+    // One joint stays over the other knuckles. The fingertip and trigger
+    // recede together in the darker opening, behind the front of the guard.
+    const u=round(k*.5),v=126-round(k*.375);
+    p(blue,[-17,110,17,110,19,125,15,135,8,140,-10,140,-18,131],2);
+    p(bore,[-15,114,15,114,15,130,9,136,-9,136,-15,129]);
+    p(chestnut,[2,111,10,110,u+9,v-3,u+7,v+3,u+2,v+6,u-4,v+6,u,v],1);
+    p(gold,[2,113,8,113,u+7,v-3,u+5,v+2,u+1,v+5,u-2,v+5,u,v]);
+    l(ivory,1,5,116,u+5,v-3,u+3,v+1,u,v+4);
+    p(wine,[-49,113,-43,105,-35,102,-24,106,-12,114,u-5,v-7,u,v-4,u+1,v+2,u-3,v+6,u-9,v+7,-24,126,-34,124,-42,126,-49,121],2);
+    p(leather,[-48,114,-42,106,-35,104,-25,107,-11,116,u-5,v-6,u,v-3,u,v+2,u-4,v+5,u-10,v+5,-28,122,-42,124,-48,120]);
+    p(shade,[-47,113,-41,107,-35,105,-25,109,-12,117,u-5,v-5,u-1,v-2,u-2,v+2,u-7,v+3,-26,120,-34,121,-42,122,-47,118]);
+    p(sand,[-46,113,-39,107,-33,107,-22,113,-12,118,u-6,v-5,u-3,v-2,u-7,v,-25,117,-35,119,-44,118]);
+    l(cream,2,-44,113,-39,109,-35,109);
+    l(cream,1,-27,112,-22,115);
+    l(chestnut,2,-29,109,-32,115,-32,119);
+    l(leather,1,-26,112,-29,118);
+    l(chestnut,1,u-10,v-4,u-12,v,u-11,v+4);
+    // The front edge frames the curled index without covering its knuckle.
+    l(ink,8,-17,112,-18,127,-14,135,-8,138,8,138,15,134,18,127,17,112);
+    l(blue,6,-17,112,-18,127,-14,135,-8,138,8,138,15,134,18,127,17,112);
+    l(pewter,4,-17,113,-18,127,-14,134,-8,137,8,137,14,134,17,127,17,114);
+    l(silver,2,-17,115,-17,127,-13,133,-7,136,7,136);
+    l(frost,1,-17,123,-17,127,-15,130);
+    l(gold,1,-14,114,-14,127,-10,132,-6,134,7,134,13,130,14,120);
   }
-
   // The hinge has a fixed pivot. The cylinder centre moves on a single arc,
   // so the connecting arm, hole and hand can share exact coordinates.
   const hinge=[X-48,112], armLength=Math.hypot(48,32), rest=Math.atan2(48,32);
@@ -364,19 +419,16 @@ export function createRevolver(canvas, onCue) {
   });
 
   const alignment=s=>s.phase==='picked'?s.target:s.opened-1;
-  function wheel(state,t,opening,rotation,reloading){
-    const {slots,target}=state;
+  function wheel(state,t,rotation,reload){
+    const {slots}=state;
+    const opening=reload?.opening??0;
     const a=rest-opening*2.20;
     const [x,y]=arc(...hinge,armLength,a);
     const n=tau/slots, r=Math.min(10,Math.floor(24*Math.sin(Math.PI/slots)-1));
     const zoom=1+opening*.16;
-    // At full extension, the selected well is nearest the loading hand.
-    // Its location is concealed again during the shuffle, before the frame closes.
-    const swing=range(t,0,395);
-    const loadAngle=2.78;
-    const loadOffset=loadAngle-n*(alignment(state)-target);
-    const spin=range(t,1220,1830);
-    if(reloading)rotation=loadOffset*swing+(3*tau-loadOffset)*spin;
+    const loadSlot=Math.floor(slots/2);
+    const loadAngle=n*loadSlot;
+    if(reload)rotation=tau*reload.spin;
     if(opening>0)crane(x,y);
     ctx.save();
     ctx.translate(x,y);
@@ -384,11 +436,14 @@ export function createRevolver(canvas, onCue) {
     ctx.drawImage(drum,-48,-48);
     // Stable angular order prevents one-pixel rounding changes after a full turn.
     for(let position=0;position<slots;position++){
-      const i=(alignment(state)-position+slots)%slots;
       const angle=n*position+rotation;
       const [u,v]=arc(0,0,24,angle);
       ctx.drawImage(chamber(r),u-14,v-14);
-      if(reloading&&i===target&&t>=940&&t<1550)cap(u,v,r-1);
+      if(position===loadSlot && reload?.brass){
+        ctx.globalAlpha=reload.brass;
+        cap(u,v,r-1);
+        ctx.globalAlpha=1;
+      }
       const gap=angle+n*.5;
       const notch=arc(0,0,34,gap);
       path(ctx,[arc(0,0,31,gap),notch],ink,3);
@@ -396,20 +451,25 @@ export function createRevolver(canvas, onCue) {
       disk(ctx,...arc(0,0,17,gap),1,steel[4]);
     }
     // The witness mark moves with the dial, even when every well is empty.
-    if(!reloading||t>1900){
-      const mark=Math.PI+n*state.opened+rotation;
-      path(ctx,[arc(0,0,35,mark-.05),arc(0,0,35,mark+.05)],chestnut,3);
-      path(ctx,[arc(0,0,35,mark-.05),arc(0,0,35,mark+.05)],honey,2);
+    const mark=Math.PI+n*state.opened+rotation;
+    if(reload?.spin>0 && reload.spin<1){
+      const tail=.58*Math.sin(Math.PI*reload.spin);
+      for(let i=0;i<9;i++){
+        path(ctx,[arc(0,0,35,mark-tail*i/9),arc(0,0,35,mark-tail*(i+1)/9)],brass[6-(i>>1)],2);
+      }
     }
+    ctx.globalAlpha=1-opening;
+    path(ctx,[arc(0,0,35,mark-.05),arc(0,0,35,mark+.05)],chestnut,3);
+    path(ctx,[arc(0,0,35,mark-.05),arc(0,0,35,mark+.05)],honey,2);
     ctx.restore();
-    if(reloading&&t>=385&&t<1330){
-      const travel=1-range(t,385,910)+range(t,998,1330);
-      const seat=range(t,755,940);
+    if(reload&&t>=reloadTimes.open&&t<reloadTimes.withdraw){
+      const {travel}=reload;
+      const seat=range(t,755,reloadTimes.insert);
       const [u,v]=arc(0,0,24,loadAngle);
       const px=round(x+u*zoom),py=round(y+v*zoom);
       const handX=round(px-travel*106), handY=round(py+travel*77);
       ctx.drawImage(loader,handX-88,handY-29);
-      if(t<940){
+      if(t<reloadTimes.insert){
         const tube=round(16*(1-seat)),width=round(13+(r-1-13)*seat);
         if(tube){
           const {l}=tools(ctx,raw),u=handX+tube,v=handY-tube;
@@ -489,18 +549,18 @@ export function createRevolver(canvas, onCue) {
     const kick=fired?(1-range(t,510,752))*(hit?1:.28):0;
     const cock=draw?range(elapsed,0,220)*(1-range(t,451,510)):0;
     const pull=draw?range(t,318,465)*(1-range(t,560,817)):0;
-    const open=spin?range(elapsed,0,395)*(1-range(elapsed,1770,2090)):0;
+    const reload=spin?revolverReload(elapsed):null;
     const turn=draw?range(elapsed,40,state.mode==='quick'?1390:374):0;
     const rotation=fired?0:distance*turn;
-    const snap=spin&&elapsed>2090?Math.sin((elapsed-2090)/27)*(1-range(elapsed,2090,2280)):0;
-    const slide=round(snap*3);
+    const latch=elapsed-reloadTimes.shut;
+    const slide=spin&&latch>=0?round(2*Math.sin(latch/17)*(1-range(latch,0,90))):0;
     ctx.clearRect(0,0,W,H);
     ctx.save();
     ctx.translate(slide,0);
     ctx.drawImage(spur,X-22,3+round(cock*11));
     ctx.drawImage(foundation,0,0);
     grip(pull);
-    wheel(state,elapsed,open,rotation,spin);
+    wheel(state,elapsed,rotation,reload);
     ctx.save();
     const zoom=1+kick*.29;
     ctx.translate(X,1);
@@ -519,7 +579,8 @@ export function createRevolver(canvas, onCue) {
       }
     }
   }
-  const spinCues=[[0,'open'],[940,'insert'],...[1250,1310,1370,1450,1550,1670].map(t=>[t,'ratchet']),[2080,'snap']];
+  const spinCues=[[0,'open'],[reloadTimes.insert,'insert'],[reloadTimes.shut,'snap'],
+    ...[116,233,325,410,502,644].map(offset=>[reloadTimes.rotate+offset,'ratchet'])];
   let frame=null, finish, destroyed=false;
   function show(state){
     finish?.(false);
@@ -530,7 +591,7 @@ export function createRevolver(canvas, onCue) {
     if(destroyed)return Promise.resolve();
     const spin=kind==='spin', quick=!spin&&after.mode==='quick';
     const outcome=after.phase==='picked'?'pop':'click';
-    const duration=spin?2280:quick?1860:860;
+    const duration=spin?reloadTimes.end:quick?1860:860;
     const delay=quick?1000:0;
     const ticks=quick?[100,162,232,310,400,505,630,765,916,1085,1290]:[250];
     const cues=spin?spinCues:[[0,'cock'],...ticks.map(t=>[t,'ratchet']),[445+delay,'trigger'],[510+delay,outcome]];
@@ -559,7 +620,8 @@ export function createRevolver(canvas, onCue) {
         const elapsed=Math.max(0,now-start);
         if(elapsed>=duration||reduced?.matches)return finish(true);
         while(next<cues.length&&elapsed>=cues[next][0])cue(cues[next++][1]);
-        const state=(spin?elapsed>=1:elapsed>=510+delay)?after:before;
+        // Reset the old index mark only once it is out of view.
+        const state=elapsed>=(spin?reloadTimes.open:510+delay)?after:before;
         render(state,elapsed,kind,distance);
         frame=win.requestAnimationFrame(step);
       }

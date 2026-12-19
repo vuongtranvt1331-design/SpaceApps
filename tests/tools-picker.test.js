@@ -4,12 +4,30 @@ import {Script} from 'node:vm';
 import {JSDOM} from 'jsdom';
 import {standalone} from '../tools/export-tools.mjs';
 import {advance, createRound, parseNames} from '../apps/tools/picker.js';
+import {revolverReload} from '../apps/tools/revolver.js';
 
 const first = () => 0;
 const last = () => 0.999999;
 const draw = state => advance(state, {type:'draw'}, last);
 const answer = (state, at = 123) => advance(state, {type:'confirm', at}, first);
 const roster = n => Array.from({length:n}, (_, i) => 'Student ' + (i + 1));
+
+test('Reload seats the round, clears the loading hand, latches, then turns once', () => {
+  const frames=Array.from({length:3001},(_,ms)=>revolverReload(ms));
+  const inserted=frames.findIndex(f=>f.brass>0);
+  assert.ok(inserted>0);
+  assert.deepEqual(frames[inserted],{opening:1,travel:0,spin:0,brass:1});
+  const closed=frames.findIndex((f,i)=>i>inserted && f.opening===0);
+  const spinning=frames.findIndex(f=>f.spin>0);
+  assert.ok(closed>inserted && spinning>closed);
+  assert.equal(frames[closed].brass,1);
+  for(const [i,f] of frames.entries()){
+    if(f.travel<1)assert.equal(f.opening,1,'hand withdrawn before closing');
+    if(f.opening>0)assert.equal(f.spin,0,'no turn outside the frame');
+    if(i)assert.ok(f.spin>=frames[i-1].spin,'turn moves in one direction');
+  }
+  assert.deepEqual(frames.at(-1),{opening:0,travel:1,spin:1,brass:0});
+});
 
 test('Revolver uses one concealed chamber and reloads without erasing answer history', () => {
   let s=createRound(['An','Bình','Chi'],{mode:'revolver',slots:3},last);

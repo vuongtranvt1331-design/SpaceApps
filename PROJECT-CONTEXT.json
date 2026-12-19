@@ -19,7 +19,7 @@
     "recent_space_game": "docs/architecture-delta-44.43.0.md",
     "checks": "package.json",
     "build": "tools/build-suite.py",
-    "recent_suite_update": "docs/architecture-delta-44.83.0.md"
+    "recent_suite_update": "docs/architecture-delta-44.83.1.md"
   },
   "routes": {
     "LexicalSpace | học từ, thư viện, hồ sơ": [
@@ -218,13 +218,19 @@
     "SPACE-APP mở trực tiếp từ chín thẻ, bỏ hàng nút lặp. Biểu trưng 8-bit mới cho LexicalSpace và Companion. Phiếu trả lời Listening thu gọn trên điện thoại."
   ],
   "checkpoint": {
-    "version": "44.83.0",
+    "version": "44.83.1",
     "release_date": "2026-12-20",
-    "cache": "9ede872664b43b",
-    "validation": "299/299 kiểm thử đạt. Đã kiểm tra bản HTML ngoại tuyến ở 13 kích thước, điều hướng qua SPACE-APP, bộ nhớ đệm, âm lượng, giảm chuyển động, thao tác bốn chế độ với lớp 15 bạn, lưu thứ hạng khi tải lại và phục hồi kết quả trên di động.",
+    "cache": "e82697ad96f5e3",
+    "validation": "300/300 kiểm thử đạt. Kiểm tra 54 tổ hợp vị trí nạp ở 2–10 nấc trong Chromium, hoạt ảnh và âm thanh, giảm chuyển động, 13 kích thước bản HTML độc lập, mở từ SPACE-APP và chạy ngoại tuyến ở giao diện di động.",
     "deployment": "GitHub Pages · SpaceApps · main"
   },
   "recent_changes": [
+    {
+      "version": "44.83.1",
+      "scope": "Tools · Sửa tư thế tay và hoạt ảnh nạp",
+      "note": "Vẽ lại bàn tay cầm súng nhìn chính diện. Ổ đạn đóng vào thân trước khi xoay. Tiếng chốt và tiếng xoay khớp với thứ tự mới.",
+      "source": "docs/architecture-delta-44.83.1.md"
+    },
     {
       "version": "44.83.0",
       "scope": "Tools · Cao bồi và đua ngựa",
@@ -248,12 +254,6 @@
       "scope": "Trang chính và bài tập Test",
       "note": "SPACE-APP mở từ biểu tượng đã cài và cho chọn hồ sơ. Test tách bài đọc độc lập, khóa theo hạn, lưu tiến độ trong khi làm và mở lại đúng vị trí.",
       "source": "docs/architecture-delta-44.80.0.md"
-    },
-    {
-      "version": "44.79.0",
-      "scope": "Test · đề IELTS và đồng bộ kết quả",
-      "note": "Test nhận đề IELTS Reading và Listening trong một tệp cho mỗi đề. Học viên điền trực tiếp, xem lại từng lần nộp và đồng bộ kết quả của hồ sơ có tên lên Firestore.",
-      "source": "docs/architecture-delta-44.79.0.md"
     }
   ]
 }
