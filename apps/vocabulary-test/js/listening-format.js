@@ -26,6 +26,9 @@ export function readPackage(raw, openQuiz) {
   }
   if (!isText(data?.title) || !Array.isArray(data.tracks) || !data.tracks.length || data.tracks.length > 80)
     fail('Chọn tệp bài nghe HTML, JSON hoặc tệp trắc nghiệm JSON do giáo viên gửi.');
+  const {durationMinutes = 30} = data;
+  if (!Number.isInteger(durationMinutes) || durationMinutes < 1 || durationMinutes > 180)
+    fail('Thời lượng bài nghe phải là số phút nguyên từ 1 đến 180.');
   let total = 0, keyed = 0, chars = 0;
   const tracks = data.tracks.map((t, i) => {
     const prefix = 'Phần ' + (i + 1) + ' · ';
@@ -65,7 +68,7 @@ export function readPackage(raw, openQuiz) {
     const slide = Number.isInteger(t.slide) ? t.slide : null;
     return {title, name, slide, intro, tip, tipTitle, questions, parts, mime, sound:t.sound};
   });
-  return {title:data.title.trim(), tracks, total, keyed};
+  return {title:data.title.trim(), durationMinutes, tracks, total, keyed};
 }
 
 export function mark(q, response) {

@@ -7,6 +7,7 @@ const read = path => readFile(new URL('../apps/vocabulary-test/' + path, import.
 const html = await read('../companion/index.html');
 const studentHtml = await read('index.html');
 const common = await read('js/test-tools.js');
+const studentRecords = await read('js/test-records.js');
 const script = await read('js/exam.js');
 const appearance = await read('../../js/features/appearance.js');
 const bank = JSON.parse(await read('assets/internet-tmdt.json'));
@@ -28,6 +29,7 @@ async function open(t, {student=false,saved, profile='test', fail=false, seed=12
   w.fetch = async path => ({ok:!fail, json:async () => path.includes('internet-tmdt') ? bank : vocab});
   w.Math.random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   w.eval(common);
+  if (student) w.eval(studentRecords);
   w.eval(script);
   await settle();
   const snapshot = () => {
@@ -398,23 +400,77 @@ test('Companion keeps a learner underline when changing questions and resuming',
   assert.equal(restored.d.querySelectorAll('#qPromptText .marked').length,1);
 });
 
-test('Test clears the last quiz when a new assignment is selected and retains the time choice',async t=>{
+test('Test locks the duration from the assignment and resets it on a new upload',async t=>{
   const {el,d,w}=await open(t,{student:true});
-  el('durationSelect').value='custom';
-  el('durationSelect').onchange();
-  el('customMinutes').value='30';
-  d.dispatchEvent(new w.CustomEvent('test:quiz-file',{detail:{quiz:{questions:[vocab.questions[0]]},name:'quiz.json'}}));
+  assert.equal(el('durationSelect'),null);
+  assert.equal(el('customMinutes'),null);
+  d.dispatchEvent(new w.CustomEvent('test:quiz-file',{detail:{quiz:{durationMinutes:12,questions:[vocab.questions[0]]},name:'quiz.json'}}));
   await settle();
   assert.equal(el('btnStart').hidden,false);
+  assert.equal(el('timeValue').textContent,'12 phút');
   d.dispatchEvent(new w.Event('test:reset'));
   assert.equal(el('btnStart').hidden,true);
-  assert.equal(el('customMinutes').value,'30');
-  assert.equal(el('timeValue').textContent,'Không giới hạn');
+  assert.equal(el('timeValue').textContent,'Theo tệp đề');
+});
+
+const history = (w,profile='test') => JSON.parse(w.localStorage.getItem('spacesuite:test-history:v1:'+JSON.stringify(profile))||'[]');
+function visibility(w,d,hidden) {
+  Object.defineProperty(d,'visibilityState',{configurable:true,value:hidden?'hidden':'visible'});
+  d.dispatchEvent(new w.Event('visibilitychange'));
+}
+function uploadQuiz({w,d},draftKey='fixture-draft') {
+  const quiz={testTitle:'Unit 4',durationMinutes:2,questions:[vocab.questions[0]]};
+  d.dispatchEvent(new w.CustomEvent('test:quiz-file',{detail:{quiz,name:'q.json',draftKey}}));
+}
+test('Test tracks hidden intervals once, records submission time and keeps separate retries',async t=>{
+  const ui=await open(t,{student:true});
+  const {el,d,w}=ui;
+  let now=1700000000000;
+  w.Date.now=()=>now;
+  uploadQuiz(ui);
+  el('btnStart').click();
+  assert.equal(el('timerDigits').textContent,'02:00');
+  el('optionsGrid').querySelector('[value="'+vocab.questions[0].correctAnswer+'"]').click();
+  w.dispatchEvent(new w.Event('blur'));
+  visibility(w,d,true); visibility(w,d,true); w.dispatchEvent(new w.Event('pagehide'));
+  now+=32000;
+  visibility(w,d,false); w.dispatchEvent(new w.Event('pageshow'));
+  assert.equal(el('timerDigits').textContent,'01:28');
+  el('btnOpenSubmitModal').click();el('btnConfirmFinalSubmit').click();
+  const [row]=history(w);
+  assert.deepEqual([row.grade,row.elapsed,row.finished,row.leaves,row.returns,row.timeout],[10,32,now,1,1,false]);
+  assert.equal(history(w,'other').length,0);
+  assert.equal(w.localStorage.getItem('fixture-draft'),null);
+  assert.match(el('historyList').textContent,/Unit 4/);
+  assert.match(el('resultRecord').textContent,/Rời bài 1 lần/);
+  visibility(w,d,true); visibility(w,d,false);
+  el('btnRestartExam').click();
+  visibility(w,d,true);
+  now+=150000;
+  visibility(w,d,false);
+  const rows=history(w);
+  assert.equal(rows.length,2);
+  assert.deepEqual([rows[0].leaves,rows[0].returns,rows[0].elapsed,rows[0].timeout,rows[0].finished],[1,0,120,true,now-30000]);
+  assert.equal(rows[1].id,row.id);
+});
+test('a quiz resumes with the original deadline, answers and departure count',async t=>{
+  const a=await open(t,{student:true}),b=await open(t,{student:true});
+  a.w.Date.now=()=>1700000000000;
+  uploadQuiz(a);
+  a.el('btnStart').click();a.el('optionsGrid').firstElementChild.click();
+  a.w.dispatchEvent(new a.w.Event('pagehide'));
+  b.w.localStorage.setItem('fixture-draft',a.w.localStorage.getItem('fixture-draft'));
+  b.w.Date.now=()=>1700000061000;
+  uploadQuiz(b);
+  assert.equal(b.el('timerDigits').textContent,'00:59');
+  assert.equal(b.el('optionsGrid').firstElementChild.getAttribute('aria-pressed'),'true');
+  b.el('btnOpenSubmitModal').click();b.el('btnConfirmFinalSubmit').click();
+  assert.deepEqual(history(b.w).map(r=>[r.leaves,r.returns,r.elapsed]),[[1,1,61]]);
 });
 
 test('Listening shows ten questions per Part, supports jumping across 40 answers and marking words',async t=>{
   const {el,d,w}=await open(t,{student:true});
-  assert.equal(el('durationSelect').disabled,false);
+  assert.equal(el('durationSelect'),null);
   assert.equal(el('assignmentFile').disabled,true);
   w.HTMLElement.prototype.scrollIntoView=()=>{};
   w.HTMLMediaElement.prototype.pause=()=>{};
@@ -427,7 +483,9 @@ test('Listening shows ten questions per Part, supports jumping across 40 answers
   assert.equal(el('assignmentFile').disabled,false);
   const tracks=Array.from({length:4},(_,i)=>({title:'Part '+(i+1),sound:'YQ==',questions:
     Array.from({length:10},(_,j)=>({num:j+1,q:'Room number ______',a:'123',o:[]}))}));
-  const bytes=Buffer.from(JSON.stringify({title:'Listening',tracks}));
+  let now=1700000000000;
+  w.Date.now=()=>now;
+  const bytes=Buffer.from(JSON.stringify({title:'Listening',durationMinutes:21,tracks}));
   el('assignmentFile').onchange({target:{files:[{name:'demo.listening.json',size:bytes.length,arrayBuffer:async()=>bytes}]}});
   await settle();
   assert.equal(d.querySelectorAll('.hw-question input').length,10,el('assignmentMessage').textContent);
@@ -440,4 +498,16 @@ test('Listening shows ten questions per Part, supports jumping across 40 answers
   assert.equal(d.querySelector('.hw-num').textContent,'21');
   el('hwPalette').children[0].click();
   assert.equal(d.querySelectorAll('.hw-question .marked').length,1);
+  assert.equal(el('listenTime').textContent,'21:00');
+  const answer=d.querySelector('.hw-question input');
+  answer.value='123'; answer.dispatchEvent(new w.Event('input'));
+  visibility(w,d,true); now+=70000; visibility(w,d,false);
+  el('hwSubmit').click();el('hwConfirm').click();
+  assert.match(el('hwScore').textContent,/Rời bài 1 lần/);
+  assert.deepEqual(history(w).map(r=>[r.correct,r.keyed,r.leaves,r.returns,r.elapsed]),[[1,40,1,1,70]]);
+  el('hwRetry').click();el('hwConfirm').click();
+  now+=1300000;
+  visibility(w,d,false);
+  assert.deepEqual(history(w).map(r=>r.elapsed),[1260,70]);
+  assert.equal(el('historyList').children.length,2);
 });

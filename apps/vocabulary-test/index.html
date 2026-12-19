@@ -8,10 +8,10 @@
   <link rel="manifest" href="../../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../../assets/icons/icon-192.png">
   <link rel="preload" as="image" href="../../suite/wave/space-app.webp" fetchpriority="high">
-  <link rel="preload" as="script" href="../../suite/js/app-wave.js?v=44.77.0-3e15ff0bf9">
-  <link rel="stylesheet" href="../../suite/css/loader.css?v=44.77.0-43e5f2c566">
-  <link rel="stylesheet" href="../../suite/css/app-wave.css?v=44.77.0-7af552ceea">
-  <script defer src="../../js/features/loading.js?v=44.77.0-b12f63757e"></script>
+  <link rel="preload" as="script" href="../../suite/js/app-wave.js?v=44.78.0-3e15ff0bf9">
+  <link rel="stylesheet" href="../../suite/css/loader.css?v=44.78.0-43e5f2c566">
+  <link rel="stylesheet" href="../../suite/css/app-wave.css?v=44.78.0-7af552ceea">
+  <script defer src="../../js/features/loading.js?v=44.78.0-b12f63757e"></script>
 </head>
 <body>
   <section id="space-loader" class="startup-loader space-launch" role="status" aria-label="Đang mở Test">
@@ -20,18 +20,19 @@
       <div class="app-wave" data-app-wave></div>
     </div>
   </section>
-  <script src="../../suite/js/app-wave.js?v=44.77.0-3e15ff0bf9"></script>
+  <script src="../../suite/js/app-wave.js?v=44.78.0-3e15ff0bf9"></script>
   <!-- The launch screen can paint before application styles and scripts arrive. -->
-  <script src="../../suite/js/core.js?v=44.77.0-145648ad0a"></script>
-  <script src="../../js/features/appearance.js?v=44.77.0-600e490765"></script>
-  <script defer src="../../suite/js/effects-volume.js?v=44.77.0-ddd24e7a19"></script>
-  <script defer src="../../suite/js/game-menu-audio.js?v=44.77.0-fbd486e1e5" data-exit-only></script>
-  <link rel="stylesheet" href="./css/exam.css?v=44.77.0-7dc6bf0145">
-  <script defer src="../../js/core/offline.js?v=44.77.0-263cb2c273"></script>
-  <script defer src="./js/test-tools.js?v=44.77.0-dd9b4255cd"></script>
-  <script defer src="./js/exam.js?v=44.77.0-6853ad1ea1"></script>
-  <link rel="stylesheet" href="./css/homework.css?v=44.77.0-ce7b2a3cac">
-  <script type="module" src="./js/homework.js?v=44.77.0-6e722d3059"></script>
+  <script src="../../suite/js/core.js?v=44.78.0-145648ad0a"></script>
+  <script src="../../js/features/appearance.js?v=44.78.0-600e490765"></script>
+  <script defer src="../../suite/js/effects-volume.js?v=44.78.0-ddd24e7a19"></script>
+  <script defer src="../../suite/js/game-menu-audio.js?v=44.78.0-fbd486e1e5" data-exit-only></script>
+  <link rel="stylesheet" href="./css/exam.css?v=44.78.0-7dc6bf0145">
+  <script defer src="../../js/core/offline.js?v=44.78.0-263cb2c273"></script>
+  <script defer src="./js/test-tools.js?v=44.78.0-dd9b4255cd"></script>
+  <script defer src="./js/test-records.js?v=44.78.0-028c5d58a7"></script>
+  <script defer src="./js/exam.js?v=44.78.0-778798ad67"></script>
+  <link rel="stylesheet" href="./css/homework.css?v=44.78.0-3305d522fd">
+  <script type="module" src="./js/homework.js?v=44.78.0-4ff7a17a7e"></script>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></symbol>
     <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
@@ -87,21 +88,8 @@
           <h2 id="setupTitle" tabindex="-1">Mở bài kiểm tra</h2>
           <div class="specs">
             <p class="time-row">
-              <label for="durationSelect"><svg class="icon" aria-hidden="true"><use href="#clock"/></svg>Thời gian</label>
-              <select id="durationSelect" disabled>
-                <option value="auto" id="timeValue">Không giới hạn</option>
-                <option value="5">5 phút</option><option value="10">10 phút</option>
-                <option value="15">15 phút</option><option value="20">20 phút</option>
-                <option value="25">25 phút</option><option value="30">30 phút</option>
-                <option value="40">40 phút</option><option value="45">45 phút</option>
-                <option value="50">50 phút</option><option value="60">60 phút</option>
-                <option value="90">90 phút</option><option value="120">120 phút</option>
-                <option value="custom">Tự nhập…</option>
-              </select>
-            </p>
-            <p id="customTime" hidden>
-              <label for="customMinutes">Số phút (1–180)</label>
-              <input type="number" id="customMinutes" min="1" max="180" step="1" inputmode="numeric" required disabled>
+              <span><svg class="icon" aria-hidden="true"><use href="#clock"/></svg>Thời gian</span>
+              <strong id="timeValue">Theo tệp đề</strong>
             </p>
             <p><span><svg class="icon" aria-hidden="true"><use href="#check"/></svg>Thang điểm</span><strong>10 điểm</strong></p>
           </div>
@@ -115,11 +103,18 @@
             <span class="assignment-cta"><svg class="icon" aria-hidden="true"><use href="#upload"/></svg>Chọn tệp</span>
           </label>
           <p id="assignmentMessage" role="status" aria-live="polite"></p>
-          <p class="note" id="rules">Bài nghe bắt đầu ngay khi mở tệp. Các câu hỏi trong mỗi phần sẽ hiện cùng lúc.</p>
+          <p class="note" id="rules">Bài nghe bắt đầu khi mở tệp. Bài trắc nghiệm bắt đầu khi bạn bấm Bắt đầu.</p>
           <button type="submit" class="primary large" id="btnStart" hidden disabled>Bắt đầu làm bài</button>
           <p class="status" id="status" role="status"></p>
         </form>
       </div>
+      <section id="testHistory" class="panel" aria-labelledby="historyTitle">
+        <div class="bar"><h2 id="historyTitle">Lịch sử làm bài</h2><span id="historyCount"></span></div>
+        <p class="note"><strong id="historyOwner"></strong> · Chỉ lưu trên trình duyệt này. Khi làm bài, Test đếm số lần trang bị ẩn và hiện lại. Đồng hồ vẫn chạy khi bạn rời bài.</p>
+        <p id="historyEmpty">Chưa có bài đã nộp.</p>
+        <ol id="historyList"></ol>
+        <button type="button" id="historyMore" hidden>Xem thêm</button>
+      </section>
     </section>
     <section id="homework" hidden aria-labelledby="hwTitle">
       <div class="hw-heading">
@@ -178,6 +173,7 @@
         <div class="actions"><button id="hwCancel" autofocus>Hủy</button><button id="hwConfirm" class="primary"></button></div>
       </dialog>
     </section>
+    <p class="status" role="status" id="draftWarning" hidden>Không lưu được bản nháp. Hãy nộp bài trước khi đóng trang.</p>
     <section id="exam" hidden aria-labelledby="subject">
       <h1 class="subject" id="subject"></h1>
       <div class="layout">
@@ -210,7 +206,7 @@
     </section>
     <section id="results" hidden aria-labelledby="resultTitle">
       <div class="panel report">
-        <div><p id="resultSubject"></p><h1 id="resultTitle" tabindex="-1">Kết quả bài thi</h1><p id="resultFeedbackText"></p></div>
+        <div><p id="resultSubject"></p><h1 id="resultTitle" tabindex="-1">Kết quả bài thi</h1><p id="resultFeedbackText"></p><p class="note" id="resultRecord"></p></div>
         <div class="grade"><strong id="grade"></strong> / 10</div>
         <dl class="metrics">
           <div><dt>Đúng</dt><dd id="resScoreVal"></dd></div>
@@ -218,7 +214,7 @@
           <div><dt>Bỏ trống</dt><dd id="resUnansweredVal"></dd></div>
           <div><dt>Thời gian</dt><dd id="resTimeVal"></dd></div>
         </dl>
-        <div class="actions"><button id="btnSetup">Đổi đề</button><button class="primary" id="btnRestartExam">Tạo đề mới</button></div>
+        <div class="actions"><button id="btnSetup">Đề khác và lịch sử</button><button class="primary" id="btnRestartExam">Tạo đề mới</button></div>
       </div>
       <div class="bar review-head"><h2>Xem lại bài</h2><label><input type="checkbox" id="missedOnly"> Chỉ câu sai và bỏ trống</label></div>
       <div id="reviewListContainer"></div><p hidden id="allCorrect">Bạn đã trả lời đúng tất cả các câu.</p>

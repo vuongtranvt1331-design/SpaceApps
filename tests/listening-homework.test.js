@@ -79,3 +79,12 @@ test('the student reader never renders the teacher HTML or opens remote media', 
   assert.match(source,/URL\.createObjectURL/);
   assert.match(source,/SpaceSuite\?\.profile/);
 });
+
+test('Listening imports the file duration in HTML or JSON and defaults old files to 30 minutes',()=>{
+  const data=fixture();
+  assert.equal(pack(data).durationMinutes,30);
+  data.durationMinutes=17;
+  assert.equal(pack(data).durationMinutes,17);
+  assert.equal(readPackage('<script>const lesson='+JSON.stringify(data)+';const tracks=lesson.tracks;</script>').durationMinutes,17);
+  for(const bad of [0,181,-1,'5',null,0.5]) assert.throws(()=>pack({...data,durationMinutes:bad}),/Thời lượng/);
+});

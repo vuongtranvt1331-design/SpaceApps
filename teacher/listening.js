@@ -260,6 +260,7 @@ async function openFile(f){
    if(f.size>fileLimit)throw Error('Tệp vượt quá 96 MB.');
    const data=readPackage(await f.text());if(token!==sourceToken)return;
    fresh();data.tracks.forEach(t=>addSection(t));title=data.title;
+   $('durationMinutes').value=data.durationMinutes;
    $('raw').value='';$('audioInfo').textContent='Đã nạp audio từ bài cũ';waiting=[];
    report('Đã mở '+data.tracks.length+' bài kèm audio. Có thể sửa trực tiếp tại bước 2.');
  }else{
@@ -302,6 +303,11 @@ function collect(){
  return {title,list};
 }
 async function renderStudent(forTest=false){
+ const durationMinutes=$('durationMinutes').valueAsNumber;
+ if(!Number.isInteger(durationMinutes)||durationMinutes<1||durationMinutes>180){
+   $('durationMinutes').focus();
+   throw Error('Nhập thời gian làm bài từ 1 đến 180 phút.');
+ }
  const {title,list}=collect(),tracks=[];
  if(forTest){
    for(const [i,{row}] of list.entries()){
@@ -314,7 +320,7 @@ async function renderStudent(forTest=false){
    if(!media.sound)media.sound=await toBase64(media.file);
    tracks.push({...row,sound:media.sound});
  }
- const data={title,id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),tracks};
+ const data={title,durationMinutes,id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),tracks};
  if(forTest) {
    const body=JSON.stringify(data);
    if(new Blob([body]).size>fileLimit)throw Error('Tệp vượt quá 96 MB. Hãy chia nhỏ bài hoặc dùng MP3.');

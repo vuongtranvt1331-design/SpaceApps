@@ -1,4 +1,6 @@
-# SPACE-APP 44.77.0
+# SPACE-APP 44.78.0
+
+[Thời lượng theo tệp và lịch sử làm bài trong Test](docs/architecture-delta-44.78.0.md)
 
 [Màn hình chờ Wave dùng chung](docs/architecture-delta-44.77.0.md)
 

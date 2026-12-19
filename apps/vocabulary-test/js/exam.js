@@ -3,6 +3,8 @@
   const $ = id => document.getElementById(id);
   const student = document.documentElement.dataset.suiteModule === 'vocabulary-test';
   const tools = window.TestTools;
+  const records = window.TestRecords;
+  let draftKey;
   const renderMarks = tools.underline($('questionCard'), $('qMarks'), marks => {
     if (!attempt) return;
     attempt.marks[attempt.index] = marks;
@@ -131,23 +133,25 @@
     customMinutes.disabled = !manual;
     customMinutes.setCustomValidity('');
   }
-  timeChoice.onchange = () => {
-    showTimeInput();
-    if (!customMinutes.disabled) {
-      if (!customMinutes.value) customMinutes.value = Math.ceil(defaultSeconds() / 60);
-      customMinutes.focus();
-      customMinutes.select();
-    }
-  };
-  customMinutes.oninput = () => customMinutes.setCustomValidity('');
-  customMinutes.oninvalid = () => customMinutes.setCustomValidity('Nhập số phút nguyên từ 1 đến 180.');
+  if (!student) {
+    timeChoice.onchange = () => {
+      showTimeInput();
+      if (!customMinutes.disabled) {
+        if (!customMinutes.value) customMinutes.value = Math.ceil(defaultSeconds() / 60);
+        customMinutes.focus();
+        customMinutes.select();
+      }
+    };
+    customMinutes.oninput = () => customMinutes.setCustomValidity('');
+    customMinutes.oninvalid = () => customMinutes.setCustomValidity('Nhập số phút nguyên từ 1 đến 180.');
+  }
   function chooseSize(size) {
     count = size;
     sizeButtons.forEach(b => b.setAttribute('aria-pressed', String(Number(b.value) === count)));
     if (!bank) return;
     updateAvailability();
     const seconds = defaultSeconds();
-    $('timeValue').textContent = 'Mặc định · ' + (seconds % 60 ? format(seconds) : (seconds / 60) + ' phút');
+    $('timeValue').textContent = (student ? '' : 'Mặc định · ') + (seconds % 60 ? format(seconds) : (seconds / 60) + ' phút');
   }
   if (!student) for (const n of sizes) {
     const b = element('button', n);
@@ -181,17 +185,18 @@
       chapterIds.length + ' chương' : data.questions.length + ' câu hỏi';
     if (student) {
       $('btnStart').hidden = false;
-      $('setupTitle').textContent = 'Thiết lập bài kiểm tra';
+      $('setupTitle').textContent = 'Đề đã sẵn sàng';
+      $('btnStart').textContent = 'Bắt đầu làm bài';
     } else {
       $('chapters').hidden = !internet;
       $('sizes').hidden = !internet;
     }
-    timeChoice.disabled = false;
     if (!student) {
+      timeChoice.disabled = false;
       timeChoice.value = 'auto';
       customMinutes.value = '';
+      showTimeInput();
     }
-    showTimeInput();
     $('rules').textContent = (internet ? 'Đề được rút ngẫu nhiên, không lặp câu. ' : 'Chọn một đáp án cho mỗi câu. ') +
       'Bài tự nộp khi hết giờ. Câu bỏ trống không được điểm.';
     $('btnRestartExam').textContent = internet ? 'Tạo đề mới' : 'Làm lại';
@@ -211,6 +216,7 @@
         data = validate(file.quiz || JSON.parse(await file.text()));
         if (id !== revision) return;
         $('assignmentMessage').textContent = file.name;
+        draftKey = file.draftKey;
       } else {
         const response = await fetch(source === 'internet' ? '../vocabulary-test/assets/internet-tmdt.json' : '../vocabulary-test/assets/vocabulary_test_bank.json');
         if (!response.ok) throw Error('Không tải được ngân hàng câu hỏi.');
@@ -219,7 +225,8 @@
       }
       if (id !== revision) return;
       configure(data, source);
-      if (resume && !$('setup').hidden) restore();
+      if (student) resumeFile();
+      else if (resume && !$('setup').hidden) restore();
     } catch (err) {
       if (id !== revision) return;
       $('status').textContent = err instanceof SyntaxError ? 'Tệp JSON không hợp lệ.' : 'Không mở được đề. ' + err.message;
@@ -238,7 +245,32 @@
     $(focus).focus({preventScroll:true});
     window.scrollTo(0, 0);
   }
+  // Keep only the student's work. Reopening the same file supplies the questions and the time limit.
+  function resumeFile() {
+    if (!draftKey) return;
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem(draftKey)); } catch { return; }
+    if (!saved || !Number.isInteger(saved.index) || saved.index < 0 || saved.index >= bank.questions.length ||
+        !Array.isArray(saved.answers) || saved.answers.length !== bank.questions.length ||
+        !saved.answers.every(a => a === null || [...letters].includes(a)) ||
+        !Array.isArray(saved.flags) || saved.flags.length !== bank.questions.length ||
+        !saved.flags.every(f => typeof f === 'boolean') || !Number.isSafeInteger(saved.started) ||
+        saved.started < 1 || saved.started > Date.now()) return;
+    const {index, answers, flags} = saved;
+    const marks = bank.questions.map((_,i) => Array.isArray(saved.marks?.[i]) ? saved.marks[i].filter(Number.isInteger) : []);
+    start({index, answers, flags, marks, ...records.timing(defaultSeconds(),saved)});
+  }
   function persist() {
+    if (student) {
+      if (!attempt) return;
+      const {attemptId, started, answers, flags, marks, index, leaves, away} = attempt;
+      try {
+        if (!draftKey) throw Error();
+        localStorage.setItem(draftKey,JSON.stringify({attemptId, started, answers, flags, marks, index, leaves, away}));
+        $('draftWarning').hidden = true;
+      } catch { $('draftWarning').hidden = false; }
+      return;
+    }
     if (!internet) return;
     try {
       const {questions, answers, flags, index, deadline, minutes, chapters, marks} = attempt;
@@ -276,13 +308,17 @@
   function start(saved) {
     if (internet && groups.length < count) return;
     const questions = saved?.questions || draw();
-    const minutes = timeChoice.value === 'auto' ? null :
+    const minutes = student || timeChoice.value === 'auto' ? null :
       timeChoice.value === 'custom' ? customMinutes.valueAsNumber : Number(timeChoice.value);
     const seconds = minutes === null ? defaultSeconds() : minutes * 60;
     attempt = {
       questions, minutes, seconds, marks: [], chapters: selectedChapters, deadline: Date.now() + seconds * 1000, index: 0,
       answers: Array(questions.length).fill(null), flags: Array(questions.length).fill(false), ...saved
     };
+    if (student) {
+      if (!saved) Object.assign(attempt,records.timing(seconds));
+      attempt.deadline = attempt.started + seconds * 1000;
+    }
     $('subject').textContent = $('examCodeDisplay').textContent +
       (internet && selectedChapters.length < chapterIds.length ? ' · Chương ' + selectedChapters.join(', ') : '');
     $('reviewListContainer').replaceChildren();
@@ -290,6 +326,7 @@
     show('exam', 'qPromptText');
     clearInterval(clock);
     clock = setInterval(tick, 500);
+    if (student) records.begin(attempt, persist, tick);
     tick();
   }
   const remaining = () => Math.max(0, Math.ceil((attempt.deadline - Date.now()) / 1000));
@@ -394,7 +431,16 @@
     $('resScoreVal').textContent = correct;
     $('resWrongVal').textContent = total - correct - skipped;
     $('resUnansweredVal').textContent = skipped;
-    $('resTimeVal').textContent = format(seconds - left);
+    if (student) {
+      const row = records.complete(attempt, {
+        title:$('subject').textContent, kind:'Trắc nghiệm', total, keyed:total, filled:total-skipped,
+        correct, grade:Math.round(1000*correct/total)/100
+      });
+      $('resultRecord').textContent = row.message;
+      $('draftWarning').hidden = true;
+      $('resTimeVal').textContent = format(row.elapsed);
+      if (draftKey) try { localStorage.removeItem(draftKey); } catch { /* storage disabled */ }
+    } else $('resTimeVal').textContent = format(seconds - left);
     $('missedOnly').checked = false;
     $('allCorrect').hidden = true;
     $('reviewListContainer').replaceChildren(...questions.map((q, i) => review(q, i, answers[i])));
@@ -407,7 +453,7 @@
       .map(id => [$(id), $(id).textContent]);
     document.addEventListener('test:reset', () => {
       revision++;
-      bank = null;
+      bank = draftKey = null;
       $('btnStart').disabled = $('btnStart').hidden = true;
       for (const [node, text] of defaults) node.textContent = text;
     });
@@ -449,8 +495,5 @@
   });
   document.addEventListener('visibilitychange', tick);
   window.addEventListener('pageshow', tick);
-  if (student) {
-    showTimeInput();
-    timeChoice.disabled = false;
-  } else load('internet', true).finally(() => window.SpaceSuite?.ready());
+  if (!student) load('internet', true).finally(() => window.SpaceSuite?.ready());
 })();
