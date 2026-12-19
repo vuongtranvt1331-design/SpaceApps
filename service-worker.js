@@ -1,5 +1,5 @@
 /* One worker for the installed suite; runtime media is cached after it is used. */
-const VERSION='44.76.1-7141d748b49330';
+const VERSION='44.76.2-2d6f5256f53e1f';
 const BASE = new URL('./', self.registration.scope);
 const PREFIX = 'lexicalspace-shell-' + encodeURIComponent(BASE.pathname) + '-';
 const SHELL = PREFIX + VERSION;

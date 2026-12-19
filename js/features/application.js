@@ -114,7 +114,12 @@ function openStartupStorage() {
       return;
     }
     auth.setStartupStorageState('ready');
-    await auth.checkAuth();
+    const hasDeckLink = new URL(window.location.href).searchParams.has('deck');
+    await auth.checkAuth({ requireProfile: englishStudy && hasDeckLink });
+    if (hasDeckLink) {
+      if (englishStudy) void decks.loadDeckFromLocation();
+      else context.showToast('Switch to English to open this deck.', 'error');
+    }
     localReady = true;
     announceStartup(true);
     connectCloudForPage();

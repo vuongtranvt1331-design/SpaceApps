@@ -58,6 +58,7 @@
   background: var(--surface);
 }
 .deck-dialog h2 { font-size: 1.2rem; font-weight: 800; overflow-wrap: anywhere; }
+#import-deck-details:not([hidden]) { display: contents; }
 .deck-dialog-kicker { color: var(--primary); font-size: .76rem; font-weight: 750; }
 .deck-import-profile, .deck-dialog label, .deck-dialog-status { font-size: .82rem; color: var(--ink); }
 .deck-import-profile { overflow-wrap: anywhere; }

@@ -125,8 +125,25 @@ export async function publishSharedDeck(db, input) {
 
 export async function fetchSharedDeck(db, code) {
   if (!/^\d{6}$/.test(code)) throw new Error('Enter exactly six digits.');
+  return readSharedDeck(db, code);
+}
+
+export async function fetchLinkedDeck(db, { key, deckId }) {
+  // Old links addressed the deck directly. Read those only where server rules still permit it.
+  validateDeckId(key);
+  if (deckId !== null) validateDeckId(deckId);
+  const isCode = /^\d{6}$/.test(key);
+  if (!isCode && (/^\d+$/.test(key) || deckId !== null)) throw new Error('Invalid deck link.');
+  const deck = await readSharedDeck(db, key);
+  // Six-digit codes can be reissued. A saved link must never open a replacement deck.
+  const expected = isCode ? deckId : key;
+  if (expected && deck.deckId !== expected) throw new Error('This deck link has expired.');
+  return deck;
+}
+
+async function readSharedDeck(db, key) {
   if (!db) throw new Error('Connect to the internet to open a deck.');
-  const snapshot = await db.collection(DECK_COLLECTION).doc(code).get({ source: 'server' });
+  const snapshot = await db.collection(DECK_COLLECTION).doc(key).get({ source: 'server' });
   if (!snapshot.exists) throw new Error('Code not found or expired.');
   const { expiresAt, issuedAt, ...deck } = snapshot.data();
   return validateDeck(deck);

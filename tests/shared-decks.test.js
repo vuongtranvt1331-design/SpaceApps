@@ -7,7 +7,7 @@ Object.assign(globalThis, { indexedDB, IDBKeyRange });
 
 const storage = await import('../js/core/idb-manager.js');
 const {
-  fetchSharedDeck, importSharedDeck, prepareShareDeck, previewDeckImport, publishSharedDeck
+  fetchLinkedDeck, fetchSharedDeck, importSharedDeck, prepareShareDeck, previewDeckImport, publishSharedDeck
 } = await import('../js/core/shared-decks.js');
 
 const resilient = {
@@ -16,6 +16,26 @@ const resilient = {
   collocations: ['highly resilient', 'resilient economy'], topics: ['People']
 };
 const deck = (deckId, title, words) => ({ deckId, title, createdAt: Date.now(), wordCount: words.length, words });
+
+test('a link reads one live snapshot and never opens the wrong deck after code reuse', async () => {
+  const reads = [];
+  const db = { collection: name => ({ doc: key => ({
+    async get(options) {
+      reads.push([name, key, options.source]);
+      return { exists: true, data: () => deck('v2', 'Review', [resilient]) };
+    }
+  }) }) };
+  for (const key of ['', '/other', '../topic', '12345', '1234567']) {
+    await assert.rejects(fetchLinkedDeck(db, { key, deckId: null }), /Invalid/);
+  }
+  assert.deepEqual(reads, []);
+  const link = { key: '000007', deckId: 'v1' };
+  await assert.rejects(fetchLinkedDeck(db, link), /expired/);
+  assert.deepEqual(reads, [['shared_decks', '000007', 'server']]);
+  assert.equal((await fetchLinkedDeck(db, { ...link, deckId: 'v2' })).title, 'Review');
+  assert.equal((await fetchLinkedDeck(db, { ...link, deckId: null })).title, 'Review');
+  await assert.rejects(fetchLinkedDeck(db, { key: 'old-id', deckId: null }), /expired/);
+});
 
 test('sharing selects one local profile and topic and exports only public vocabulary fields', async () => {
   await storage.idbPut('words', {

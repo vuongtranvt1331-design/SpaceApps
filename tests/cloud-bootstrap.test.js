@@ -52,8 +52,8 @@ test('the local application can start while optional CDN requests remain pending
   } finally { window.close(); }
 });
 
-test('local login is ready before Firebase loads, then cloud sync connects without opening a deck', async () => {
-  const { window } = new JSDOM(html, { url: 'http://127.0.0.1:8780/?deck=delayed-deck', pretendToBeVisual: true });
+test('local login stays ready while Firebase loads, then a linked deck opens for preview only', async () => {
+  const { window } = new JSDOM(html, { url: 'http://127.0.0.1:8780/?deck=012345&deckId=delayed-deck', pretendToBeVisual: true });
   const { document, localStorage, sessionStorage } = window;
   Object.assign(globalThis, { window, document, localStorage, sessionStorage, indexedDB: new IDBFactory(), IDBKeyRange });
   Object.defineProperty(globalThis, 'navigator', { value: window.navigator, configurable: true });
@@ -69,7 +69,9 @@ test('local login is ready before Firebase loads, then cloud sync connects witho
     assert.equal(document.querySelector('script[src$="/firebase-firestore-compat.js"]'), null);
     assert.equal(await context.activateUser('Local learner'), true);
     assert.equal($('modal-login').hidden, true);
-    assert.equal(window.location.search, '?deck=delayed-deck');
+    assert.equal(window.location.search, '');
+    assert.equal($('btn-confirm-deck-import').disabled, true);
+    assert.equal(context.wordsData.length, 0);
 
     globalThis.firebase = { apps: [], initializeApp() { this.apps.push({}); } };
     coreSdk.dispatchEvent(new window.Event('load'));
@@ -79,8 +81,8 @@ test('local login is ready before Firebase loads, then cloud sync connects witho
         return {
           where: (_field, _op, username) => ({ onSnapshot() { subscriptions.push(username); return () => {}; } }),
           doc: id => ({ get: async () => ({
-            exists: name === 'shared_decks' && id === 'delayed-deck',
-            data: () => ({ deckId: id, title: 'Late deck', createdAt: 1, wordCount: 1, words: [{ word: 'local', vietnamese: 'địa phương' }] })
+            exists: name === 'shared_decks' && id === '012345',
+            data: () => ({ deckId: 'delayed-deck', title: 'Late deck', createdAt: 1, wordCount: 1, words: [{ word: 'local', vietnamese: 'địa phương' }] })
           }) })
         };
       }
@@ -90,7 +92,14 @@ test('local login is ready before Firebase loads, then cloud sync connects witho
     await waitFor(() => subscriptions.length > 0);
     assert.equal(context.db, db);
     assert.deepEqual(subscriptions, ['Local learner']);
+    await waitFor(() => !$('btn-confirm-deck-import').disabled);
+    assert.equal($('modal-import-deck').hidden, false);
+    assert.equal($('import-deck-title').textContent, 'Late deck');
+    assert.equal($('import-deck-profile').textContent, 'Local learner');
+    assert.equal($('import-deck-new').textContent, '1');
+    $('btn-cancel-deck-import').click();
     assert.equal($('modal-import-deck').hidden, true);
+    assert.equal(context.wordsData.length, 0);
   } finally {
     delete globalThis.firebase;
     context.resetForUser?.();

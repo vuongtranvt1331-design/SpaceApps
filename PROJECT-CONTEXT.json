@@ -19,7 +19,7 @@
     "recent_space_game": "docs/architecture-delta-44.43.0.md",
     "checks": "package.json",
     "build": "tools/build-suite.py",
-    "recent_suite_update": "docs/architecture-delta-44.76.1.md"
+    "recent_suite_update": "docs/architecture-delta-44.76.2.md"
   },
   "routes": {
     "LexicalSpace | học từ, thư viện, hồ sơ": [
@@ -155,6 +155,18 @@
       "manifest.webmanifest",
       "tools/build-suite.py",
       "tools/service-worker.template.js"
+    ],
+    "LexicalSpace | liên kết và mã chia sẻ bộ từ": [
+      "index.html",
+      "js/core/shared-decks.js",
+      "js/features/deck-sharing.js",
+      "js/features/application.js",
+      "js/features/auth.js",
+      "firestore/README.md",
+      "tests/deck-links.test.js",
+      "tests/deck-codes.test.js",
+      "tests/shared-decks.test.js",
+      "tests/cloud-bootstrap.test.js"
     ]
   },
   "contracts": [
@@ -165,13 +177,19 @@
     "SPACE-APP mở trực tiếp từ chín thẻ, bỏ hàng nút lặp. Biểu trưng 8-bit mới cho LexicalSpace và Companion. Phiếu trả lời Listening thu gọn trên điện thoại."
   ],
   "checkpoint": {
-    "version": "44.76.1",
+    "version": "44.76.2",
     "release_date": "2026-12-19",
-    "cache": "7141d748b49330",
-    "validation": "15/15 kiểm thử điều hướng và giao diện đạt. Chromium phát trọn hai âm trên cả chín ứng dụng, bao gồm thử ngoại tuyến với LexicalSpace, Companion và Test. Đã thử âm lượng 0, chế độ tắt tiếng và lỗi tải tệp. Toàn bộ dự án đạt 257/258. Kiểm thử deck-links.test.js hết thời gian ở dòng 77 cả trên bản trước b44c334.",
+    "cache": "2d6f5256f53e1f",
+    "validation": "259/259 kiểm thử đạt. Chromium trên máy tính và màn hình 375 px với bộ từ mẫu và Firestore mô phỏng đã kiểm tra đăng nhập, xem trước, xác nhận, hủy, chống nhập trùng, sao chép liên kết và chặn liên kết đã hết hạn.",
     "deployment": "GitHub Pages · SpaceApps · main"
   },
   "recent_changes": [
+    {
+      "version": "44.76.2",
+      "scope": "LexicalSpace · liên kết bộ từ",
+      "note": "Khôi phục nhập bộ từ qua liên kết trong LexicalSpace. Chia sẻ liên kết và mã sáu số từ cùng một bộ từ, xem trước và xác nhận theo tài khoản.",
+      "source": "docs/architecture-delta-44.76.2.md"
+    },
     {
       "version": "44.76.1",
       "scope": "SPACE-APP · âm thanh điều hướng",
@@ -195,12 +213,6 @@
       "scope": "SpaceApps",
       "note": "Test đợi điều khiển thời lượng và trình đọc tệp sẵn sàng trước khi cho phép thao tác, tránh bỏ sót lựa chọn khi mạng chậm.",
       "source": "docs/architecture-delta-44.74.1.md"
-    },
-    {
-      "version": "44.74.0",
-      "scope": "SpaceApps",
-      "note": "Arcade Hub mở trực tiếp từ chín thẻ, bỏ hàng nút lặp. Biểu trưng 8-bit mới cho LexicalSpace và Companion. Phiếu trả lời Listening thu gọn trên điện thoại.",
-      "source": "docs/architecture-delta-44.74.0.md"
     }
   ]
 }

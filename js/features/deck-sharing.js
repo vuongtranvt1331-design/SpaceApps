@@ -1,13 +1,16 @@
 import { context } from '../core/context.js';
-import { fetchSharedDeck, importSharedDeck, prepareShareDeck, previewDeckImport, publishSharedDeck } from '../core/shared-decks.js';
+import { fetchLinkedDeck, fetchSharedDeck, importSharedDeck, prepareShareDeck, previewDeckImport, publishSharedDeck } from '../core/shared-decks.js';
 import { validateImportTopic } from '../core/vocabulary.js';
 import { renderImportTopicOptions } from './library.js';
+import { interfaceText } from './interface-text.js';
 
 const $ = id => document.getElementById(id);
 const COPY_SUCCESS = 'Đã sao chép mã chia sẻ!';
 const sharing = new Set();
 const shareKey = (profile, topic) => JSON.stringify([profile, topic]);
 let pendingDeck, preview, shareButton, requestVersion = 0;
+// Keep an unopened link through the first login. Once claimed it belongs to that profile only.
+let incomingLink, activeLink;
 let importing = false;
 
 function toggleDialog(id, open) {
@@ -17,7 +20,7 @@ function toggleDialog(id, open) {
 }
 
 function setImportStatus(text) {
-  $('import-deck-status').textContent = text;
+  $('import-deck-status').textContent = interfaceText(text);
 }
 
 function updateImportTopicChoice() {
@@ -27,15 +30,16 @@ function updateImportTopicChoice() {
   input.hidden = !create;
   $('shared-import-new-topic-label').hidden = !create;
   if (!create) input.value = '';
-  $('shared-import-topic-help').textContent = create
+  $('shared-import-topic-help').textContent = interfaceText(create
     ? 'Create a new topic for this deck.'
-    : option?.value ? 'Use this topic in your library.' : 'Use keywords for every imported word.';
+    : option?.value ? 'Use this topic in your library.'
+    : activeLink ? 'Keep the original topics.' : 'Use keywords for every imported word.');
 }
 
-function closeImport({ discard = true, restoreFocus = true } = {}) {
+function closeImport({ restoreFocus = true } = {}) {
   requestVersion++;
   preview = null;
-  if (discard) pendingDeck = null;
+  activeLink = pendingDeck = null;
   toggleDialog('modal-import-deck', false);
   if (restoreFocus) context.focusNavigation();
 }
@@ -43,18 +47,19 @@ function closeImport({ discard = true, restoreFocus = true } = {}) {
 function closeShareCode(restoreFocus = true) {
   toggleDialog('modal-share-code', false);
   $('shared-deck-code').value = '';
+  $('shared-deck-url').value = '';
   if (restoreFocus && shareButton?.isConnected) shareButton.focus();
   shareButton = null;
 }
 
 export function resetDeckPreview() {
-  pendingDeck = null; $('deck-code-status').textContent = ''; $('deck-code-input').value = '';
+  $('deck-code-status').textContent = ''; $('deck-code-input').value = '';
   importing = false;
-  closeImport({ discard: false, restoreFocus: false });
+  closeImport({ restoreFocus: false });
   closeShareCode(false);
 }
 
-const copyCode = code => navigator.clipboard.writeText(code);
+const copyText = text => navigator.clipboard.writeText(text);
 
 export function renderShareButton(topic, button) {
   const busy = sharing.has(shareKey(context.currentUser, topic));
@@ -74,7 +79,7 @@ export async function shareTopic(topic, button) {
   sharing.add(key);
   if (button) renderShareButton(topic, button);
   const isCurrent = () => ticket === context.accountGeneration && user === context.currentUser;
-  let code, copied = false, errorMessage;
+  let code, link, copied = false, errorMessage;
   try {
     if (!context.db) await context.connectCloud?.();
     if (!isCurrent()) return;
@@ -83,7 +88,10 @@ export async function shareTopic(topic, button) {
     if (!isCurrent()) return;
     code = await publishSharedDeck(context.db, deck);
     if (!isCurrent()) return;
-    try { await copyCode(code); copied = true; }
+    link = new URL('./', window.location.href);
+    link.searchParams.set('deck', code);
+    link.searchParams.set('deckId', deck.deckId);
+    try { await copyText(code); copied = true; }
     catch { /* The published code is still available for manual copying. */ }
   } catch (error) {
     errorMessage = error.code === 'permission-denied'
@@ -105,11 +113,24 @@ export async function shareTopic(topic, button) {
   shareButton = button;
   const input = $('shared-deck-code');
   input.value = code;
-  $('share-code-status').textContent = 'Valid for 72 hours. Enter this code in Add to your library → Code.';
+  $('shared-deck-url').value = link.href;
+  $('share-code-status').textContent = interfaceText('Share the link or the code. Both are valid for 72 hours.');
   toggleDialog('modal-share-code', true);
   input.focus();
   input.select();
   if (!copied) context.showToast('Select and copy the code.', 'error');
+}
+
+export async function loadDeckFromLocation() {
+  const url = new URL(window.location.href);
+  const params = url.searchParams;
+  if (!params.has('deck')) return;
+  const ambiguous = params.getAll('deck').length !== 1 || params.getAll('deckId').length > 1;
+  incomingLink = { key: ambiguous ? '' : params.get('deck'), deckId: params.get('deckId') };
+  params.delete('deck');
+  params.delete('deckId');
+  window.history.replaceState(window.history.state, '', url.href);
+  await showPendingDeck();
 }
 
 export async function openDeckCode() {
@@ -133,29 +154,58 @@ export async function openDeckCode() {
 }
 
 export async function showPendingDeck() {
-  const user = context.currentUser, deck = pendingDeck, ticket = context.accountGeneration;
-  if (!user || !deck || context.profileLoading || importing) return;
+  const user = context.currentUser, ticket = context.accountGeneration;
+  if (!user || context.profileLoading || importing) return;
+  if (incomingLink) {
+    activeLink = incomingLink;
+    incomingLink = pendingDeck = null;
+  }
+  if (!activeLink && !pendingDeck) return;
   const version = ++requestVersion;
-  const isCurrent = () => version === requestVersion && ticket === context.accountGeneration && pendingDeck === deck;
+  const isCurrent = () => version === requestVersion && ticket === context.accountGeneration && user === context.currentUser;
   preview = null;
-  $('import-deck-title').textContent = deck.title;
   $('import-deck-profile').textContent = user;
+  $('btn-confirm-deck-import').disabled = true;
+  $('btn-confirm-deck-import').hidden = !pendingDeck;
+  $('import-deck-details').hidden = !pendingDeck;
+  $('btn-retry-deck-import').hidden = true;
+  $('btn-cancel-deck-import').disabled = false;
+  $('import-deck-title').textContent = interfaceText('Opening shared deck…');
+  setImportStatus('');
+  toggleDialog('modal-import-deck', true);
+  $('btn-cancel-deck-import').focus();
+  if (!pendingDeck) {
+    try {
+      if (!context.db) await context.connectCloud();
+      if (!isCurrent()) return;
+      const result = await fetchLinkedDeck(context.db, activeLink);
+      if (!isCurrent()) return;
+      pendingDeck = result;
+    } catch (error) {
+      if (!isCurrent()) return;
+      const offline = !context.db || ['unavailable', 'deadline-exceeded'].includes(error.code);
+      $('import-deck-title').textContent = interfaceText('Cannot open this deck');
+      setImportStatus(offline ? 'Check your connection and try again.' : 'This link is invalid or expired. Ask for a new link.');
+      $('btn-retry-deck-import').hidden = !offline;
+      return;
+    }
+  }
+  const deck = pendingDeck;
+  $('import-deck-details').hidden = false;
+  $('btn-confirm-deck-import').hidden = false;
+  $('import-deck-title').textContent = deck.title;
   $('import-deck-total').textContent = deck.wordCount;
   $('import-deck-new').textContent = '–';
   $('import-deck-existing').textContent = '–';
-  $('btn-confirm-deck-import').disabled = true;
-  $('btn-cancel-deck-import').disabled = false;
   const topicSelect = $('shared-import-topic'), newTopic = $('shared-import-new-topic');
-  renderImportTopicOptions(topicSelect, 'keywords (default)');
+  renderImportTopicOptions(topicSelect, activeLink ? interfaceText('Keep sender’s topics') + ' (' + deck.title + ')' : 'keywords (default)');
   const createOption = document.createElement('option');
   createOption.dataset.createTopic = '';
-  createOption.textContent = 'Create a new topic…';
+  createOption.textContent = interfaceText('Create a new topic…');
   topicSelect.append(createOption);
   topicSelect.disabled = true; newTopic.disabled = true;
   updateImportTopicChoice();
   setImportStatus('Checking your library…');
-  toggleDialog('modal-import-deck', true);
-  $('btn-cancel-deck-import').focus();
   try {
     const counts = await previewDeckImport(user, deck);
     if (!isCurrent()) return;
@@ -184,7 +234,7 @@ async function confirmImport() {
     return;
   }
   let targetTopic;
-  try { targetTopic = validateImportTopic(create ? newTopic.value : (topicSelect.value || 'keywords')); }
+  try { targetTopic = validateImportTopic(create ? newTopic.value : (topicSelect.value || (activeLink ? '' : 'keywords'))); }
   catch (error) { setImportStatus(error.message); if (create) newTopic.focus(); return; }
   const { user, deck, ticket } = preview;
   const version = requestVersion;
@@ -222,23 +272,28 @@ export function setupDeckSharing() {
   $('shared-import-topic').addEventListener('change', updateImportTopicChoice);
   $('btn-confirm-deck-import').addEventListener('click', () => void confirmImport());
   $('btn-cancel-deck-import').addEventListener('click', () => { if (!importing) closeImport(); });
+  $('btn-retry-deck-import').addEventListener('click', () => void showPendingDeck());
   $('btn-close-share-code').addEventListener('click', () => closeShareCode());
-  $('btn-copy-share-code').addEventListener('click', async () => {
-    const input = $('shared-deck-code'), ticket = context.accountGeneration;
-    try {
-      await copyCode(input.value);
-      if (ticket !== context.accountGeneration || $('modal-share-code').hidden) return;
-      context.showToast(COPY_SUCCESS, 'success');
-      closeShareCode();
-    }
-    catch {
-      if (ticket !== context.accountGeneration || $('modal-share-code').hidden) return;
-      $('share-code-status').textContent = 'Select and copy the code manually.';
-      input.focus();
-      input.select();
-      context.showToast('Clipboard access failed. Select and copy the code manually.', 'error');
-    }
-  });
+  for (const kind of ['code', 'link']) {
+    $('btn-copy-share-' + kind).addEventListener('click', async () => {
+      const input = $(kind === 'link' ? 'shared-deck-url' : 'shared-deck-code'), ticket = context.accountGeneration;
+      const value = input.value;
+      const current = () => ticket === context.accountGeneration && !$('modal-share-code').hidden && input.value === value;
+      try {
+        await copyText(value);
+        if (!current()) return;
+        context.showToast(kind === 'link' ? 'Link copied.' : COPY_SUCCESS, 'success');
+        closeShareCode();
+      } catch {
+        if (!current()) return;
+        const message = kind === 'link' ? 'Select and copy the link manually.' : 'Select and copy the code manually.';
+        $('share-code-status').textContent = interfaceText(message);
+        input.focus();
+        input.select();
+        context.showToast(message, 'error');
+      }
+    });
+  }
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
     if (!$('modal-import-deck').hidden && !importing) closeImport();

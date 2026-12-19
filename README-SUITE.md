@@ -1,4 +1,6 @@
-# SPACE-APP 44.76.1 hotfix
+# SPACE-APP 44.76.2 hotfix
+
+[Nhập bộ từ qua liên kết](docs/architecture-delta-44.76.2.md)
 
 [Âm thanh khi mở và thoát ứng dụng](docs/architecture-delta-44.76.1.md)
 

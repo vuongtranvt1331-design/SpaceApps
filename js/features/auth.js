@@ -160,10 +160,10 @@ async function migrateLocalStorageToIndexedDB(user) {
   } catch (error) { console.warn('Legacy library migration retained for retry:', error); }
 }
 
-export async function checkAuth() {
+export async function checkAuth({ requireProfile = false } = {}) {
   const user = context.currentUser || rememberedProfile();
   if (user.trim()) await activateUser(user);
-  else showProfileDialog(!signedOutInTab());
+  else showProfileDialog(requireProfile || !signedOutInTab());
 }
 
 export function applyUser(name, { forceReset = false } = {}) {
