@@ -4,7 +4,7 @@
   const student = document.documentElement.dataset.suiteModule === 'vocabulary-test';
   const tools = window.TestTools;
   const records = window.TestRecords;
-  let draftKey, dueAt=null, expiryCheck;
+  let draftKey, receipt, dueAt=null, expiryCheck;
   const locked=()=>student && dueAt!==null && Date.now()>=dueAt;
   function lockIfDue() {
     if(!locked())return false;
@@ -231,6 +231,7 @@
         if (id !== revision) return;
         $('assignmentMessage').textContent = file.name;
         draftKey = file.draftKey;
+        receipt = file.receipt;
         dueAt=data.deadline===undefined?null:Date.parse(data.deadline);
         if(dueAt!==null && !Number.isFinite(dueAt))throw Error('Hạn nộp không hợp lệ.');
       } else {
@@ -268,6 +269,13 @@
   // Keep only the student's work. Reopening the same file supplies the questions and the time limit.
   function resumeFile() {
     if (!draftKey) return;
+    const prior=records.submission(draftKey);
+    if (prior) {
+      $('subject').textContent=prior.title;
+      attempt={questions:bank.questions,answers:prior.details.map(q=>q.answer||null),seconds:prior.limit};
+      submit(prior);
+      return;
+    }
     let saved;
     try { saved = JSON.parse(localStorage.getItem(draftKey)); } catch { return; }
     if (!saved || !Number.isInteger(saved.index) || saved.index < 0 || saved.index >= bank.questions.length ||
@@ -329,6 +337,7 @@
     start({questions, answers, flags, deadline, index, marks: Array.isArray(saved.marks) ? saved.marks : []});
   }
   function start(saved) {
+    if(student && records.submission(draftKey)){resumeFile();return;}
     if (!saved && lockIfDue())return;
     if (internet && groups.length < count) return;
     const questions = saved?.questions || draw();
@@ -438,7 +447,7 @@
     return row;
   }
 
-  function submit() {
+  function submit(prior=null) {
     if (!attempt) return;
     clearInterval(clock);
     if ($('submitModal').open) $('submitModal').close();
@@ -446,7 +455,7 @@
       try { sessionStorage.removeItem(storageKey); } catch {}
     }
     const {questions, answers, seconds} = attempt;
-    const left = remaining();
+    const left = prior?!prior.timeout:remaining();
     const total = questions.length;
     const skipped = answers.filter(a => !a).length;
     const correct = questions.filter((q, i) => q.correctAnswer === answers[i]).length;
@@ -457,12 +466,14 @@
     $('resWrongVal').textContent = total - correct - skipped;
     $('resUnansweredVal').textContent = skipped;
     if (student) {
-      const row = records.complete(attempt, {
+      const row = prior || records.complete(attempt, {
+        itemKey:draftKey,receipt,
         title:$('subject').textContent, kind:'Trắc nghiệm', total, keyed:total, filled:total-skipped,
         correct, grade:Math.round(1000*correct/total)/100, paperId:String(bank.testCode||'').slice(0,100),
         details:questions.map((q,i)=>({type:'choice',answer:answers[i]||'',expected:q.correctAnswer,right:q.correctAnswer===answers[i]}))
       });
-      $('resultRecord').textContent = row.message;
+      $('resultRecord').textContent = prior?records.summary(prior):row.message;
+      $('btnStart').hidden=$('btnStart').disabled=$('btnRestartExam').hidden=true;
       $('draftWarning').hidden = true;
       $('resTimeVal').textContent = format(row.elapsed);
       if (draftKey) try { localStorage.removeItem(draftKey); } catch { /* storage disabled */ }
@@ -482,7 +493,7 @@
       revision++;
       clearTimeout(expiryCheck);
       bank = draftKey = dueAt = null;
-      $('btnRestartExam').hidden=false;
+      $('btnRestartExam').hidden=true;
       $('btnStart').disabled = $('btnStart').hidden = true;
       for (const [node, text] of defaults) node.textContent = text;
     });
@@ -495,8 +506,11 @@
     e.preventDefault();
     if (!$('btnStart').disabled) start();
   };
-  $('btnRestartExam').onclick = () => start();
-  $('btnSetup').onclick = () => show('setup', 'setupTitle');
+  if (!student)$('btnRestartExam').onclick = () => start();
+  $('btnSetup').onclick = () => {
+    if(student)document.dispatchEvent(new Event('test:reset'));
+    show('setup','setupTitle');
+  };
   $('btnPrevQ').onclick = () => go(attempt.index - 1);
   $('btnNextQ').onclick = () => attempt.index + 1 === attempt.questions.length ? confirmSubmit() : go(attempt.index + 1);
   $('btnFlagQuestion').onclick = () => {
@@ -506,7 +520,7 @@
   };
   $('btnOpenSubmitModal').onclick = confirmSubmit;
   $('btnCancelSubmit').onclick = () => $('submitModal').close();
-  $('btnConfirmFinalSubmit').onclick = submit;
+  $('btnConfirmFinalSubmit').onclick = () => submit();
   $('missedOnly').onchange = e => {
     const list = $('reviewListContainer');
     for (const row of list.querySelectorAll('.right')) row.hidden = e.target.checked;

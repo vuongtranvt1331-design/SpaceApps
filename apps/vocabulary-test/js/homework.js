@@ -1,4 +1,4 @@
-import { readPackage, fileLimit, letter, score, renderPaper, assignments, createShelf } from './listening-format.js';
+import { readPackage, fileLimit, letter, score, renderPaper, assignments, createShelf, applyTiming, soundBlob } from './listening-format.js';
 
 const $ = id => document.getElementById(id);
 const audio = $('hwAudio'), sheet = $('hwSheet'), zone = $('assignmentDrop'), message = $('assignmentMessage');
@@ -58,13 +58,14 @@ function finish() {
   if (mapDialog.open) mapDialog.close();
   if ($('figureViewer').open) $('figureViewer').close();
   $('hwDialog').close();
-  gradeAttempt(lesson,state);
+  gradeAttempt(lesson,state,key);
   renderSession();
 }
-function gradeAttempt(lesson,state) {
+function gradeAttempt(lesson,state,id) {
   const {grade, correct, filled, rows} = score(lesson,state.answers);
   const record = records.complete(state, {
-    title:lesson.title, kind:reading()?'Reading':'Listening', total:lesson.total, keyed:lesson.keyed, grade, correct, filled,
+    title:lesson.title, kind:lesson.skill==='reading'?'Reading':'Listening', total:lesson.total, keyed:lesson.keyed, grade, correct, filled,
+    itemKey:id||undefined,receipt:lesson.receipt||id,
     paperId:lesson.id || '', details:lesson.tracks.flatMap((t,part)=>t.questions.map((q,j)=>{
       const row=rows[part][j];
       return {type:q.type || (q.o.length?'choice':'short'), answer:row.response.slice(0,240), right:row.right,
@@ -78,7 +79,7 @@ function gradeAttempt(lesson,state) {
 }
 function finalize(data,id,saved) {
   const attempt={...saved,...records.timing(data.durationMinutes*60,saved,data.dueAt)};
-  gradeAttempt(data,attempt);
+  gradeAttempt(data,attempt,id);
   storeDraft(id,attempt);
 }
 function storeDraft(id,value) {
@@ -96,6 +97,13 @@ function resume() {
   const draft = fresh();
   try {
     const saved = draftFor(key);
+    const prior=records.submission(key);
+    if(prior && !saved?.submitted && (!saved?.started || saved.started<=prior.finished)) {
+      Object.assign(draft,prior,{attemptId:prior.id,submitted:true,historySaved:true,track:0,active:0});
+      delete draft.details;
+      entries.forEach(({id},i)=>{draft.answers[id]=prior.details[i]?.answer||'';});
+      return draft;
+    }
     if (!saved) return draft;
     if (Number.isInteger(saved.track) && lesson.tracks[saved.track]) draft.track = saved.track;
     draft.submitted = saved.submitted === true;
@@ -170,6 +178,7 @@ document.addEventListener('visibilitychange',()=>{
 function save() {
   if (!state.submitted && !result && !expired(lesson)) {
     const {correct,filled,grade}=score(lesson,state.answers);
+    state.snapshot={correct,filled,grade};
     records.checkpoint(state,{title:lesson.title,kind:reading()?'Reading':'Listening',paperId:lesson.id||'',
       keyed:lesson.keyed,correct,filled,grade,answers:entries.map(entry=>state.answers[entry.id]||'')});
   }
@@ -177,16 +186,17 @@ function save() {
     $('hwSaved').textContent = state.submitted ? 'Đã lưu bài làm trên máy' :
       'Đã lưu · Đồng hồ vẫn chạy khi rời bài.';
   } else $('hwSaved').textContent='Chỉ lưu trong phiên này. Hãy tải bài làm trước khi thoát.';
+  if(isItem() && !state.submitted)shelf.changed(key,state.away);
 }
 function report(text) {
   message.className='status';
   message.textContent=text;
 }
-const shelf=createShelf({win:window,profile,records,launch,finalize,activeKey:()=>key,draft:draftFor,report});
+const shelf=createShelf({win:window,profile,records,launch,finalize,identify,activeKey:()=>key,draft:draftFor,report});
 const closeText=$('hwClose').lastChild;
 function launch(data,id) {
     document.dispatchEvent(new Event('test:reset'));
-    if (expired(data) && !draftFor(id)?.submitted) { shelf.render();return; }
+    if (expired(data) && !draftFor(id)?.submitted && !records.submission(id)) { shelf.render();return; }
     key=id;
     lesson=data;
     closeText.textContent=isItem()?'Danh sách bài':'Đổi bài';
@@ -219,6 +229,25 @@ function launch(data,id) {
     restorePosition();
     if (isItem()) shelf.render();
 }
+// Reordering JSON properties, renaming the file or editing a duration does not
+// create a second assignment. Preserve pre-existing draft keys during upgrades.
+async function identify(data,quiz,original) {
+  if(!window.crypto?.subtle)return {identity:original,receipt:original};
+  const compact=s=>String(s||'').normalize('NFC').replace(/\s+/g,' ').trim();
+  const questions=quiz?quiz.questions.map(q=>compact(q.question)):
+    data.tracks.map(t=>t.questions.map(q=>compact(q.q).replace(/\{\{\d+\}\}/g,'{{}}')));
+  const signature=JSON.stringify([profile,quiz?'quiz':data.skill||'listening',data?.id||quiz?.testCode||'',questions]);
+  const hash=await window.crypto.subtle.digest('SHA-256',new TextEncoder().encode(signature));
+  const receipt=Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('');
+  const alias='spacesuite:test-alias:v1:'+receipt;
+  let identity=original;
+  try {
+    const known=localStorage.getItem(alias);
+    if(known)identity=known;
+    else localStorage.setItem(alias,original);
+  } catch { /* File bytes still identify the assignment. */ }
+  return {identity,receipt};
+}
 async function open(files) {
   if ($('setup').hidden) return;
   document.dispatchEvent(new Event('test:reset'));
@@ -237,24 +266,34 @@ async function open(files) {
     const data = readPackage(new TextDecoder().decode(bytes), value => { quiz = value; });
     const digest = window.crypto?.subtle && await window.crypto.subtle.digest('SHA-256', bytes);
     if (ticket !== serial || $('setup').hidden) return;
-    const identity = digest && JSON.stringify([profile, [...new Uint8Array(digest)].join('.')]);
+    const original = digest ? JSON.stringify([profile,[...new Uint8Array(digest)].join('.')]) :
+      JSON.stringify([profile,data?.id||quiz?.testCode||'',data?.title||quiz?.testTitle||'',file.size]);
+    await shelf.ready;
+    const {identity,receipt}=await identify(data,quiz,original);
+    if(ticket!==serial)return;
     if (quiz) {
       message.textContent = '';
       const draftKey = identity ? 'spacesuite:test-quiz:v1:' + identity : '';
-      await shelf.remember(draftKey,{quiz,name:file.name});
+      if(!draftFor(draftKey)?.started && !expired({dueAt:Date.parse(quiz.deadline)}))await records.permit(draftKey,receipt);
+      await shelf.remember(draftKey,{quiz,name:file.name,receipt});
       if(ticket!==serial)return;
-      document.dispatchEvent(new CustomEvent('test:quiz-file', {detail:{quiz,name:file.name,draftKey}}));
+      document.dispatchEvent(new CustomEvent('test:quiz-file', {detail:{quiz,name:file.name,draftKey,receipt}}));
       if (!$('setup').hidden) $('btnStart').scrollIntoView({block:'nearest'});
       return;
     }
+    data.receipt=receipt;
     const combinedKey=identity ? 'spacesuite:listening:v1:' + identity : '';
+    if(data.skill!=='reading')message.textContent='Đang kiểm tra thời lượng audio…';
     const oldDraft=data.mode===undefined && data.dueAt==null && draftFor(combinedKey)?.started &&
       data.tracks.every(t=>t.dueAt==null);
     if ((data.independent && !oldDraft) || data.dueAt!=null) {
-      message.textContent='';
-      await shelf.add(data,assignments(data),identity);
+      const existing=await shelf.add(data,assignments(data),identity,()=>ticket===serial);
+      if(ticket===serial)message.textContent=existing?'Bộ bài đã có. Các bài đã nộp chỉ được xem lại.':'';
       return;
     }
+    if(!draftFor(combinedKey)?.started)await records.permit(combinedKey,receipt);
+    await applyTiming(window,data,draftFor(combinedKey));
+    if(ticket!==serial)return;
     await shelf.remember(combinedKey,data);
     if(ticket===serial)launch(data,combinedKey);
   } catch (error) {
@@ -378,21 +417,13 @@ function renderSession() {
   result = state.submitted ? score(lesson, state.answers) : null;
   $('hwSubmit').hidden = !!result;
   $('hwDownload').hidden = !result;
-  function checkRetry(){
-    $('hwRetry').hidden=!result||expired(lesson);
-    if (result && expired(lesson)) {
-      if ($('hwDialog').open) $('hwDialog').close();
-      clearInterval(clock);
-    }
-  }
-  checkRetry();
-  if(result && lesson.dueAt!=null && !expired(lesson))clock=setInterval(checkRetry,500);
+  $('hwDownload').textContent=isItem()?'Tải cả bộ':'Tải bài làm';
   const panel = $('hwScore');
   panel.hidden = !result;
   panel.replaceChildren();
   if (result) {
     panel.append(create('h2', result.grade === null ? 'Đã hoàn thành bài làm' : 'Kết quả · ' + result.grade + '/10'));
-    const lines = [];
+    const lines = ['Đã nộp · Chỉ xem lại.'];
     const used = Math.max(0,Math.floor((state.finished-state.started)/1000));
     if (state.finished && state.finished===state.dueAt) lines.push('Đến hạn nộp. Bài đã tự nộp.');
     else if (state.finished && used >= state.limit) lines.push('Hết giờ. Bài đã tự nộp.');
@@ -428,7 +459,7 @@ function loadTrack(i, scroll = true) {
   $('hwTracks').scrollLeft = tab.offsetLeft-$('hwTracks').children[0].offsetLeft;
   $('hwPrevious').hidden = i === 0;
   const last = i === lesson.tracks.length - 1;
-  $('hwNext').textContent = !last ? 'Phần sau →' : result ? 'Tải bài làm' : 'Nộp bài';
+  $('hwNext').textContent = !last ? 'Phần sau →' : result ? (isItem()?'Tải kết quả cả bộ':'Tải bài làm') : 'Nộp bài';
   $('hwNext').onclick = !last ? () => loadTrack(i+1) : result ? download : confirmAction;
   $('hwAudioError').textContent = '';
   if (!reading()) loadAudio(t);
@@ -443,12 +474,7 @@ function loadTrack(i, scroll = true) {
   }
 }
 function loadAudio(t) {
-  const chunks = [];
-  for (let pos = 0; pos < t.sound.length; pos += 65536) {
-    const chunk = atob(t.sound.slice(pos,pos+65536));
-    chunks.push(Uint8Array.from(chunk, char => char.charCodeAt(0)));
-  }
-  audioUrl = URL.createObjectURL(new Blob(chunks, {type:t.mime}));
+  audioUrl = URL.createObjectURL(soundBlob(window,t));
   audio.src = audioUrl;
   audio.defaultPlaybackRate = audio.playbackRate = Number($('hwSpeed').value);
   const clips = $('hwClips');
@@ -558,28 +584,31 @@ function renderSheet(t) {
 }
 document.addEventListener('visibilitychange', tick);
 window.addEventListener('pageshow', tick);
+window.addEventListener('storage',event=>{
+  if(!key || event.key!==key || !state || result || !draftFor(key)?.submitted)return;
+  records.detach(state);
+  state=resume();
+  renderSession();
+});
 function confirmAction() {
-  if(result && expired(lesson))return;
+  if(result||!state||!tick())return;
   audio.pause();
-  $('hwConfirmTitle').textContent = result ? 'Làm lại đề này?' : 'Nộp bài?';
+  $('hwConfirmTitle').textContent='Nộp bài?';
   const empty = lesson.total - progress();
-  $('hwWarning').textContent = result ? 'Kết quả cũ vẫn còn trong lịch sử. Lượt mới sẽ bắt đầu với các ô trống và không có nét gạch chân.' :
-    (empty ? 'Bạn còn '+empty+' câu bỏ trống. ' : 'Bạn đã trả lời đủ các câu. ') +
-    (lesson.keyed ? 'Sau khi nộp, bạn có thể xem đáp án.' : 'Bài này chưa có đáp án.');
-  $('hwConfirm').textContent = result ? 'Làm lại' : 'Nộp bài';
+  $('hwWarning').textContent = (empty?'Bạn còn '+empty+' câu bỏ trống. ':'Bạn đã trả lời đủ các câu. ')+
+    (lesson.keyed?'Sau khi nộp, bạn chỉ có thể xem lại bài và đáp án.':'Đã nộp sẽ không thể làm lại.');
+  $('hwConfirm').textContent='Nộp bài';
   $('hwDialog').showModal();
 }
-$('hwSubmit').onclick = $('hwRetry').onclick = confirmAction;
-$('hwCancel').onclick = () => $('hwDialog').close();
-$('hwConfirm').onclick = () => {
+$('hwSubmit').onclick=confirmAction;
+$('hwCancel').onclick=()=>$('hwDialog').close();
+$('hwConfirm').onclick=()=>{
   $('hwDialog').close();
-  if (!result) return finish();
-  if (expired(lesson)) { $('hwRetry').hidden=true; return; }
-  state = fresh();
-  renderSession();
+  if(!result && state)finish();
 };
 function download() {
   if (!result) return;
+  if (isItem() && shelf.download(key))return;
   const lines = [lesson.title, profile || 'Khách', submissionSummary(), 'Đã làm '+result.filled+'/'+lesson.total+' câu'];
   if (lesson.keyed) lines.push('Đúng '+result.correct+'/'+lesson.keyed+' câu có đáp án · '+result.grade+'/10');
   let number=0;

@@ -422,7 +422,7 @@ function uploadQuiz({w,d},draftKey='fixture-draft') {
   const quiz={testTitle:'Unit 4',durationMinutes:2,questions:[vocab.questions[0]]};
   d.dispatchEvent(new w.CustomEvent('test:quiz-file',{detail:{quiz,name:'q.json',draftKey}}));
 }
-test('Test tracks hidden intervals once, records submission time and keeps separate retries',async t=>{
+test('Test records time once, locks the submission and reopens the answer review',async t=>{
   const ui=await open(t,{student:true});
   const {el,d,w}=ui;
   let now=1700000000000;
@@ -444,14 +444,15 @@ test('Test tracks hidden intervals once, records submission time and keeps separ
   assert.match(el('historyList').textContent,/Unit 4/);
   assert.match(el('resultRecord').textContent,/Rời bài 1 lần/);
   visibility(w,d,true); visibility(w,d,false);
+  assert.equal(el('btnRestartExam').hidden,true);
   el('btnRestartExam').click();
-  visibility(w,d,true);
-  now+=150000;
-  visibility(w,d,false);
-  const rows=history(w);
-  assert.equal(rows.length,2);
-  assert.deepEqual([rows[0].leaves,rows[0].returns,rows[0].elapsed,rows[0].timeout,rows[0].finished],[1,0,120,true,now-30000]);
-  assert.equal(rows[1].id,row.id);
+  el('btnSetup').click();
+  uploadQuiz(ui);
+  assert.equal(el('results').hidden,false);
+  assert.equal(el('btnStart').disabled,true);
+  assert.equal(el('resScoreVal').textContent,'1');
+  assert.equal(history(w).length,1);
+  assert.equal(history(w)[0].id,row.id);
 });
 test('a quiz resumes with the original deadline, answers and departure count',async t=>{
   const a=await open(t,{student:true}),b=await open(t,{student:true});
@@ -474,7 +475,8 @@ test('Listening shows ten questions per Part, supports jumping across 40 answers
   assert.equal(el('assignmentFile').disabled,true);
   w.HTMLElement.prototype.scrollIntoView=()=>{};
   w.HTMLMediaElement.prototype.pause=()=>{};
-  w.HTMLMediaElement.prototype.load=()=>{};
+  Object.defineProperty(w.HTMLMediaElement.prototype,'duration',{get:()=>60.25});
+  w.HTMLMediaElement.prototype.load=function(){this.onloadedmetadata?.();};
   w.URL.createObjectURL=()=>'blob:test';
   w.URL.revokeObjectURL=()=>{};
   w.TextDecoder=TextDecoder;
@@ -498,16 +500,17 @@ test('Listening shows ten questions per Part, supports jumping across 40 answers
   assert.equal(d.querySelector('.hw-num').textContent,'21');
   el('hwPalette').children[0].click();
   assert.equal(d.querySelectorAll('.hw-question .marked').length,1);
-  assert.equal(el('listenTime').textContent,'21:00');
+  assert.equal(el('listenTime').textContent,'06:00');
   const answer=d.querySelector('.hw-question input');
   answer.value='123'; answer.dispatchEvent(new w.Event('input'));
   visibility(w,d,true); now+=70000; visibility(w,d,false);
   el('hwSubmit').click();el('hwConfirm').click();
   assert.match(el('hwScore').textContent,/Rời bài 1 lần/);
   assert.deepEqual(history(w).map(r=>[r.correct,r.keyed,r.leaves,r.returns,r.elapsed]),[[1,40,1,1,70]]);
-  el('hwRetry').click();el('hwConfirm').click();
-  now+=1300000;
-  visibility(w,d,false);
-  assert.deepEqual(history(w).map(r=>r.elapsed),[1260,70]);
-  assert.equal(el('historyList').children.length,2);
+  assert.equal(el('hwRetry'),null);
+  assert.equal(el('hwSubmit').hidden,true);
+  el('hwConfirm').click();
+  assert.equal(d.querySelector('.hw-question input').readOnly,true);
+  assert.deepEqual(history(w).map(r=>r.elapsed),[70]);
+  assert.equal(el('historyList').children.length,1);
 });

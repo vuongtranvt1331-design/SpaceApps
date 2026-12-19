@@ -129,7 +129,7 @@ export function assignments(paper) {
 }
 export function readPaper(data) {
   must(data?.format===FORMAT,'Sai định dạng đề.');
-  const {skill,durationMinutes}=data;
+  const {skill,durationMinutes=30}=data;
   must(['reading','listening'].includes(skill),'Chọn reading hoặc listening.');
   must(Number.isInteger(durationMinutes)&&durationMinutes>=1&&durationMinutes<=180,'Thời lượng đề từ 1 đến 180 phút.');
   const title=text(data.title,250), id=text(data.id,100);
@@ -158,11 +158,11 @@ export function readPaper(data) {
         keyed+=group.questions.filter(q=>q.a).length;
         return group;
       });
-      return {title:name,name,passage,groups,dueAt:end,durationMinutes:minutes,questions:groups.flatMap(g=>g.questions),parts:[],
+      return {title:name,name,passage,groups,dueAt:end,durationMinutes:reading?2*(total-start):minutes,questions:groups.flatMap(g=>g.questions),parts:[],
         mime:audio?.mime,sound:audio?.base64};
     } catch (e) { throw Error('Phần '+(i+1)+' · Câu '+(total+1)+' · '+e.message); }
   });
-  return {format:FORMAT,id,title,skill,durationMinutes,tracks,total,keyed,dueAt,independent,mode:data.mode};
+  return {format:FORMAT,id,title,skill,durationMinutes:skill==='reading'?total*2:durationMinutes,tracks,total,keyed,dueAt,independent,mode:data.mode};
 }
 
 // Match each accepted answer at most once. Alternative spellings may overlap.

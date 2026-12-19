@@ -203,5 +203,13 @@
     else if (onlineProfile) void sync.send(profile,row).catch(()=>{});
     return {finished, elapsed:row.elapsed, stored, message:summary(row) + (stored ? '' : ' · ' + unavailable)};
   }
-  window.TestRecords = {remember,last,forget,checkpoint, endsAt, displayDue, timing, begin, leave, complete, summary, showStatus};
+  async function permit(id,receipt=id) {
+    if(!onlineProfile || !sync.slot || submission(id))return;
+    const check=await sync.slot(profile,receipt);
+    if(check==='locked')throw Error('Bài này đã nộp. Hãy xem kết quả trên thiết bị đã làm bài.');
+    if(check!=='ok')throw Error('Cần kết nối mạng để xác nhận lượt nộp trước khi bắt đầu bài mới.');
+  }
+  function submission(key) {return key?records.find(row=>row.itemKey===key):undefined;}
+  function detach(state) {if(current?.state===state)current=null;}
+  window.TestRecords = {permit,submission,detach,history:()=>records.slice(),remember,last,forget,checkpoint, endsAt, displayDue, timing, begin, leave, complete, summary, showStatus};
 })();

@@ -26,7 +26,7 @@ test('IELTS types use the normal package loader and keep the fixed duration',()=
     if(type==='ynng')g.keys=['NO'];
     const lesson=readPackage(JSON.stringify(data(g)));
     assert.equal(lesson.tracks[0].groups[0].type,type);
-    assert.equal(lesson.durationMinutes,42);
+    assert.equal(lesson.durationMinutes,g.keys.length*2);
     assert.equal(grade(g,...g.keys).grade,10);
   }
 });

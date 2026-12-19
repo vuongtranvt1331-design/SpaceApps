@@ -30,7 +30,7 @@ test('a book gives each passage a fresh answer sheet, ID, timing and score',()=>
   const set=assignments(readPaper(data));
   assert.equal(set.length,4);
   assert.equal(new Set(set.map(lesson=>lesson.id)).size,4);
-  assert.deepEqual(set.map(lesson=>lesson.durationMinutes),[15,5,15,15]);
+  assert.deepEqual(set.map(lesson=>lesson.durationMinutes),[2,2,2,2]);
   assert.equal(set[1].dueAt,Date.parse(data.sections[1].deadline));
   assert.equal(set[2].dueAt,Date.parse(deadline));
   for(const lesson of set){
@@ -101,4 +101,38 @@ test('away and final snapshots stay attached to the original ID and omit the ans
   assert.equal(sent.filter(s=>s.fields.status?.stringValue==='submitted').length,1);
   assert.equal(sent.filter(s=>s.url.includes('test_results_v1')).length,1);
   assert.ok(!JSON.stringify(sent).includes('blue / sky'));
+});
+
+test('a confirmed submission cannot be reopened in a fresh browser with the same name and paper',async t=>{
+  const {webcrypto}=await import('node:crypto');
+  const confirmed=new Set();
+  function browser(){
+    const {w,r}=open(t,true);
+    Object.defineProperty(w.crypto,'subtle',{value:webcrypto.subtle});
+    w.TextEncoder=TextEncoder;
+    w.fetch=async(url,req)=>{
+      const {fields}=JSON.parse(req.body);
+      if(!url.includes('test_receipts_v1/'))return {ok:true};
+      assert.match(url,/test_receipts_v1\/[a-f0-9]{64}$/);
+      assert.deepEqual(Object.keys(fields),['submitted']);
+      if(fields.submitted.booleanValue)confirmed.add(url);
+      else if(confirmed.has(url))return {ok:false,status:403};
+      return {ok:true};
+    };
+    return {w,r};
+  }
+  const {w,r}=browser();
+  const receipt='same-paper:0';
+  await r.permit('original',receipt);
+  const attempt=r.timing(600);
+  assert.equal(await w.TestResultSync.send('Student A',{...data,...attempt,id:attempt.attemptId,
+    finished:Date.now(),elapsed:0,itemKey:'original',receipt}),true);
+  assert.equal(confirmed.size,1);
+  const next=browser();
+  await assert.rejects(next.r.permit('renamed',receipt),/đã nộp/);
+  await next.r.permit('next-lesson','same-paper:1');
+  assert.equal(await next.w.TestResultSync.slot('Student B',receipt),'ok');
+  Object.defineProperty(next.w.navigator,'onLine',{value:false});
+  await assert.rejects(next.r.permit('new',receipt),/kết nối/);
+  await open(t,false).r.permit('guest',receipt);
 });

@@ -36,7 +36,8 @@ try {
     if(lesson.dueAt!=null && Date.now()>=lesson.dueAt)throw Error('Deadline already passed: '+lesson.title);
   }
   console.log(assignments(paper).length, 'independent assignment(s)');
-  console.log('OK', paper.skill, paper.total, 'questions,',paper.durationMinutes,'minutes, sections',paper.tracks.map(x=>x.questions.length));
+  console.log('OK', paper.skill, paper.total,'questions, sections',paper.tracks.map(x=>x.questions.length),
+    paper.skill==='reading'?('minutes per assignment: '+assignments(paper).map(x=>x.durationMinutes).join(', ')):'timed from audio by Test');
 } catch(e) {
   console.error(e.message);
   process.exitCode=1;

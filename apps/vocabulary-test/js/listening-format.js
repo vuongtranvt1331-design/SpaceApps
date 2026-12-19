@@ -1,4 +1,5 @@
 import {FORMAT,readPaper,scorePaper,parseDeadline} from './paper-format.js';
+export {applyTiming,soundBlob} from './test-time.js';
 export {assignments} from './paper-format.js';
 export {createShelf} from './assignment-shelf.js';
 export {renderPaper} from './paper-view.js';

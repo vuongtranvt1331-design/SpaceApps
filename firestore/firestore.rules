@@ -3,7 +3,58 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /{collection}/{document=**} {
-      allow read, write: if collection != 'shared_decks' && collection != 'test_results_v1' && collection != 'test_progress_v1';
+      allow read, write: if collection != 'shared_decks' && collection != 'test_results_v1' && collection != 'test_progress_v1' && collection != 'test_packs_v1' && collection != 'test_receipts_v1';
+    }
+
+    // A submission receipt is write-only and can never be reset.
+    match /test_receipts_v1/{receipt} {
+      function validReceipt(d) {
+        return receipt.matches('[a-f0-9]{64}') && d.keys().hasOnly(['submitted']) && d.submitted is bool;
+      }
+      allow create: if validReceipt(request.resource.data);
+      allow update: if validReceipt(request.resource.data) &&
+        (resource.data.submitted == false || request.resource.data.submitted == true);
+      allow read, delete: if false;
+    }
+
+    // The pack summary contains references to private attempts, never the answer key.
+    match /test_packs_v1/{packId} {
+      function validPack(d) {
+        return packId.matches('[a-f0-9]{64}')
+          && d.keys().hasOnly(['username','title','skill','paperId','total','completed','percent','missed',
+            'correct','graded','grade','final','attemptCount','elapsedSeconds','departures','returns',
+            'scoresAtCutoff','lessons','updatedAt','revision','attemptIds'])
+          && d.username is string && d.username.size() > 0 && d.username.size() <= 200
+          && d.title is string && d.title.size() > 0 && d.title.size() <= 500
+          && d.skill in ['reading','listening']
+          && d.paperId is string && d.paperId.size() <= 100
+          && d.total is int && d.total >= 1 && d.total <= 30
+          && d.lessons is list && d.lessons.size() == d.total
+          && d.scoresAtCutoff is list && d.scoresAtCutoff.size() <= 60
+          && d.completed is int && d.completed >= 0 && d.completed <= d.total
+          && d.missed is int && d.missed >= 0 && d.missed + d.completed <= d.total
+          && d.percent is int && d.percent >= 0 && d.percent <= 100
+          && d.correct is int && d.correct >= 0 && d.graded is int && d.graded >= d.correct
+          && ((d.graded == 0 && d.grade == null) || (d.graded > 0 && d.grade is number && d.grade >= 0 && d.grade <= 10))
+          && d.final is bool && d.attemptCount is int && d.attemptCount >= d.completed
+          && d.attemptIds is list && d.attemptIds.size() == d.attemptCount
+          && d.elapsedSeconds is int && d.elapsedSeconds >= 0
+          && d.departures is int && d.returns is int && d.returns >= 0 && d.departures >= d.returns
+          && d.updatedAt is timestamp && d.revision is int && d.revision > 0;
+      }
+      allow create: if validPack(request.resource.data);
+      allow update: if validPack(request.resource.data)
+        && (resource.data == request.resource.data || (
+          request.resource.data.username == resource.data.username
+          && request.resource.data.paperId == resource.data.paperId
+          && request.resource.data.total == resource.data.total
+          && request.resource.data.skill == resource.data.skill
+          && request.resource.data.title == resource.data.title
+          && request.resource.data.revision > resource.data.revision
+          && request.resource.data.completed >= resource.data.completed
+          && request.resource.data.attemptIds.hasAll(resource.data.attemptIds)
+          && (!resource.data.final || request.resource.data.final)));
+      allow read, delete: if false;
     }
 
     // Drafts are never queryable by clients. A closed attempt cannot be reopened.
@@ -18,7 +69,7 @@ service cloud.firestore {
           && d.title is string && d.title.size() > 0 && d.title.size() <= 500
           && d.kind in ['Reading','Listening','Trắc nghiệm']
           && d.startedAt is timestamp && d.updatedAt is timestamp && d.updatedAt >= d.startedAt
-          && d.limitSeconds is int && d.limitSeconds > 0 && d.limitSeconds <= 10800
+          && d.limitSeconds is int && d.limitSeconds > 0 && d.limitSeconds <= 86400
           && (d.deadline == null || (d.deadline is timestamp && d.startedAt < d.deadline))
           && d.revision is int && d.revision > 0
           && d.status in ['working','away','submitted']
@@ -52,7 +103,7 @@ service cloud.firestore {
           && d.paperId is string && d.paperId.size() <= 100
           && d.kind in ['Reading','Listening','Trắc nghiệm']
           && d.startedAt is timestamp && d.completedAt is timestamp && d.completedAt >= d.startedAt
-          && d.limitSeconds is int && d.limitSeconds >= 1 && d.limitSeconds <= 10800
+          && d.limitSeconds is int && d.limitSeconds >= 1 && d.limitSeconds <= 86400
           && d.elapsedSeconds is int && d.elapsedSeconds >= 0 && d.elapsedSeconds <= d.limitSeconds
           && d.timeout is bool && d.departures is int && d.returns is int && d.returns >= 0 && d.returns <= d.departures
           && d.total is int && d.total >= 1 && d.total <= 500

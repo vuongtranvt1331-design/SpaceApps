@@ -19,7 +19,7 @@
     "recent_space_game": "docs/architecture-delta-44.43.0.md",
     "checks": "package.json",
     "build": "tools/build-suite.py",
-    "recent_suite_update": "docs/architecture-delta-44.80.0.md"
+    "recent_suite_update": "docs/architecture-delta-44.81.0.md"
   },
   "routes": {
     "LexicalSpace | học từ, thư viện, hồ sơ": [
@@ -107,7 +107,10 @@
       "tools/validate-test.mjs",
       "tests/ielts-paper.test.js",
       "apps/vocabulary-test/js/assignment-shelf.js",
-      "tests/assignment-deadline.test.js"
+      "tests/assignment-deadline.test.js",
+      "apps/vocabulary-test/js/pack-report.js",
+      "apps/vocabulary-test/js/test-time.js",
+      "tests/pack-report.test.js"
     ],
     "Dictation Practice | nghe, lưu lượt": [
       "apps/quick-ears/index.html",
@@ -198,13 +201,19 @@
     "SPACE-APP mở trực tiếp từ chín thẻ, bỏ hàng nút lặp. Biểu trưng 8-bit mới cho LexicalSpace và Companion. Phiếu trả lời Listening thu gọn trên điện thoại."
   ],
   "checkpoint": {
-    "version": "44.80.0",
+    "version": "44.81.0",
     "release_date": "2026-12-19",
-    "cache": "84f7aebf6940ec",
-    "validation": "279/279 kiểm thử đạt. Đã kiểm tra đường dẫn cài đặt khi ngoại tuyến, đăng nhập, chuyển hồ sơ, bộ bốn bài trên Chromium 375 px và 1366 px, quay lại đúng câu và mốc nghe, khóa khi hết hạn và đối chiếu Firestore bằng dữ liệu thử đã xóa.",
+    "cache": "303079fecd5609",
+    "validation": "286/286 kiểm thử đạt. Đã kiểm tra Chromium ở 375 px và 1366 px, bản ngoại tuyến, gỡ rồi nhập lại tệp đổi tên, khôi phục bài đang làm, chấm tự động, khóa lượt đã nộp và tệp báo cáo. Đã thử Firestore với hai trình duyệt cùng hồ sơ, xác nhận không cho bắt đầu lại sau khi đồng bộ và xóa các bản ghi thử.",
     "deployment": "GitHub Pages · SpaceApps · main"
   },
   "recent_changes": [
+    {
+      "version": "44.81.0",
+      "scope": "Test · báo cáo cả bộ và khóa nộp",
+      "note": "Test gom kết quả theo bộ đề và hồ sơ, tính 0 cho bài chưa làm khi đến hạn, khóa bài đã nộp kể cả khi nhận lại tệp và cho xem đáp án. Thời gian Reading theo số câu, Listening theo audio.",
+      "source": "docs/architecture-delta-44.81.0.md"
+    },
     {
       "version": "44.80.0",
       "scope": "Trang chính và bài tập Test",
@@ -228,12 +237,6 @@
       "scope": "SPACE-APP · màn hình chờ Wave",
       "note": "Trang chọn SPACE-APP và cả chín ứng dụng hiện cùng logo và năm biểu tượng Wave ngay khi mở. Tài nguyên của từng ứng dụng tải ở phía sau.",
       "source": "docs/architecture-delta-44.77.0.md"
-    },
-    {
-      "version": "44.76.3",
-      "scope": "SPACE-APP · ứng dụng mặc định",
-      "note": "Khi mở danh sách SPACE-APP, LexicalSpace được chọn sẵn ở vị trí 1/9. Companion đứng thứ hai.",
-      "source": "docs/architecture-delta-44.76.3.md"
     }
   ]
 }
