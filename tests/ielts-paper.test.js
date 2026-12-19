@@ -92,8 +92,12 @@ test('named attempt queue retries offline once per ID, guests stay local and sou
     const {window:w}=new JSDOM(html,{url:'https://example.test',runScripts:'outside-only'});
     try {
       w.SpaceSuite={profile:()=>username};
-      const sent=[];
+      const sent=[],progress=[];
       w.fetch=async(url,opts)=>{
+        if (opts.method==='PATCH') {
+          progress.push([url,JSON.parse(opts.body).fields]);
+          return {ok:true};
+        }
         sent.push([url,JSON.parse(opts.body).fields]);
         return {ok:false,status:409,json:async()=>({error:{status:'ALREADY_EXISTS'}})};
       };
@@ -107,12 +111,14 @@ test('named attempt queue retries offline once per ID, guests stay local and sou
       w.dispatchEvent(new w.Event('online'));
       await new Promise(resolve=>setTimeout(resolve,12));
       if(username==='Lê QA'){
+        assert.equal(progress.length,1);
+        assert.equal(progress[0][1].status.stringValue,'submitted');
         assert.equal(sent.length,1);
         assert.ok(sent[0][0].endsWith('documentId='+row.attemptId));
         assert.equal(sent[0][1].answers.arrayValue.values[0].mapValue.fields.answer.stringValue,'Mine');
         assert.ok(!JSON.stringify(sent).includes('Hidden answer'));
         assert.match(w.document.querySelector('#syncSummary').textContent,/Đã đồng bộ/);
-      }else assert.equal(sent.length,0);
+      }else assert.equal(sent.length+progress.length,0);
     } finally {w.close();}
   }
 });

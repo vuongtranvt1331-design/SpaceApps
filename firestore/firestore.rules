@@ -3,7 +3,42 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /{collection}/{document=**} {
-      allow read, write: if collection != 'shared_decks' && collection != 'test_results_v1';
+      allow read, write: if collection != 'shared_decks' && collection != 'test_results_v1' && collection != 'test_progress_v1';
+    }
+
+    // Drafts are never queryable by clients. A closed attempt cannot be reopened.
+    match /test_progress_v1/{attemptId} {
+      function validProgress(d) {
+        return attemptId.matches('[A-Za-z0-9_-]{16,80}')
+          && d.keys().hasOnly(['username','paperId','title','kind','startedAt','updatedAt','limitSeconds',
+            'deadline','revision','status','departures','returns','total','currentQuestion','answered',
+            'correct','keyed','grade','answers'])
+          && d.username is string && d.username.size() > 0 && d.username.size() <= 200
+          && d.paperId is string && d.paperId.size() <= 100
+          && d.title is string && d.title.size() > 0 && d.title.size() <= 500
+          && d.kind in ['Reading','Listening','Trắc nghiệm']
+          && d.startedAt is timestamp && d.updatedAt is timestamp && d.updatedAt >= d.startedAt
+          && d.limitSeconds is int && d.limitSeconds > 0 && d.limitSeconds <= 10800
+          && (d.deadline == null || (d.deadline is timestamp && d.startedAt < d.deadline))
+          && d.revision is int && d.revision > 0
+          && d.status in ['working','away','submitted']
+          && d.departures is int && d.returns is int && d.returns >= 0 && d.departures >= d.returns
+          && d.total is int && d.total > 0 && d.total <= 500
+          && d.currentQuestion is int && d.currentQuestion >= 1 && d.currentQuestion <= d.total
+          && d.answered is int && d.answered >= 0 && d.answered <= d.total
+          && d.keyed is int && d.keyed >= 0 && d.keyed <= d.total
+          && d.correct is int && d.correct >= 0 && d.correct <= d.keyed && d.correct <= d.answered
+          && ((d.keyed == 0 && d.grade == null) || (d.keyed > 0 && d.grade is number && d.grade >= 0 && d.grade <= 10))
+          && d.answers is list && d.answers.size() == d.total;
+      }
+      allow create: if validProgress(request.resource.data);
+      allow update: if validProgress(request.resource.data)
+        && (resource.data == request.resource.data || (
+          resource.data.status != 'submitted'
+          && request.resource.data.revision > resource.data.revision
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'updatedAt','revision','status','departures','returns','currentQuestion','answered','correct','grade','answers'])));
+      allow read, delete: if false;
     }
 
     // Students submit a new immutable record. Only privileged server/console access can read results.

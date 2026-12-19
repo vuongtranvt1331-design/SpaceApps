@@ -8,10 +8,10 @@
   <link rel="manifest" href="../../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../../assets/icons/icon-192.png">
   <link rel="preload" as="image" href="../../suite/wave/space-app.webp" fetchpriority="high">
-  <link rel="preload" as="script" href="../../suite/js/app-wave.js?v=44.79.0-3e15ff0bf9">
-  <link rel="stylesheet" href="../../suite/css/loader.css?v=44.79.0-43e5f2c566">
-  <link rel="stylesheet" href="../../suite/css/app-wave.css?v=44.79.0-7af552ceea">
-  <script defer src="../../js/features/loading.js?v=44.79.0-b12f63757e"></script>
+  <link rel="preload" as="script" href="../../suite/js/app-wave.js?v=44.80.0-3e15ff0bf9">
+  <link rel="stylesheet" href="../../suite/css/loader.css?v=44.80.0-43e5f2c566">
+  <link rel="stylesheet" href="../../suite/css/app-wave.css?v=44.80.0-7af552ceea">
+  <script defer src="../../js/features/loading.js?v=44.80.0-b12f63757e"></script>
 </head>
 <body>
   <section id="space-loader" class="startup-loader space-launch" role="status" aria-label="Đang mở Test">
@@ -20,20 +20,20 @@
       <div class="app-wave" data-app-wave></div>
     </div>
   </section>
-  <script src="../../suite/js/app-wave.js?v=44.79.0-3e15ff0bf9"></script>
+  <script src="../../suite/js/app-wave.js?v=44.80.0-3e15ff0bf9"></script>
   <!-- The launch screen can paint before application styles and scripts arrive. -->
-  <script src="../../suite/js/core.js?v=44.79.0-145648ad0a"></script>
-  <script src="../../js/features/appearance.js?v=44.79.0-600e490765"></script>
-  <script defer src="../../suite/js/effects-volume.js?v=44.79.0-ddd24e7a19"></script>
-  <script defer src="../../suite/js/game-menu-audio.js?v=44.79.0-fbd486e1e5" data-exit-only></script>
-  <link rel="stylesheet" href="./css/exam.css?v=44.79.0-7dc6bf0145">
-  <script defer src="../../js/core/offline.js?v=44.79.0-263cb2c273"></script>
-  <script defer src="./js/test-tools.js?v=44.79.0-dd9b4255cd"></script>
-  <script defer src="./js/result-sync.js?v=44.79.0-1f47516a7a"></script>
-  <script defer src="./js/test-records.js?v=44.79.0-9f6cfcd7fb"></script>
-  <script defer src="./js/exam.js?v=44.79.0-f29d2446be"></script>
-  <link rel="stylesheet" href="./css/homework.css?v=44.79.0-da0a5f2b6a">
-  <script type="module" src="./js/homework.js?v=44.79.0-7abb8db9c9"></script>
+  <script src="../../suite/js/core.js?v=44.80.0-fc204d18bb"></script>
+  <script src="../../js/features/appearance.js?v=44.80.0-600e490765"></script>
+  <script defer src="../../suite/js/effects-volume.js?v=44.80.0-ddd24e7a19"></script>
+  <script defer src="../../suite/js/game-menu-audio.js?v=44.80.0-fbd486e1e5" data-exit-only></script>
+  <link rel="stylesheet" href="./css/exam.css?v=44.80.0-7dc6bf0145">
+  <script defer src="../../js/core/offline.js?v=44.80.0-263cb2c273"></script>
+  <script defer src="./js/test-tools.js?v=44.80.0-dd9b4255cd"></script>
+  <script defer src="./js/result-sync.js?v=44.80.0-3b725e235d"></script>
+  <script defer src="./js/test-records.js?v=44.80.0-e6847b9792"></script>
+  <script defer src="./js/exam.js?v=44.80.0-4fb2b2169c"></script>
+  <link rel="stylesheet" href="./css/homework.css?v=44.80.0-5fab5311c0">
+  <script type="module" src="./js/homework.js?v=44.80.0-db27739995"></script>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></symbol>
     <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
@@ -59,6 +59,7 @@
   </header>
   <main class="wrap">
     <section id="setup" aria-labelledby="examCodeDisplay">
+      <section id="assignmentShelf" aria-label="Danh sách bài tập" tabindex="-1" hidden></section>
       <div class="ticket">
         <div class="cover">
           <p class="eyebrow"><span></span> Kiểm tra học sinh</p>
@@ -104,14 +105,14 @@
             <span class="assignment-cta"><svg class="icon" aria-hidden="true"><use href="#upload"/></svg>Chọn tệp</span>
           </label>
           <p id="assignmentMessage" role="status" aria-live="polite"></p>
-          <p class="note" id="rules">Đề IELTS bắt đầu khi mở tệp. Đồng hồ vẫn chạy khi bạn rời bài.</p>
+          <p class="note" id="rules">Với bộ bài độc lập, hãy chọn bài để bắt đầu. Đồng hồ vẫn chạy khi rời bài. Bài tự nộp khi hết giờ hoặc đến hạn.</p>
           <button type="submit" class="primary large" id="btnStart" hidden disabled>Bắt đầu làm bài</button>
           <p class="status" id="status" role="status"></p>
         </form>
       </div>
       <section id="testHistory" class="panel" aria-labelledby="historyTitle">
         <div class="bar"><h2 id="historyTitle">Lịch sử làm bài</h2><span id="historyCount"></span></div>
-        <p class="note"><strong id="historyOwner"></strong> · Lịch sử trên máy. Hồ sơ có tên đồng bộ kết quả và câu trả lời lên cơ sở dữ liệu. Test đếm lượt rời và quay lại bài.</p>
+        <p class="note"><strong id="historyOwner"></strong> · Lịch sử trên máy. Hồ sơ có tên đồng bộ tiến độ, câu trả lời và kết quả trong khi làm bài. Test đếm lượt rời và quay lại bài.</p>
         <p id="historyEmpty">Chưa có bài đã nộp.</p>
         <p id="syncSummary" class="note" role="status"></p>
         <ol id="historyList"></ol>
@@ -128,6 +129,7 @@
         <h1 id="hwTitle" tabindex="-1" class="subject"></h1>
         <span id="hwSaved" role="status"></span>
       </div>
+      <p id="hwDue" class="pack-date" hidden></p>
       <div class="hw-grade">
         <div id="hwScore" hidden tabindex="-1"></div>
         <button id="hwRetry" hidden>Làm lại</button>

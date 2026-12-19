@@ -1,4 +1,6 @@
-# SPACE-APP 44.79.0
+# SPACE-APP 44.80.0
+
+[Trang chủ SPACE-APP, đăng nhập, hạn nộp và khôi phục từng bài Test](docs/architecture-delta-44.80.0.md)
 
 [Đề IELTS và đồng bộ kết quả Test](docs/architecture-delta-44.79.0.md) · [Prompt tạo đề từ ảnh và PDF](docs/AI-PROMPT.md)
 
@@ -18,7 +20,7 @@
 
 Test đợi tải xong điều khiển thời gian và trình đọc tệp trước khi nhận thao tác.
 
-Trang gốc mở thẳng vào LexicalSpace. Từ thanh bên chọn SPACE-APP để mở Companion, Test hoặc trò chơi. Xem [thay đổi giao diện](docs/architecture-delta-44.74.0.md) và [ghi chú chuyển địa chỉ](docs/architecture-delta-44.73.0.md).
+Trang gốc mở SPACE-APP. Đăng nhập tại đây hoặc chọn chế độ khách. LexicalSpace là ứng dụng số 1 và mở qua ?app=lexical. Các liên kết ?deck vẫn mở thẳng vào sổ từ. Xem [thay đổi giao diện](docs/architecture-delta-44.74.0.md) và [ghi chú chuyển địa chỉ](docs/architecture-delta-44.73.0.md).
 
 ## Chạy trên máy
 
@@ -29,7 +31,7 @@ Nếu cổng 8000 đang được một server cũ sử dụng, đóng cửa sổ
 ## Thư mục
 
 ```text
-index.html                           Sổ từ LexicalSpace
+index.html                           Lối vào SPACE-APP và sổ từ khi có ?app=lexical
 lexical.html                         Đường dẫn tương thích tới sổ từ
 apps/companion/                      Ôn tập môn học
 apps/vocabulary-test/                Test, bài nghe và giao diện thi dùng chung

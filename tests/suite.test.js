@@ -20,6 +20,7 @@ test('signed-out tab wins over a stale saved/query username; suite never writes 
 });
 test('return navigation rejects other origins, sibling repos, arbitrary files and nested return chains',async()=>{
  const d=await fixture(),a=d.window.SpaceSuite;
+ assert.equal(new URL(a.href('lexical')).searchParams.get('app'),'lexical');
  for(const value of ['https://evil.test/','javascript:alert(1)','https://example.test/OtherApp/','https://example.test/Lexical_Space/apps/poker/js/poker-1.js'])assert.equal(a.safeReturn(value),a.href('arcade'));
  const u=new URL(a.safeReturn('https://example.test/Lexical_Space/apps/arcade/?user=Other&returnUrl=https%3A%2F%2Fevil.test%2F'));assert.equal(u.searchParams.get('user'),'Alice');assert.equal(u.searchParams.has('returnUrl'),false);d.window.close();
 });
@@ -49,7 +50,7 @@ test('Arcade carousel places playable entries first with matching indices and li
  const dom=new JSDOM(html),tiles=[...dom.window.document.querySelectorAll('[data-game-tile]')];
  assert.deepEqual(tiles.map(t=>t.dataset.gameName),['LexicalSpace','Companion','Test','Grammar Space','Dictation Practice','Word Battles','Sky Dominators','Space Dominators','Wild West Poker']);
  assert.deepEqual(tiles.map(t=>Number(t.dataset.gameIndex)),[0,1,2,3,4,5,6,7,8]);
- assert.deepEqual(tiles.map(t=>t.querySelector('[data-game-launch]')?.getAttribute('href')),['../../','../companion/','../vocabulary-test/','../grammar/','../quick-ears/','../quick-drawn/','../sky-dominators/','../space-dominators/','../poker/']);
+ assert.deepEqual(tiles.map(t=>t.querySelector('[data-game-launch]')?.getAttribute('href')),['../../?app=lexical','../companion/','../vocabulary-test/','../grammar/','../quick-ears/','../quick-drawn/','../sky-dominators/','../space-dominators/','../poker/']);
  assert.deepEqual(tiles.filter(t=>t.matches('.is-selected')),[tiles[0]]);
  assert.equal(dom.window.document.querySelector('[data-hub-play]').getAttribute('aria-label'),'Mở LexicalSpace');
  assert.equal(dom.window.document.querySelector('[data-selection-summary]').textContent,'Đang chọn LexicalSpace.');

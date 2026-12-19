@@ -8,14 +8,29 @@ const wave = await read('suite/js/app-wave.js');
 const sw = await read('service-worker.js');
 const cached = new Set(JSON.parse(sw.match(/const CORE=(\[.*?\]);/s)[1]));
 
-test('SpaceApps opens the notebook directly with all layout and icon assets available offline', async()=>{
+test('Home opens SPACE-APP while notebook links retain all layout and icon assets offline', async()=>{
   const {window:w}=new JSDOM(entry);
   assert.equal(w.document.documentElement.dataset.suiteModule,'lexical');
   for (const mark of ['.notebook-symbol', '.notebook-badge']) {
     assert.equal(w.document.querySelector(mark).getAttribute('src'),'./assets/icons/icon-192.png');
   }
   assert.equal(w.document.querySelector('#btn-drawer-arcadespace').getAttribute('href'),'./apps/arcade/');
-  assert.doesNotMatch(entry,/(cdn\.tailwindcss\.com|unpkg\.com|fonts\.googleapis\.com|location\.replace)/);
+  assert.doesNotMatch(entry,/(cdn\.tailwindcss\.com|unpkg\.com|fonts\.googleapis\.com)/);
+  const route=w.document.querySelector('head script:not([src])').textContent;
+  const open=path=>{
+    let redirected;
+    const href='https://example.test/SpaceApps/'+path;
+    const run=new JSDOM('',{url:href,runScripts:'outside-only'}).window;
+    run.launch={href,replace:value=>{redirected=value;}};
+    run.eval(route.replaceAll('location.', 'window.launch.'));
+    run.close();
+    return redirected;
+  };
+  assert.equal(open(''),'https://example.test/SpaceApps/apps/arcade/');
+  assert.equal(open('index.html?user=Linh'),'https://example.test/SpaceApps/apps/arcade/?user=Linh');
+  assert.equal(open('?app=lexical'),undefined);
+  assert.equal(open('?deck=123456&deckId=book'),undefined);
+  assert.ok(cached.has('./apps/arcade/index.html'));
   assert.match(await read('css/utilities.css'),/\.hidden\{display:none\}/);
   for (const path of ['css/utilities.css','css/fonts.css','assets/fonts/Phosphor-Bold.woff2','assets/fonts/Phosphor-Fill.woff2','suite/wave/space-app.webp','suite/js/app-wave.js','suite/css/app-wave.css']) assert.ok(cached.has('./'+path),path);
   w.close();

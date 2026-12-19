@@ -5,6 +5,17 @@
   const profile = window.SpaceSuite?.profile() || '';
   const historyKey = 'spacesuite:test-history:v1:' + JSON.stringify(profile);
   const format = window.TestTools.time;
+  const lastKey='spacesuite:test-active:v1:'+JSON.stringify(profile);
+  function remember(id,state) {
+    if(!id || state.submitted)return;
+    try {localStorage.setItem(lastKey,JSON.stringify({id,attempt:state.attemptId}));} catch {}
+  }
+  function last() {
+    try {return JSON.parse(localStorage.getItem(lastKey));}catch{return null;}
+  }
+  function forget(state) {
+    if(last()?.attempt===state?.attemptId)try {localStorage.removeItem(lastKey);} catch {}
+  }
   const date = new Intl.DateTimeFormat('vi-VN', {
     day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23'
   });
@@ -12,6 +23,10 @@
   let current, records = [], visible = 5;
   const sync = window.TestResultSync;
   const onlineProfile = sync?.eligible(profile);
+  const observer=onlineProfile && sync.monitor?.(profile);
+  function checkpoint(state,data) {
+    if(observer && !state.submitted)observer(state,data);
+  }
   let sending = false, retry, delay = 5000;
   const pending = () => records.filter(row => row.sync === 'pending' && Array.isArray(row.details));
   function showStatus(panel,id) {
@@ -98,7 +113,7 @@
       grade.append(node('strong',row.keyed ? Number(row.grade).toLocaleString('vi-VN') + '/10' : 'Chưa có đáp án'));
       const detail = row.keyed ? row.correct + '/' + row.keyed + ' đúng' : row.filled + '/' + row.total + ' đã làm';
       grade.append(node('small',detail + (row.keyed && row.total > row.keyed ? ' · ' + (row.total-row.keyed) + ' chưa có đáp án' : '')));
-      if (row.timeout) title.append(node('small','Tự nộp khi hết giờ','history-timeout'));
+      if (row.timeout) title.append(node('small',row.dueAt===row.finished?'Tự nộp khi đến hạn':'Tự nộp khi hết giờ','history-timeout'));
       item.append(title, time, grade);
       if (Array.isArray(row.details)) {
         const review=node('details','','attempt-detail');
@@ -133,7 +148,7 @@
   function transition(away) {
     if (!current) return;
     const {state, save, tick} = current;
-    if (Date.now() >= state.started + state.limit * 1000) { tick(); return; }
+    if (Date.now() >= endsAt(state)) { tick(); return; }
     if (state.away === away) return;
     state.away = away;
     if (away) state.leaves++;
@@ -145,14 +160,19 @@
   window.addEventListener('pagehide',() => transition(true));
   window.addEventListener('pageshow',visibility);
 
-  function timing(limit, saved) {
+  const endsAt = state => Math.min(state.started + state.limit * 1000, state.dueAt ?? Infinity);
+  const displayDue = ms => new Intl.DateTimeFormat('vi-VN', {
+    timeZone:'Asia/Ho_Chi_Minh',day:'2-digit',month:'2-digit',year:'numeric',
+    hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'
+  }).format(ms)+' (giờ VN)';
+  function timing(limit, saved, dueAt=null) {
     const valid = saved && Number.isSafeInteger(saved.started) && saved.started > 0 && saved.started <= Date.now();
     const leaves = valid && Number.isSafeInteger(saved.leaves) && saved.leaves >= 0 ? saved.leaves : 0;
     const away = !!(leaves && saved.away);
     return {
       attemptId:valid && typeof saved.attemptId === 'string' && saved.attemptId ? saved.attemptId :
         window.crypto?.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2),
-      started:valid ? saved.started : Date.now(), limit, leaves, returns:leaves - Number(away), away
+      started:valid ? saved.started : Date.now(), limit, dueAt, leaves, returns:leaves - Number(away), away
     };
   }
   function begin(state, save, tick) {
@@ -164,11 +184,12 @@
     current = null;
   }
   function complete(state, result) {
-    current = null;
-    const deadline = state.started + state.limit * 1000;
+    forget(state);
+    if (current?.state.attemptId===state.attemptId) current = null;
+    const deadline = endsAt(state);
     const finished = Math.max(state.started,Math.min(Date.now(),deadline));
     const row = {
-      ...result, id:state.attemptId, started:state.started, sync:onlineProfile?'pending':'local', finished, timeout:finished === deadline, limit:state.limit,
+      ...result, dueAt:state.dueAt, id:state.attemptId, started:state.started, sync:onlineProfile?'pending':'local', finished, timeout:finished === deadline, limit:state.limit,
       elapsed:Math.floor((finished - state.started)/1000), leaves:state.leaves, returns:state.returns
     };
     let stored = false;
@@ -176,10 +197,11 @@
       records = [row,...records.filter(r => r.id !== row.id)].sort((a,b) => b.finished-a.finished);
       try { localStorage.setItem(historyKey,JSON.stringify(records)); stored = true; } catch { /* Show the result in memory. */ }
     }
+    if(observer && result.details)observer(state,{...result,answers:result.details.map(d=>d.answer)},true);
     render();
     if (stored) void flush();
     else if (onlineProfile) void sync.send(profile,row).catch(()=>{});
     return {finished, elapsed:row.elapsed, stored, message:summary(row) + (stored ? '' : ' · ' + unavailable)};
   }
-  window.TestRecords = {timing, begin, leave, complete, summary, showStatus};
+  window.TestRecords = {remember,last,forget,checkpoint, endsAt, displayDue, timing, begin, leave, complete, summary, showStatus};
 })();

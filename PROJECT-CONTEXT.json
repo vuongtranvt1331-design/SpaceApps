@@ -19,7 +19,7 @@
     "recent_space_game": "docs/architecture-delta-44.43.0.md",
     "checks": "package.json",
     "build": "tools/build-suite.py",
-    "recent_suite_update": "docs/architecture-delta-44.79.0.md"
+    "recent_suite_update": "docs/architecture-delta-44.80.0.md"
   },
   "routes": {
     "LexicalSpace | học từ, thư viện, hồ sơ": [
@@ -105,7 +105,9 @@
       "docs/AI-PROMPT.md",
       "tools/pack-test.py",
       "tools/validate-test.mjs",
-      "tests/ielts-paper.test.js"
+      "tests/ielts-paper.test.js",
+      "apps/vocabulary-test/js/assignment-shelf.js",
+      "tests/assignment-deadline.test.js"
     ],
     "Dictation Practice | nghe, lưu lượt": [
       "apps/quick-ears/index.html",
@@ -192,17 +194,23 @@
     "Bản tích hợp là nguồn chính. Bản standalone và các bản thử là lịch sử trừ khi người dùng chỉ định.",
     "LexicalSpaceDB v3 do LexicalSpace quản lý; game chỉ đọc từ vựng. Tiếng Anh, Pháp và Trung học trong thư viện riêng và đồng bộ với Firebase theo hồ sơ; thư viện khách lưu trên máy. Dùng luồng hồ sơ và điều hướng của suite.",
     "Giữ manifest, dữ liệu, quyền sở hữu và giao thức hiện có trong các thay đổi ngoài phạm vi. Commit, push hoặc triển khai khi có yêu cầu.",
-    "Trang gốc mở thẳng vào LexicalSpace. Từ thanh bên chọn SPACE-APP để mở Companion, Test hoặc trò chơi.",
+    "Trang gốc mở SPACE-APP. Đăng nhập tại đây hoặc chọn chế độ khách. LexicalSpace là ứng dụng số 1 và mở qua ?app=lexical. Các liên kết ?deck vẫn mở thẳng vào sổ từ.",
     "SPACE-APP mở trực tiếp từ chín thẻ, bỏ hàng nút lặp. Biểu trưng 8-bit mới cho LexicalSpace và Companion. Phiếu trả lời Listening thu gọn trên điện thoại."
   ],
   "checkpoint": {
-    "version": "44.79.0",
+    "version": "44.80.0",
     "release_date": "2026-12-19",
-    "cache": "b72e750c612ac4",
-    "validation": "274/274 kiểm thử đạt. Chromium chạy đề 40 câu trên màn hình 375 và 1366 px, thử gạch chân, lưu nháp, điểm tối đa, làm lại, đồng bộ khi có mạng, nghe đủ bốn phần và chạy độc lập bằng bản HTML. Kiểm tra Firestore bằng bản ghi thử đã dọn sau khi xác minh.",
+    "cache": "84f7aebf6940ec",
+    "validation": "279/279 kiểm thử đạt. Đã kiểm tra đường dẫn cài đặt khi ngoại tuyến, đăng nhập, chuyển hồ sơ, bộ bốn bài trên Chromium 375 px và 1366 px, quay lại đúng câu và mốc nghe, khóa khi hết hạn và đối chiếu Firestore bằng dữ liệu thử đã xóa.",
     "deployment": "GitHub Pages · SpaceApps · main"
   },
   "recent_changes": [
+    {
+      "version": "44.80.0",
+      "scope": "Trang chính và bài tập Test",
+      "note": "SPACE-APP mở từ biểu tượng đã cài và cho chọn hồ sơ. Test tách bài đọc độc lập, khóa theo hạn, lưu tiến độ trong khi làm và mở lại đúng vị trí.",
+      "source": "docs/architecture-delta-44.80.0.md"
+    },
     {
       "version": "44.79.0",
       "scope": "Test · đề IELTS và đồng bộ kết quả",
@@ -226,12 +234,6 @@
       "scope": "SPACE-APP · ứng dụng mặc định",
       "note": "Khi mở danh sách SPACE-APP, LexicalSpace được chọn sẵn ở vị trí 1/9. Companion đứng thứ hai.",
       "source": "docs/architecture-delta-44.76.3.md"
-    },
-    {
-      "version": "44.76.2",
-      "scope": "LexicalSpace · liên kết bộ từ",
-      "note": "Khôi phục nhập bộ từ qua liên kết trong LexicalSpace. Chia sẻ liên kết và mã sáu số từ cùng một bộ từ, xem trước và xác nhận theo tài khoản.",
-      "source": "docs/architecture-delta-44.76.2.md"
     }
   ]
 }

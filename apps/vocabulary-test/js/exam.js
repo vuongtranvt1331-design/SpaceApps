@@ -4,7 +4,21 @@
   const student = document.documentElement.dataset.suiteModule === 'vocabulary-test';
   const tools = window.TestTools;
   const records = window.TestRecords;
-  let draftKey;
+  let draftKey, dueAt=null, expiryCheck;
+  const locked=()=>student && dueAt!==null && Date.now()>=dueAt;
+  function lockIfDue() {
+    if(!locked())return false;
+    clearTimeout(expiryCheck);
+    $('btnStart').disabled=true;
+    $('btnRestartExam').hidden=true;
+    $('status').textContent='Đã hết hạn nộp · '+records.displayDue(dueAt);
+    if(attempt)tick();
+    return true;
+  }
+  function watchDeadline() {
+    clearTimeout(expiryCheck);
+    if(dueAt!==null && !lockIfDue())expiryCheck=setTimeout(watchDeadline,Math.min(2147480000,dueAt-Date.now()+1));
+  }
   const renderMarks = tools.underline($('questionCard'), $('qMarks'), marks => {
     if (!attempt) return;
     attempt.marks[attempt.index] = marks;
@@ -217,6 +231,8 @@
         if (id !== revision) return;
         $('assignmentMessage').textContent = file.name;
         draftKey = file.draftKey;
+        dueAt=data.deadline===undefined?null:Date.parse(data.deadline);
+        if(dueAt!==null && !Number.isFinite(dueAt))throw Error('Hạn nộp không hợp lệ.');
       } else {
         const response = await fetch(source === 'internet' ? '../vocabulary-test/assets/internet-tmdt.json' : '../vocabulary-test/assets/vocabulary_test_bank.json');
         if (!response.ok) throw Error('Không tải được ngân hàng câu hỏi.');
@@ -225,7 +241,11 @@
       }
       if (id !== revision) return;
       configure(data, source);
-      if (student) resumeFile();
+      if (student) {
+        if(dueAt!==null)$('rules').textContent='Hạn nộp · '+records.displayDue(dueAt)+'. Bài tự nộp khi hết giờ hoặc đến hạn.';
+        resumeFile();
+        watchDeadline();
+      }
       else if (resume && !$('setup').hidden) restore();
     } catch (err) {
       if (id !== revision) return;
@@ -258,12 +278,15 @@
         saved.started < 1 || saved.started > Date.now()) return;
     const {index, answers, flags} = saved;
     const marks = bank.questions.map((_,i) => Array.isArray(saved.marks?.[i]) ? saved.marks[i].filter(Number.isInteger) : []);
-    start({index, answers, flags, marks, ...records.timing(defaultSeconds(),saved)});
+    start({index, answers, flags, marks, ...records.timing(defaultSeconds(),saved,dueAt)});
   }
   function persist() {
     if (student) {
       if (!attempt) return;
       const {attemptId, started, answers, flags, marks, index, leaves, away} = attempt;
+      const correct=attempt.questions.filter((q,i)=>answers[i]===q.correctAnswer).length;
+      records.checkpoint(attempt,{paperId:bank.testCode||'',title:$('subject').textContent,kind:'Trắc nghiệm',
+        correct,filled:answers.filter(Boolean).length,keyed:answers.length,answers,grade:Math.round(1000*correct/answers.length)/100});
       try {
         if (!draftKey) throw Error();
         localStorage.setItem(draftKey,JSON.stringify({attemptId, started, answers, flags, marks, index, leaves, away}));
@@ -306,6 +329,7 @@
     start({questions, answers, flags, deadline, index, marks: Array.isArray(saved.marks) ? saved.marks : []});
   }
   function start(saved) {
+    if (!saved && lockIfDue())return;
     if (internet && groups.length < count) return;
     const questions = saved?.questions || draw();
     const minutes = student || timeChoice.value === 'auto' ? null :
@@ -316,8 +340,9 @@
       answers: Array(questions.length).fill(null), flags: Array(questions.length).fill(false), ...saved
     };
     if (student) {
-      if (!saved) Object.assign(attempt,records.timing(seconds));
-      attempt.deadline = attempt.started + seconds * 1000;
+      if (!saved) Object.assign(attempt,records.timing(seconds,null,dueAt));
+      records.remember(draftKey,attempt);
+      attempt.deadline = records.endsAt(attempt);
     }
     $('subject').textContent = $('examCodeDisplay').textContent +
       (internet && selectedChapters.length < chapterIds.length ? ' · Chương ' + selectedChapters.join(', ') : '');
@@ -447,6 +472,7 @@
     $('reviewListContainer').replaceChildren(...questions.map((q, i) => review(q, i, answers[i])));
     attempt = null;
     show('results', 'resultTitle');
+    if(student)lockIfDue();
   }
 
   if (student) {
@@ -454,7 +480,9 @@
       .map(id => [$(id), $(id).textContent]);
     document.addEventListener('test:reset', () => {
       revision++;
-      bank = draftKey = null;
+      clearTimeout(expiryCheck);
+      bank = draftKey = dueAt = null;
+      $('btnRestartExam').hidden=false;
       $('btnStart').disabled = $('btnStart').hidden = true;
       for (const [node, text] of defaults) node.textContent = text;
     });

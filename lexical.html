@@ -3,5 +3,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LexicalSpace · SPACE-APP</title>
-<script>location.replace('./' + location.search + location.hash)</script>
-</head><body><a href="./">Mở LexicalSpace</a></body></html>
+<script>
+  const url = new URL('./', location.href);
+  url.search = location.search;
+  url.searchParams.set('app','lexical');
+  url.hash = location.hash;
+  location.replace(url.href);
+</script>
+</head><body><a href="./?app=lexical">Mở LexicalSpace</a></body></html>

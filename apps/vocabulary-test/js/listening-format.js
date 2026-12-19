@@ -1,4 +1,6 @@
-import {FORMAT,readPaper,scorePaper} from './paper-format.js';
+import {FORMAT,readPaper,scorePaper,parseDeadline} from './paper-format.js';
+export {assignments} from './paper-format.js';
+export {createShelf} from './assignment-shelf.js';
 export {renderPaper} from './paper-view.js';
 // Only the JSON payload is portable. Never load the sender's document as a page.
 export const fileLimit = 96 * 1024 * 1024;
@@ -24,6 +26,7 @@ export function readPackage(raw, openQuiz) {
   catch { fail('Dữ liệu bài tập không hợp lệ. Hãy kiểm tra tệp đã tải.'); }
   if (data?.format===FORMAT) return readPaper(data);
   if (openQuiz && Array.isArray(data?.questions) && !data.tracks) {
+    if (data.deadline!==undefined) parseDeadline(data.deadline);
     openQuiz(data);
     return null;
   }
@@ -71,7 +74,7 @@ export function readPackage(raw, openQuiz) {
     const slide = Number.isInteger(t.slide) ? t.slide : null;
     return {title, name, slide, intro, tip, tipTitle, questions, parts, mime, sound:t.sound};
   });
-  return {title:data.title.trim(), durationMinutes, tracks, total, keyed};
+  return {title:data.title.trim(), durationMinutes, tracks, total, keyed, dueAt:parseDeadline(data.deadline)};
 }
 
 export function mark(q, response) {

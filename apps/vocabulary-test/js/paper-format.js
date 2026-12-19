@@ -97,30 +97,72 @@ function readGroup(g,offset) {
   }
   return {...group,rows,questions};
 }
+// Instants always carry a zone. Reject dates that JS would roll into the next month.
+export function parseDeadline(raw) {
+  if (raw===undefined) return null;
+  const m=typeof raw==='string' && /^(\d{4})-(\d\d)-(\d\d)T([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?(?:Z|[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00))$/.exec(raw);
+  const ms=m && Date.parse(raw);
+  must(m && Number.isFinite(ms) && +m[1]>=1970 && +m[2]>=1 && +m[2]<=12 &&
+    +m[3]>=1 && +m[3]<=new Date(Date.UTC(+m[1],+m[2],0)).getUTCDate(),
+    'Hạn nộp không hợp lệ. Cần ngày, giờ và múi giờ, ví dụ 2027-03-21T21:00:00+07:00.');
+  return ms;
+}
+function shiftNumbers(group,offset) {
+  if (!offset) return group;
+  const shift=s=>s.replace(/\{\{(\d+)\}\}/g,(_,n)=>'{{'+(+n+offset)+'}}');
+  return {...group, rows:group.rows.map(row=>row.map(shift)),
+    questions:group.questions.map(q=>({...q,num:q.num+offset,q:shift(q.q)}))};
+}
+// Give each item its own coordinates, grading denominator, draft and stable result ID.
+export function assignments(paper) {
+  if (!paper.independent) return [paper];
+  let count=0;
+  return paper.tracks.map((track,i)=>{
+    const groups=track.groups.map(g=>shiftNumbers(g,-count));
+    const questions=groups.flatMap(g=>g.questions);
+    count+=questions.length;
+    return {...paper, independent:false, id:paper.id.slice(0,95)+'-p'+(i+1), partNumber:i+1,
+      title:paper.title+' · Bài '+(i+1)+' · '+track.title,
+      durationMinutes:track.durationMinutes, dueAt:track.dueAt,
+      tracks:[{...track,groups,questions}],total:questions.length,keyed:questions.filter(q=>q.a).length};
+  });
+}
 export function readPaper(data) {
   must(data?.format===FORMAT,'Sai định dạng đề.');
   const {skill,durationMinutes}=data;
   must(['reading','listening'].includes(skill),'Chọn reading hoặc listening.');
   must(Number.isInteger(durationMinutes)&&durationMinutes>=1&&durationMinutes<=180,'Thời lượng đề từ 1 đến 180 phút.');
   const title=text(data.title,250), id=text(data.id,100);
+  const dueAt=parseDeadline(data.deadline);
+  must(data.mode===undefined || ['combined','independent'].includes(data.mode),'mode phải là independent hoặc combined.');
+  const independent=data.mode==='independent' || (data.mode===undefined && skill==='reading' && data.sections?.length>1);
   let total=0,keyed=0;
   const tracks=list(data.sections,30).map((part,i)=>{
     try {
       const name=text(part.title,240),reading=skill==='reading';
       const passage=reading?text(part.passage,90000):'';
       const audio=reading?null:media(part.audio,'audio');
-      const groups=list(part.groups,100).map(g=>{
-        const group=readGroup(g,total);
+      const minutes=part.durationMinutes===undefined?durationMinutes:part.durationMinutes;
+      must(Number.isInteger(minutes)&&minutes>=1&&minutes<=180,'Thời lượng mỗi bài từ 1 đến 180 phút.');
+      const localDue=parseDeadline(part.deadline);
+      must(independent || (part.durationMinutes===undefined && localDue===null),'Đặt mode là independent để đặt thời hạn từng bài.');
+      const end=localDue===null?dueAt:Math.min(dueAt??Infinity,localDue);
+      const start=total;
+      const blocks=list(part.groups,100);
+      // Accept both source page numbering across a book and a new 1 for every independent passage.
+      const base=independent && start && JSON.stringify(blocks[0]?.rows??'').match(/\{\{(\d+)\}\}/)?.[1]==='1'?start:0;
+      const groups=blocks.map(g=>{
+        const group=shiftNumbers(readGroup(g,total-base),base);
         total+=group.questions.length;
-        must(total<=200,'Tối đa 200 câu mỗi đề.');
+        must(total-start<=200 && (independent || total<=200),'Tối đa 200 câu mỗi đề.');
         keyed+=group.questions.filter(q=>q.a).length;
         return group;
       });
-      return {title:name,name,passage,groups,questions:groups.flatMap(g=>g.questions),parts:[],
+      return {title:name,name,passage,groups,dueAt:end,durationMinutes:minutes,questions:groups.flatMap(g=>g.questions),parts:[],
         mime:audio?.mime,sound:audio?.base64};
     } catch (e) { throw Error('Phần '+(i+1)+' · Câu '+(total+1)+' · '+e.message); }
   });
-  return {format:FORMAT,id,title,skill,durationMinutes,tracks,total,keyed};
+  return {format:FORMAT,id,title,skill,durationMinutes,tracks,total,keyed,dueAt,independent,mode:data.mode};
 }
 
 // Match each accepted answer at most once. Alternative spellings may overlap.

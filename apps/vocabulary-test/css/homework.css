@@ -224,3 +224,42 @@ main.wrap:has(.reading:not([hidden])) {width:min(1510px,96%)}
 #syncSummary,#resultSync {color:var(--primary)}
 #resultSync {margin-top:6px;font-size:.9rem}
 #resultSync:empty {display:none}
+/* Independent assignments share a due date, but each one has its own attempt. */
+#assignmentShelf {display:grid;gap:20px;scroll-margin-top:90px;margin-bottom:26px;outline:none}
+#setup:has(#assignmentShelf:not([hidden])) {margin-top:20px}
+.assignment-pack {padding:0;overflow:hidden}
+.pack-head,.pack-row,.pack-foot {display:flex;align-items:center;gap:16px;padding:16px 24px;justify-content:space-between}
+.pack-head {color:#fff;background:var(--cover);padding-block:22px}
+.pack-kind {display:block;letter-spacing:.14em;font-weight:700;font-size:.7rem;opacity:.85}
+.pack-head h2 {font-size:1.45rem;margin:4px 0;overflow-wrap:anywhere}
+.pack-count {white-space:nowrap;font-size:.9rem;font-weight:600;border:1px solid #ffffff63;padding:7px 14px;border-radius:999px}
+.pack-date {font-size:.9rem;font-variant-numeric:tabular-nums}
+.pack-list {list-style:none;padding:0;margin:0}
+.pack-row+.pack-row,.pack-foot {border-top:1px solid var(--line)}
+.pack-number {font-variant-numeric:tabular-nums;display:grid;place-items:center;background:var(--soft);color:var(--primary);font-weight:700;min-width:42px;min-height:42px;border-radius:12px}
+.pack-info {flex:1;min-width:0;overflow-wrap:anywhere}
+.pack-info small,.pack-foot {color:var(--muted)}
+.pack-info small {display:block}
+.pack-row button {min-width:136px}
+.pack-state {color:var(--muted);font-size:.85rem;font-weight:600}
+.pack-state.done {color:var(--good)}
+.pack-state.running {background:var(--soft);color:var(--primary);padding:4px 10px;border-radius:16px}
+.pack-list .late {color:var(--bad)}
+.pack-head .late {color:#ffe0ad}
+.pack-foot {padding-block:10px;background:var(--bg);font-size:.94rem}
+.pack-remove {font-size:.82rem;background:none;border:0;min-height:38px;padding:4px 6px;flex-shrink:0}
+#hwDue {margin-bottom:14px;color:var(--primary);font-weight:600}
+@media (max-width:650px) {
+  .pack-head,.pack-row,.pack-foot {padding:14px;gap:10px}
+  .pack-head,.pack-foot {flex-direction:column;align-items:flex-start}
+  .pack-head h2 {font-size:1.2rem}
+  .pack-count {padding:0;border:0;font-size:.8rem}
+  .pack-row {display:grid;grid-template-columns:auto 1fr auto}
+  .pack-number {min-width:34px;min-height:34px;align-self:start}
+  .pack-info {grid-column:2/4}
+  .pack-state {grid-column:2;font-size:.79rem;justify-self:start}
+  .pack-row button {min-width:105px;font-size:.85rem;padding:8px 11px}
+  .pack-foot {gap:0}
+  .pack-remove {padding:4px 0}
+  .pack-date {font-size:.8rem}
+}

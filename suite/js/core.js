@@ -12,6 +12,7 @@
   function href(app, params = {}) {
     if (!Object.hasOwn(paths, app)) throw new TypeError('Unknown application');
     const url = new URL(paths[app], base), user = profile();
+    if (app === 'lexical') url.searchParams.set('app', 'lexical');
     if (user) url.searchParams.set('user', user);
     for (const key of ['mode', 'topic']) if (typeof params[key] === 'string' && params[key]) url.searchParams.set(key, params[key]);
     if (['quick-drawn', 'space-dominators', 'sky-dominators', 'poker', 'grammar', 'vocabulary-test', 'companion'].includes(app)) {

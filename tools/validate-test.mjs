@@ -1,5 +1,5 @@
 import {readFileSync, statSync, existsSync} from 'node:fs';
-const {readPaper,scorePaper} = await import(existsSync(new URL('./paper-format.mjs',import.meta.url)) ?
+const {readPaper,scorePaper,assignments} = await import(existsSync(new URL('./paper-format.mjs',import.meta.url)) ?
   './paper-format.mjs' : '../apps/vocabulary-test/js/paper-format.js');
 try {
   const file = process.argv[2];
@@ -25,6 +25,17 @@ try {
       if(b.length<16 || !signatures[media.mime]?.()) throw Error('Invalid media in '+part.title);
     }
   }
+  for(const lesson of assignments(paper)){
+    const keys={};
+    let ordinal=0;
+    lesson.tracks.forEach((t,p)=>t.questions.forEach((q,i)=>{
+      if(q.num!==++ordinal)throw Error('Invalid numbering');
+      keys[p+'-'+i]=q.accepted[0];
+    }));
+    if(scorePaper(lesson,keys).correct!==lesson.total)throw Error('Incomplete lesson: '+lesson.title);
+    if(lesson.dueAt!=null && Date.now()>=lesson.dueAt)throw Error('Deadline already passed: '+lesson.title);
+  }
+  console.log(assignments(paper).length, 'independent assignment(s)');
   console.log('OK', paper.skill, paper.total, 'questions,',paper.durationMinutes,'minutes, sections',paper.tracks.map(x=>x.questions.length));
 } catch(e) {
   console.error(e.message);

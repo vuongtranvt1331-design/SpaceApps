@@ -412,7 +412,7 @@
 
       window.addEventListener('DOMContentLoaded', async () => {
         const profile = SpaceSuite.profile();
-        const activeUser = profile || 'Khách';
+        const activeUser = profile && profile!=='Guest' ? profile : 'Khách';
         const domName = document.getElementById('playerName');
         const domAvatar = document.getElementById('playerAvatar');
         const domWordCount = document.getElementById('playerWordCount');
@@ -537,20 +537,57 @@
         });
         const profileDialog = document.getElementById('profileDialog');
         const hubName = document.getElementById('hubName');
-        document.getElementById('profileButton').onclick = () => {
-          profileDialog.returnValue = '';
-          hubName.value = profile;
+        const signedIn=profile && profile!=='Guest';
+        const profileForm=document.getElementById('profileForm');
+        const showProfile=()=>{
+          if(profileDialog.open)return;
+          profileDialog.returnValue='';
+          hubName.setCustomValidity('');
+          hubName.value=signedIn?profile:'';
+          document.getElementById('profileTitle').textContent=signedIn?'Đổi hồ sơ':'Đăng nhập';
+          document.getElementById('profileHint').textContent=signedIn?
+            'Bạn đang dùng hồ sơ '+profile+'. Nhập tên khác để chuyển hồ sơ.':
+            'Dùng tên đăng nhập LexicalSpace để tiếp tục học trên SPACE-APP.';
+          profileForm.querySelector('.profile-go').textContent=signedIn?'Mở hồ sơ':'Đăng nhập';
+          document.getElementById('hubCancel').hidden=!profile;
+          document.getElementById('hubSignOut').hidden=!signedIn;
           profileDialog.showModal();
-          hubName.select();
         };
-        profileDialog.onclose = () => {
-          if (profileDialog.returnValue !== 'save' || hubName.value.trim() === profile) return;
-          const name = hubName.value.trim();
-          const url = new URL(location.href);
-          if (name) url.searchParams.set('user',name); else url.searchParams.delete('user');
-          try { sessionStorage.setItem('ls_active_profile',name); } catch {}
+        document.getElementById('profileButton').onclick=showProfile;
+        document.getElementById('headerProfile').onclick=showProfile;
+        profileDialog.oncancel=e=>{if(!profile)e.preventDefault();};
+        hubName.oninput=()=>hubName.setCustomValidity('');
+        profileForm.onsubmit=e=>{
+          if(e.submitter?.value==='save' && !hubName.value.trim()){
+            e.preventDefault();
+            hubName.setCustomValidity('Hãy nhập tên đăng nhập của bạn.');
+            hubName.reportValidity();
+          }
+        };
+        profileDialog.onclose=()=>{
+          const action=profileDialog.returnValue;
+          if(!['save','guest','logout'].includes(action))return;
+          const name=action==='save'?hubName.value.trim():action==='guest'?'Guest':'';
+          try{sessionStorage.setItem('ls_active_profile',name);}catch{}
+          try{
+            if(name && name!=='Guest')localStorage.setItem('vocab_user',name);
+            else if(localStorage.getItem('vocab_user')===profile)localStorage.removeItem('vocab_user');
+          }catch{}
+          if(name===profile)return;
+          const url=new URL(location.href);
+          if(name)url.searchParams.set('user',name);else url.searchParams.delete('user');
+          url.searchParams.delete('topic');
+          url.searchParams.delete('mode');
+          try{
+            sessionStorage.removeItem('arcade_selected_topic');
+            sessionStorage.removeItem('arcade_vocab_mode');
+          }catch{}
           location.replace(url.href);
         };
+        if(!profile && typeof profileDialog.showModal==='function')showProfile();
+        window.addEventListener('pageshow',e=>{
+          if(e.persisted && SpaceSuite.profile()!==profile)location.reload();
+        });
         hub.setReady();
         window.SpaceSuite?.ready();
       });
