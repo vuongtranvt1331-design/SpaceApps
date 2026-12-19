@@ -17,7 +17,7 @@ test('SpaceApps opens the notebook directly with all layout and icon assets avai
   assert.equal(w.document.querySelector('#btn-drawer-arcadespace').getAttribute('href'),'./apps/arcade/');
   assert.doesNotMatch(entry,/(cdn\.tailwindcss\.com|unpkg\.com|fonts\.googleapis\.com|location\.replace)/);
   assert.match(await read('css/utilities.css'),/\.hidden\{display:none\}/);
-  for (const path of ['css/utilities.css','css/fonts.css','assets/fonts/Phosphor-Bold.woff2','assets/fonts/Phosphor-Fill.woff2','suite/wave/arcade.webp','suite/js/app-wave.js','suite/css/app-wave.css']) assert.ok(cached.has('./'+path),path);
+  for (const path of ['css/utilities.css','css/fonts.css','assets/fonts/Phosphor-Bold.woff2','assets/fonts/Phosphor-Fill.woff2','suite/wave/space-app.webp','suite/js/app-wave.js','suite/css/app-wave.css']) assert.ok(cached.has('./'+path),path);
   w.close();
 });
 
@@ -62,12 +62,12 @@ test('The deck selector stays visible and remembers the topic across all nine ap
   assert.equal(topic.value,'Nature');
 });
 
-test('Arcade wave runs left to right with five distinct local icons at any deployment base', async()=>{
+test('SPACE-APP wave runs left to right with five distinct local icons at any deployment base', async()=>{
   for(const file of ['index.html','apps/arcade/index.html','apps/grammar/index.html']){
     const {window:w}=new JSDOM(await read(file),{runScripts:'outside-only',url:'https://example.test/SpaceApps/'+file});
     const d=w.document;
     Object.defineProperty(d,'currentScript',{value:d.querySelector('script[src*="app-wave.js"]')});
-    assert.ok(d.querySelector('.arcade-splash > img'));
+    assert.equal(d.querySelector('.arcade-splash > img').src,'https://example.test/SpaceApps/suite/wave/space-app.webp');
     for(let i=0;i<10;i++){
       w.eval(wave);
       const icons=[...d.querySelectorAll('[data-app-wave] img')];
