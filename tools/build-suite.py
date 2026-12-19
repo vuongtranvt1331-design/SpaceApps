@@ -68,7 +68,8 @@ def build():
     # Icon-only controls must be visible on the first offline game launch.
     # Cache the navigation and learning shell. Game art, sound, teacher libraries
     # and optional banks use the worker's existing on-demand cache.
-    core = ['./', './apps/arcade/assets/ui_spritesheet.png', './apps/arcade/assets/system-controls.png',
+    core = ['./', './apps/arcade/assets/audio/game-open.mp3', './apps/arcade/assets/audio/menu-exit.mp3',
+            './apps/arcade/assets/ui_spritesheet.png', './apps/arcade/assets/system-controls.png',
             './apps/arcade/assets/action-buttons.png', './apps/grammar/assets/matcha-logo.png']
     on_demand = ('apps/quick-drawn/', 'apps/poker/', 'apps/sky-dominators/', 'apps/space-dominators/',
                  'apps/quick-ears/', 'apps/vocabulary-test/assets/', 'teacher/', 'docs/')

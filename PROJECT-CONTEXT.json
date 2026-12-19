@@ -19,7 +19,7 @@
     "recent_space_game": "docs/architecture-delta-44.43.0.md",
     "checks": "package.json",
     "build": "tools/build-suite.py",
-    "recent_suite_update": "docs/architecture-delta-44.76.0.md"
+    "recent_suite_update": "docs/architecture-delta-44.76.1.md"
   },
   "routes": {
     "LexicalSpace | học từ, thư viện, hồ sơ": [
@@ -107,7 +107,10 @@
       "suite/js/core.js",
       "suite/js/effects-volume.js",
       "tools/service-worker.template.js",
-      "tools/build-suite.py"
+      "tools/build-suite.py",
+      "suite/js/game-menu-audio.js",
+      "apps/arcade/js/arcade-2.js",
+      "tests/spaceapps.test.js"
     ],
     "LexicalSpace | ngôn ngữ học, bản dịch và Firebase": [
       "js/core/study-language.js",
@@ -162,13 +165,19 @@
     "SPACE-APP mở trực tiếp từ chín thẻ, bỏ hàng nút lặp. Biểu trưng 8-bit mới cho LexicalSpace và Companion. Phiếu trả lời Listening thu gọn trên điện thoại."
   ],
   "checkpoint": {
-    "version": "44.76.0",
+    "version": "44.76.1",
     "release_date": "2026-12-19",
-    "cache": "df6c3912c95e48",
-    "validation": "35/35 kiểm thử liên quan đạt. Chromium mở được chín thẻ và logo SPACE-APP khi có mạng và khi ngoại tuyến. Kiểm tra bố cục ở 18 kích thước màn hình với thanh từ vựng ở cả hai trạng thái.",
+    "cache": "7141d748b49330",
+    "validation": "15/15 kiểm thử điều hướng và giao diện đạt. Chromium phát trọn hai âm trên cả chín ứng dụng, bao gồm thử ngoại tuyến với LexicalSpace, Companion và Test. Đã thử âm lượng 0, chế độ tắt tiếng và lỗi tải tệp. Toàn bộ dự án đạt 257/258. Kiểm thử deck-links.test.js hết thời gian ở dòng 77 cả trên bản trước b44c334.",
     "deployment": "GitHub Pages · SpaceApps · main"
   },
   "recent_changes": [
+    {
+      "version": "44.76.1",
+      "scope": "SPACE-APP · âm thanh điều hướng",
+      "note": "Cả chín ứng dụng phát âm mở từ SPACE-APP và âm thoát khi quay về. LexicalSpace, Companion và Test dùng chung âm lượng và chế độ tắt tiếng của SPACE-APP.",
+      "source": "docs/architecture-delta-44.76.1.md"
+    },
     {
       "version": "44.76.0",
       "scope": "SPACE-APP",
@@ -192,12 +201,6 @@
       "scope": "SpaceApps",
       "note": "Arcade Hub mở trực tiếp từ chín thẻ, bỏ hàng nút lặp. Biểu trưng 8-bit mới cho LexicalSpace và Companion. Phiếu trả lời Listening thu gọn trên điện thoại.",
       "source": "docs/architecture-delta-44.74.0.md"
-    },
-    {
-      "version": "44.73.0",
-      "scope": "SpaceApps",
-      "note": "SpaceApps mở thẳng vào LexicalSpace. Từ thanh bên chọn Arcade Hub để mở Companion, Test hoặc trò chơi.",
-      "source": "docs/architecture-delta-44.73.0.md"
     }
   ]
 }

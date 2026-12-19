@@ -562,18 +562,18 @@
             audioDone = true;
           }
 
-          if (studioIntro) {
+          if (studioIntro || (!usesDeck(button) && !soundPlayable)) {
             finishCue();
             return;
           }
           ensureLoader();
-          if (reduceMotion) {
+          if (reduceMotion || !usesDeck(button)) {
             finishCue();
           } else {
             cueTimer = setTimeout(finishCue, 500);
           }
         }
-        document.querySelectorAll('.mobile-btn-play').forEach(button => {
+        document.querySelectorAll('[data-game-launch]').forEach(button => {
           button.addEventListener('click', event => {
             if (usesDeck(button) && selectedMode === 'topic' && !selectedTopic) {
               event.preventDefault();
@@ -583,7 +583,7 @@
               topicSelect.focus();
               return;
             }
-            if (!usesDeck(button) || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
             launchGame(button);
           });

@@ -1,4 +1,6 @@
-# SPACE-APP 44.76.0
+# SPACE-APP 44.76.1 hotfix
+
+[Âm thanh khi mở và thoát ứng dụng](docs/architecture-delta-44.76.1.md)
 
 [Tên và logo SPACE-APP](docs/architecture-delta-44.76.0.md)
 

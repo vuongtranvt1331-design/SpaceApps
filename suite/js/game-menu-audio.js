@@ -1,14 +1,14 @@
-// Shared interface cues for the three games. Gameplay audio remains game-owned.
+// Shared menu and return cues. Study pages only play the return cue.
 (() => {
   const exitOnly = Boolean(document.currentScript?.dataset && 'exitOnly' in document.currentScript.dataset);
   const assets = new URL('../../apps/arcade/assets/audio/', document.currentScript.src);
   function cue(file) {
     const player = new Audio();
-    player.preload = 'auto';
+    player.preload = exitOnly ? 'none' : 'auto';
     player.src = new URL(file, assets).href;
     return player;
   }
-  const menu = cue('menu-select.mp3'), exit = cue('menu-exit.mp3');
+  const menu = exitOnly ? null : cue('menu-select.mp3'), exit = cue('menu-exit.mp3');
   const toggles = '[data-word-sound], [data-sky-sound], #soundToggleBtn';
   const exits = 'a[data-menu-hub], a[data-suite-return]';
   const gameInputs = '#answers,[data-chess-board],#studentGrid,#opponentGrid,#inGameSkillBtn,main[data-quiet-exercise][data-scene="exercise"]';
@@ -20,12 +20,13 @@
     if (exitOnly && !button.matches(exits)) return;
     if (leaving) { event.preventDefault(); event.stopImmediatePropagation(); return; }
     const isMute = document.querySelector(toggles)?.getAttribute('aria-pressed') === 'false';
-    menu.pause(); exit.pause();
+    menu?.pause(); exit.pause();
     if (button.matches(toggles) ? !isMute : isMute) return;
     const player = button.matches(exits) ? exit : menu;
-    if (player.error) return;
-    player.volume = SpaceEffects.gain();
-            player.currentTime = 0;
+    const volume = SpaceEffects.gain();
+    if (!volume || player.error) return;
+    player.volume = volume;
+    player.currentTime = 0;
     if (player === exit && button.matches('a[href]') && (!button.target || button.target === '_self')) {
       event.preventDefault();
       event.stopImmediatePropagation();

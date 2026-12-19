@@ -97,3 +97,44 @@ test('Hub offers exactly one carousel entry per app without duplicate shortcut b
   }
   w.close();
 });
+
+test('Every app uses the shared launch cue once and has a return cue', async t=>{
+  const [html,script]=await Promise.all(['apps/arcade/index.html','apps/arcade/js/arcade-2.js'].map(read));
+  const {window:w}=new JSDOM(html,{
+    runScripts:'outside-only',pretendToBeVisual:true,url:'https://example.test/SpaceApps/apps/arcade/'
+  });
+  t.after(()=>w.close());
+  const d=w.document, played=[];
+  w.matchMedia=()=>({matches:true});
+  w.ResizeObserver=class {observe(){}};
+  w.HTMLMediaElement.prototype.pause=()=>{};
+  w.HTMLMediaElement.prototype.play=async function(){played.push(this.src)};
+  w.SpaceEffects={gain:()=>0.1};
+  const ready=new Promise(resolve=>{
+    w.SpaceSuite={profile:()=>'',href:app=>'../'+app+'/',ready:resolve};
+  });
+  const links=[...d.querySelectorAll('[data-game-launch]')];
+  const pages=links.map(link=>new URL(link.href).pathname.slice('/SpaceApps/'.length)+'index.html');
+  w.eval(script);
+  await ready;
+  for(const [index,link] of links.entries()){
+    link.click();
+    link.click();
+    assert.equal(played.length,index+1,link.dataset.loaderGame);
+    assert.ok(played[index].endsWith('/game-open.mp3'));
+    w.dispatchEvent(new w.Event('pagehide'));
+    const page=new JSDOM(await read(pages[index])).window;
+    const doc=page.document;
+    assert.ok(doc.querySelector('a[data-menu-hub],a[data-suite-return]'),pages[index]);
+    assert.ok(doc.querySelector('script[src*="effects-volume.js"]'),pages[index]);
+    const audio=doc.querySelectorAll('script[src*="game-menu-audio.js"]');
+    assert.equal(audio.length,1,pages[index]);
+    if(['lexicalspace','companion','vocab-test','grammar'].includes(link.dataset.loaderGame)){
+      assert.ok(audio[0].hasAttribute('data-exit-only'),pages[index]);
+    }
+    page.close();
+  }
+  for(const file of ['game-open.mp3','menu-exit.mp3']){
+    assert.ok(cached.has('./apps/arcade/assets/audio/'+file));
+  }
+});

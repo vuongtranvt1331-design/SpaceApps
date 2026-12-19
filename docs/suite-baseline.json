@@ -1,7 +1,7 @@
 {
   "release": {
     "name": "SpaceApps",
-    "lexicalVersion": "44.76.0",
+    "lexicalVersion": "44.76.1",
     "date": "2026-12-19",
     "root": "SpaceApps",
     "modules": [
@@ -16,7 +16,7 @@
       "companion",
       "quick-ears"
     ],
-    "cacheVersion": "df6c3912c95e48"
+    "cacheVersion": "7141d748b49330"
   },
   "primaryRoot": "LexicalSpace-v29/LexicalSpace-project",
   "modules": {
@@ -288,28 +288,29 @@
         "lexicalspace-app"
       ],
       "scriptOrder": [
-        "suite/js/effects-volume.js?v=44.76.0-ddd24e7a19",
-        "./suite/js/core.js?v=44.76.0-145648ad0a",
-        "./js/features/appearance.js?v=44.76.0-600e490765",
+        "suite/js/effects-volume.js?v=44.76.1-ddd24e7a19",
+        "./suite/js/core.js?v=44.76.1-145648ad0a",
+        "./suite/js/game-menu-audio.js?v=44.76.1-fbd486e1e5",
+        "./js/features/appearance.js?v=44.76.1-600e490765",
         "./js/features/loading-failsafe.js",
-        "./suite/js/app-wave.js?v=44.76.0-0e4df01ae1",
-        "./js/features/loading.js?v=44.76.0-7143e6ecb8",
-        "./js/core/offline.js?v=44.76.0-263cb2c273",
-        "./js/features/interface-language.js?v=44.76.0-87e5d22ee4",
+        "./suite/js/app-wave.js?v=44.76.1-0e4df01ae1",
+        "./js/features/loading.js?v=44.76.1-7143e6ecb8",
+        "./js/core/offline.js?v=44.76.1-263cb2c273",
+        "./js/features/interface-language.js?v=44.76.1-87e5d22ee4",
         "./js/main.js"
       ],
       "styleOrder": [
-        "./suite/css/components.css?v=44.76.0-f54f4ae651",
-        "./css/utilities.css?v=44.76.0-657bdd454d",
-        "./css/fonts.css?v=44.76.0-059ff81702",
-        "./css/main.css?v=44.76.0-9ee45442cc",
+        "./suite/css/components.css?v=44.76.1-f54f4ae651",
+        "./css/utilities.css?v=44.76.1-657bdd454d",
+        "./css/fonts.css?v=44.76.1-059ff81702",
+        "./css/main.css?v=44.76.1-9ee45442cc",
         "./css/animations.css?v=43.8.0-light1",
-        "./css/recall-ui.css?v=44.76.0-ea0b8f7267",
-        "./css/entry-ui.css?v=44.76.0-371e6fcf8e",
-        "./css/theme.css?v=44.76.0-96ff498a10",
-        "./css/lexical-layout.css?v=44.76.0-a42cafc98b",
-        "./suite/css/loader.css?v=44.76.0-f2bed9e35f",
-        "./suite/css/app-wave.css?v=44.76.0-73ba3f374a",
+        "./css/recall-ui.css?v=44.76.1-ea0b8f7267",
+        "./css/entry-ui.css?v=44.76.1-371e6fcf8e",
+        "./css/theme.css?v=44.76.1-96ff498a10",
+        "./css/lexical-layout.css?v=44.76.1-a42cafc98b",
+        "./suite/css/loader.css?v=44.76.1-f2bed9e35f",
+        "./suite/css/app-wave.css?v=44.76.1-73ba3f374a",
         "./css/no-script.css?v=43.8.0-light1"
       ],
       "domIdOrderChangedFrom43_3_0": false
@@ -342,27 +343,27 @@
         "hubName"
       ],
       "scriptOrder": [
-        "../../suite/js/effects-volume.js?v=44.76.0-ddd24e7a19",
-        "../../suite/js/core.js?v=44.76.0-145648ad0a",
+        "../../suite/js/effects-volume.js?v=44.76.1-ddd24e7a19",
+        "../../suite/js/core.js?v=44.76.1-145648ad0a",
         "./js/appearance.js",
         "./assets/lexical-vocabulary.js",
-        "../../js/core/offline.js?v=44.76.0-263cb2c273",
-        "../../suite/js/app-wave.js?v=44.76.0-0e4df01ae1",
-        "../../js/features/loading.js?v=44.76.0-7143e6ecb8",
-        "./js/space-chase.js?v=44.76.0-ddfbbe75af",
-        "./js/arcade-2.js?v=44.76.0-6054d317aa"
+        "../../js/core/offline.js?v=44.76.1-263cb2c273",
+        "../../suite/js/app-wave.js?v=44.76.1-0e4df01ae1",
+        "../../js/features/loading.js?v=44.76.1-7143e6ecb8",
+        "./js/space-chase.js?v=44.76.1-ddfbbe75af",
+        "./js/arcade-2.js?v=44.76.1-ea002fdcd8"
       ],
       "styleOrder": [
-        "../../css/fonts.css?v=44.76.0-059ff81702",
-        "../../suite/css/components.css?v=44.76.0-f54f4ae651",
-        "./css/arcade-1.css?v=44.76.0-77e56d8ae1",
-        "../../suite/css/no-script.css?v=44.76.0-2a571df59e",
-        "../../suite/css/game-logo-loader.css?v=44.76.0-0d8db1e93c",
-        "../../suite/css/loader.css?v=44.76.0-f2bed9e35f",
-        "../../suite/css/game-icons.css?v=44.76.0-18940026b2",
-        "./css/action-frames.css?v=44.76.0-a19e666164",
+        "../../css/fonts.css?v=44.76.1-059ff81702",
+        "../../suite/css/components.css?v=44.76.1-f54f4ae651",
+        "./css/arcade-1.css?v=44.76.1-77e56d8ae1",
+        "../../suite/css/no-script.css?v=44.76.1-2a571df59e",
+        "../../suite/css/game-logo-loader.css?v=44.76.1-0d8db1e93c",
+        "../../suite/css/loader.css?v=44.76.1-f2bed9e35f",
+        "../../suite/css/game-icons.css?v=44.76.1-18940026b2",
+        "./css/action-frames.css?v=44.76.1-a19e666164",
         "./css/space-chase.css",
-        "../../suite/css/app-wave.css?v=44.76.0-73ba3f374a"
+        "../../suite/css/app-wave.css?v=44.76.1-73ba3f374a"
       ],
       "domIdOrderChangedFrom43_3_0": true
     },
@@ -389,27 +390,27 @@
         "lesson-progress"
       ],
       "scriptOrder": [
-        "../../suite/js/effects-volume.js?v=44.76.0-ddd24e7a19",
-        "../../suite/js/core.js?v=44.76.0-145648ad0a",
-        "../../js/core/offline.js?v=44.76.0-263cb2c273",
-        "../../suite/js/app-wave.js?v=44.76.0-0e4df01ae1",
-        "../../js/features/loading.js?v=44.76.0-7143e6ecb8",
-        "../../suite/components/profile.js?v=44.76.0-21e4c8c4e4",
+        "../../suite/js/effects-volume.js?v=44.76.1-ddd24e7a19",
+        "../../suite/js/core.js?v=44.76.1-145648ad0a",
+        "../../js/core/offline.js?v=44.76.1-263cb2c273",
+        "../../suite/js/app-wave.js?v=44.76.1-0e4df01ae1",
+        "../../js/features/loading.js?v=44.76.1-7143e6ecb8",
+        "../../suite/components/profile.js?v=44.76.1-21e4c8c4e4",
         "./js/storage-decay.js",
         "./js/parser.js",
         "./js/notebook-ui.js?v=hide_filename1",
-        "./js/app.js?v=44.76.0-da12bbdd2d",
-        "../../suite/js/game-menu-audio.js?v=44.76.0-a1553843c3"
+        "./js/app.js?v=44.76.1-da12bbdd2d",
+        "../../suite/js/game-menu-audio.js?v=44.76.1-fbd486e1e5"
       ],
       "styleOrder": [
-        "../../suite/css/components.css?v=44.76.0-f54f4ae651",
+        "../../suite/css/components.css?v=44.76.1-f54f4ae651",
         "./css/notebook-3d.css?v=hide_filename1",
-        "./css/style.css?v=44.76.0-d90847bf48",
-        "../../suite/css/brands.css?v=44.76.0-71a67e797c",
-        "../../suite/css/loader.css?v=44.76.0-f2bed9e35f",
-        "../../suite/css/app-wave.css?v=44.76.0-73ba3f374a",
-        "../../suite/css/no-script.css?v=44.76.0-2a571df59e",
-        "../../suite/css/no-script.css?v=44.76.0-2a571df59e"
+        "./css/style.css?v=44.76.1-d90847bf48",
+        "../../suite/css/brands.css?v=44.76.1-71a67e797c",
+        "../../suite/css/loader.css?v=44.76.1-f2bed9e35f",
+        "../../suite/css/app-wave.css?v=44.76.1-73ba3f374a",
+        "../../suite/css/no-script.css?v=44.76.1-2a571df59e",
+        "../../suite/css/no-script.css?v=44.76.1-2a571df59e"
       ],
       "domIdOrderChangedFrom43_3_0": false
     },
@@ -424,8 +425,13 @@
         "username",
         "lexicalUsers",
         "vocabNotice",
+        "mainMenuGrid",
+        "mainMenuVocab",
+        "vocabSubmenuGrid",
         "openBotMenu",
         "openPvpMenu",
+        "openChessSpectator",
+        "vocabMenuBack",
         "battle",
         "pause",
         "name0",
@@ -441,15 +447,15 @@
         "word",
         "meaning",
         "answers",
-        "rematchPanel",
-        "rematch",
-        "returnLobby",
-        "rematchStatus",
-        "roundStatus",
         "pauseOverlay",
         "pauseTitle",
         "resume",
         "leave",
+        "rematchPanel",
+        "rematchStatus",
+        "rematch",
+        "returnLobby",
+        "roundStatus",
         "galleryModal",
         "closeGallery",
         "galleryTitle",
@@ -459,16 +465,40 @@
         "pvpMenu",
         "closePvpMenu",
         "pvpTitle",
-        "host",
+        "vocabPvpEntry",
+        "vocabCodeSlot",
         "code",
+        "vocabJoinSlot",
         "join",
-        "status"
+        "vocabHostSlot",
+        "host",
+        "vocabPvpBack",
+        "chessEntryGrid",
+        "chessCodeSlot",
+        "chessJoinSlot",
+        "chessToCreate",
+        "chessEntryBack",
+        "chessSpectateWrap",
+        "chessHostSlot",
+        "chessCreateBack",
+        "pvpLeaveRoom",
+        "status",
+        "settingsModal",
+        "settingsTitle",
+        "settingsVolumeIcon",
+        "settingsVolumeDisplay",
+        "settingsVolume",
+        "settingsMuteToggle",
+        "closeSettings"
       ],
       "scriptOrder": [
-        "../../suite/js/core.js?v=43.11.0-4ba1a9ac80",
-        "../../js/core/offline.js?v=43.11.0-39c886b7ac",
-        "../../suite/components/game-logo-loader.js?v=43.11.0-a94e01bbc5",
-        "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+        "../../suite/js/effects-volume.js?v=44.76.1-ddd24e7a19",
+        "../../suite/js/core.js?v=44.76.1-145648ad0a",
+        "../../js/core/offline.js?v=44.76.1-263cb2c273",
+        "../../suite/js/game-menu-audio.js?v=44.76.1-fbd486e1e5",
+        "../../suite/components/game-logo-loader.js?v=44.76.1-93cd36b555",
+        "../space-dominators/vendor/peerjs.min.js",
+        "../../suite/js/peer-transport.js?v=44.76.1-0f2075ecd9",
         "js/config.js?v=43.8.0-de6806dde0",
         "./assets/vendor/firebase-app-compat-10.12.2.js?v=43.8.0-24a1fd90a9",
         "./assets/vendor/firebase-firestore-compat-10.12.2.js?v=43.8.0-25133ac64b",
@@ -476,23 +506,23 @@
         "js/firebase-service.js?v=43.8.0-bf3b42352b",
         "js/audio.js?v=43.8.0-934c6d6452",
         "js/sprite-animator.js?v=43.8.0-253692217d",
-        "./js/connection-recovery.js?v=43.11.0-455fa507ad",
-        "js/duel.js?v=43.11.0-0af4c98c91",
+        "./js/connection-recovery.js?v=44.76.1-20990de5e4",
+        "js/duel.js?v=44.76.1-ec36e18a8a",
         "./assets/vendor/chess-1.4.0.js?v=43.8.0-720d2c68cd",
         "./js/chess-session.js?v=43.8.0-2f1eb20b74",
-        "./js/chess.js?v=43.11.0-932a95b8f0",
+        "./js/chess.js?v=44.76.1-778069fd6b",
         "./js/chess-ui.js?v=43.8.0-289db81b44",
         "./js/chess-spectator-ui.js?v=43.8.0-f553997f49",
-        "./js/ui-sprites.js?v=43.11.0-b4a696201a",
+        "./js/ui-sprites.js?v=44.76.1-b4a696201a",
         "./js/event-promo.js?v=43.8.0-1f1eb59d46"
       ],
       "styleOrder": [
-        "../../suite/css/components.css?v=43.11.0-69a13ed7c3",
+        "../../suite/css/components.css?v=44.76.1-f54f4ae651",
         "https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700;900&display=swap",
-        "css/duel.css?v=43.11.0-d5479a8b0c",
-        "../../suite/css/game-logo-loader.css?v=43.11.0-f0a2c333e0",
-        "../../suite/css/game-icons.css?v=43.11.0-18940026b2",
-        "../arcade/css/action-frames.css?v=43.11.0-6f8c4c9c09"
+        "css/duel.css?v=44.76.1-232563ae12",
+        "../../suite/css/game-logo-loader.css?v=44.76.1-0d8db1e93c",
+        "../../suite/css/game-icons.css?v=44.76.1-18940026b2",
+        "../arcade/css/action-frames.css?v=44.76.1-a19e666164"
       ],
       "domIdOrderChangedFrom43_3_0": false
     },
@@ -535,21 +565,21 @@
         "dangerTargetWordText",
         "inGameHangarModal",
         "hangarTitle",
-        "closeHangarBtn",
-        "hangarAircraftBigImg",
         "hangarAircraftName",
         "hangarClassName",
+        "closeHangarBtn",
+        "hangarAircraftBigImg",
         "aircraftLockNotice",
         "hangarUnlockStatus",
         "hangarHealthBar",
         "hangarDamageNumber",
         "hangarDescList",
-        "hangarConfirmBtn",
         "hangarAircraftHeading",
         "hangarThumbnailList",
         "skinHeading",
         "skinCards",
         "skinStatus",
+        "hangarConfirmBtn",
         "skinAction",
         "leaderboardModal",
         "closeLeaderboardBtn",
@@ -568,9 +598,9 @@
         "pilotRank",
         "pilotCoins",
         "pilotProgress",
+        "takeOffPilotCallsign",
         "startBtn",
         "takeOffActionLabel",
-        "takeOffPilotCallsign",
         "profileDetails",
         "btnBackToArcadeHub",
         "mainMenuLeaderboardContainer",
@@ -607,8 +637,8 @@
         "activeTopicBadge"
       ],
       "scriptOrder": [
-        "../../suite/js/core.js?v=43.11.0-4ba1a9ac80",
-        "https://cdn.tailwindcss.com",
+        "../../suite/js/effects-volume.js?v=44.76.1-ddd24e7a19",
+        "../../suite/js/core.js?v=44.76.1-145648ad0a",
         "https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js",
         "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js",
         "js/config/skins/red-wraith-config.js?v=43.8.0-cb6a21c273",
@@ -631,7 +661,7 @@
         "js/systems/boss-director.js?v=43.8.0-ee77f33f23",
         "js/systems/progress/core.js?v=43.8.0-636c252055",
         "js/systems/progress/firestore.js?v=43.8.0-01cf2133c6",
-        "js/systems/progress/client.js?v=43.11.0-bba73dc72f",
+        "js/systems/progress/client.js?v=44.76.1-f976f43f8e",
         "js/config/gameplay.js?v=43.8.0-08d9f9e9b6",
         "js/config/aircraft.js?v=43.8.0-de9fb9f12d",
         "js/config/audio.js?v=43.8.0-bb6b092623",
@@ -656,30 +686,32 @@
         "js/rendering/effects.js?v=43.8.0-21a378194d",
         "js/systems/state.js?v=43.8.0-04d9911d93",
         "js/systems/spawn.js?v=43.8.0-b5a564a699",
-        "js/ui/hud.js?v=43.8.0-ec185e2f57",
+        "js/ui/hud.js?v=44.76.1-0b7e86996b",
         "js/core/world.js?v=43.8.0-d52d99ef7e",
-        "js/systems/input.js?v=43.8.0-cac146ea24",
+        "js/systems/input.js?v=44.76.1-3b37b0d334",
         "js/systems/lifecycle.js?v=43.8.0-11ed12868a",
         "js/systems/boss-integration.js?v=43.8.0-9ad2ef7ce0",
         "js/entities/bomber-missile.js?v=43.8.0-35fcab53d4",
         "js/systems/collisions.js?v=43.8.0-d2218363f7",
         "js/core/game-loop.js?v=43.8.0-6c55d56fc7",
         "js/ui/leaderboards.js?v=43.8.0-e5461a9efc",
-        "js/ui/hangar.js?v=43.8.0-7c820b20ab",
-        "js/ui/navigation.js?v=43.11.0-d09380e4d5",
-        "js/ui/events.js?v=43.11.0-cf5b9542b1",
+        "js/ui/hangar.js?v=44.76.1-15583bdf40",
+        "js/ui/navigation.js?v=44.76.1-aa1206a38b",
+        "js/ui/events.js?v=44.76.1-f413e5d091",
         "js/app.js?v=43.8.0-e27a081f91",
-        "js/ui/progress.js?v=43.11.0-d283e6b9be",
-        "../../suite/components/game-logo-loader.js?v=43.11.0-a94e01bbc5",
-        "../../js/core/offline.js?v=43.11.0-39c886b7ac"
+        "js/ui/progress.js?v=44.76.1-e931199d52",
+        "../../suite/components/game-logo-loader.js?v=44.76.1-93cd36b555",
+        "../../js/core/offline.js?v=44.76.1-263cb2c273",
+        "../../suite/js/game-menu-audio.js?v=44.76.1-fbd486e1e5"
       ],
       "styleOrder": [
-        "../../suite/css/components.css?v=43.11.0-69a13ed7c3",
-        "css/game.css?v=43.11.0-1868cb376d",
-        "css/progress.css?v=43.8.0-9db7883780",
-        "../../suite/css/game-logo-loader.css?v=43.11.0-f0a2c333e0",
-        "../../suite/css/game-icons.css?v=43.11.0-18940026b2",
-        "../arcade/css/action-frames.css?v=43.11.0-6f8c4c9c09"
+        "../../suite/css/components.css?v=44.76.1-f54f4ae651",
+        "./css/utilities.css?v=44.76.1-fceb16e893",
+        "css/game.css?v=44.76.1-60bbb34a41",
+        "css/progress.css?v=44.76.1-e651413a42",
+        "../../suite/css/game-logo-loader.css?v=44.76.1-0d8db1e93c",
+        "../../suite/css/game-icons.css?v=44.76.1-18940026b2",
+        "../arcade/css/action-frames.css?v=44.76.1-a19e666164"
       ],
       "domIdOrderChangedFrom43_3_0": true
     },
@@ -697,6 +729,7 @@
         "opponentGrid",
         "tableCenterBadge",
         "tableStatusText",
+        "studentHandTitle",
         "roundMatchTracker",
         "studentGrid",
         "roundResultToast",
@@ -719,19 +752,22 @@
         "soundOffIcon"
       ],
       "scriptOrder": [
-        "../../suite/js/core.js?v=43.11.0-4ba1a9ac80",
-        "https://cdn.tailwindcss.com",
-        "../../js/core/offline.js?v=43.11.0-39c886b7ac",
-        "../../suite/components/game-logo-loader.js?v=43.11.0-a94e01bbc5",
-        "./js/poker-1.js?v=43.11.0-7f5f87ad1c"
+        "../../suite/js/effects-volume.js?v=44.76.1-ddd24e7a19",
+        "../../suite/js/core.js?v=44.76.1-145648ad0a",
+        "../../js/core/offline.js?v=44.76.1-263cb2c273",
+        "../../suite/js/game-menu-audio.js?v=44.76.1-fbd486e1e5",
+        "../../suite/components/game-logo-loader.js?v=44.76.1-93cd36b555",
+        "../arcade/assets/lexical-vocabulary.js",
+        "./js/poker-1.js?v=44.76.1-cbe878546b"
       ],
       "styleOrder": [
-        "../../suite/css/components.css?v=43.11.0-69a13ed7c3",
+        "../../suite/css/components.css?v=44.76.1-f54f4ae651",
         "https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,500;0,600;0,700;1,500&family=Playfair+Display:wght@700;800;900&family=Rye&display=swap",
-        "../../suite/css/game-icons.css?v=43.11.0-18940026b2",
-        "./css/poker-1.css?v=43.11.0-1ec3a17210",
-        "../../suite/css/game-logo-loader.css?v=43.11.0-f0a2c333e0",
-        "../arcade/css/action-frames.css?v=43.11.0-6f8c4c9c09"
+        "./css/utilities.css?v=44.76.1-48ae1893dd",
+        "../../suite/css/game-icons.css?v=44.76.1-18940026b2",
+        "./css/poker-1.css?v=44.76.1-1ec3a17210",
+        "../../suite/css/game-logo-loader.css?v=44.76.1-0d8db1e93c",
+        "../arcade/css/action-frames.css?v=44.76.1-a19e666164"
       ],
       "domIdOrderChangedFrom43_3_0": true
     },
@@ -810,14 +846,16 @@
         "btnConfirmFinalSubmit"
       ],
       "scriptOrder": [
-        "../../suite/js/core.js?v=44.74.0-145648ad0a",
-        "../../js/features/appearance.js?v=44.74.0-600e490765",
-        "../../js/core/offline.js?v=44.74.0-263cb2c273",
-        "../vocabulary-test/js/test-tools.js?v=44.74.0-dd9b4255cd",
-        "../vocabulary-test/js/exam.js?v=44.74.0-01081fda1d"
+        "../../suite/js/core.js?v=44.76.1-145648ad0a",
+        "../../js/features/appearance.js?v=44.76.1-600e490765",
+        "../../suite/js/effects-volume.js?v=44.76.1-ddd24e7a19",
+        "../../suite/js/game-menu-audio.js?v=44.76.1-fbd486e1e5",
+        "../../js/core/offline.js?v=44.76.1-263cb2c273",
+        "../vocabulary-test/js/test-tools.js?v=44.76.1-dd9b4255cd",
+        "../vocabulary-test/js/exam.js?v=44.76.1-6853ad1ea1"
       ],
       "styleOrder": [
-        "../vocabulary-test/css/exam.css?v=44.74.0-7dc6bf0145"
+        "../vocabulary-test/css/exam.css?v=44.76.1-7dc6bf0145"
       ]
     },
     "vocabulary-test": {
@@ -931,16 +969,18 @@
         "btnConfirmFinalSubmit"
       ],
       "scriptOrder": [
-        "../../suite/js/core.js?v=44.74.0-145648ad0a",
-        "../../js/features/appearance.js?v=44.74.0-600e490765",
-        "../../js/core/offline.js?v=44.74.0-263cb2c273",
-        "./js/test-tools.js?v=44.74.0-dd9b4255cd",
-        "./js/exam.js?v=44.74.0-01081fda1d",
-        "./js/homework.js?v=44.74.0-f1a1d49699"
+        "../../suite/js/core.js?v=44.76.1-145648ad0a",
+        "../../js/features/appearance.js?v=44.76.1-600e490765",
+        "../../suite/js/effects-volume.js?v=44.76.1-ddd24e7a19",
+        "../../suite/js/game-menu-audio.js?v=44.76.1-fbd486e1e5",
+        "../../js/core/offline.js?v=44.76.1-263cb2c273",
+        "./js/test-tools.js?v=44.76.1-dd9b4255cd",
+        "./js/exam.js?v=44.76.1-6853ad1ea1",
+        "./js/homework.js?v=44.76.1-6e722d3059"
       ],
       "styleOrder": [
-        "./css/exam.css?v=44.74.0-7dc6bf0145",
-        "./css/homework.css?v=44.74.0-b48b0ea2a4"
+        "./css/exam.css?v=44.76.1-7dc6bf0145",
+        "./css/homework.css?v=44.76.1-ce7b2a3cac"
       ]
     }
   },
@@ -1310,8 +1350,8 @@
     "entry": "index.html"
   },
   "verification": {
-    "release": "44.76.0",
-    "checks": "35/35 kiểm thử liên quan đạt. Chromium mở được chín thẻ và logo SPACE-APP khi có mạng và khi ngoại tuyến. Kiểm tra bố cục ở 18 kích thước màn hình với thanh từ vựng ở cả hai trạng thái."
+    "release": "44.76.1",
+    "checks": "15/15 kiểm thử điều hướng và giao diện đạt. Chromium phát trọn hai âm trên cả chín ứng dụng, bao gồm thử ngoại tuyến với LexicalSpace, Companion và Test. Đã thử âm lượng 0, chế độ tắt tiếng và lỗi tải tệp. Toàn bộ dự án đạt 257/258. Kiểm thử deck-links.test.js hết thời gian ở dòng 77 cả trên bản trước b44c334."
   },
   "files": [
     {
@@ -1326,8 +1366,8 @@
     },
     {
       "path": "AGENTS.md",
-      "bytes": 7223,
-      "sha256": "c4b5ecabb886a44d1dc6fbee947929a84f8f15bd63c000baa4b682bc947d3c13"
+      "bytes": 7238,
+      "sha256": "23eb1e720c0465761d5c369dc1d66dabc5a227fc5bd99eab1f953f6b87983b4f"
     },
     {
       "path": "apps/arcade/.nojekyll",
@@ -1527,7 +1567,7 @@
     {
       "path": "apps/arcade/index.html",
       "bytes": 14182,
-      "sha256": "17e9adfcb600d90fd17e14b1174cfcb2a934c07189db8cb136706c560702bd2d"
+      "sha256": "08328ddf2bf8a41bc27c203ec7e337d5d07f0c6fe353831504dd0b59730efafb"
     },
     {
       "path": "apps/arcade/js/action-frames.js",
@@ -1541,8 +1581,8 @@
     },
     {
       "path": "apps/arcade/js/arcade-2.js",
-      "bytes": 30348,
-      "sha256": "6054d317aabf92c8995cfa26e06c498055e8bfa44287ec0296a36aa13a39b542"
+      "bytes": 30391,
+      "sha256": "ea002fdcd8798050423527b020bc3882d60dda2625e4e104872c19f0e92ca815"
     },
     {
       "path": "apps/arcade/js/game-order.js",
@@ -1556,8 +1596,8 @@
     },
     {
       "path": "apps/companion/index.html",
-      "bytes": 10790,
-      "sha256": "885210b491bef30889bef3df22459d83ecc0e2450b0cafb94ec6545dbc91cc32"
+      "bytes": 10980,
+      "sha256": "d8ca846184f584e0e3fb5531439d154c1e5df63542b0495e0f32e3041ec1269f"
     },
     {
       "path": "apps/grammar/assets/logo.png",
@@ -1587,7 +1627,7 @@
     {
       "path": "apps/grammar/index.html",
       "bytes": 6116,
-      "sha256": "516a478cc1881e838d3bb09f38a2d140bb8ef8e196d9074ebd7eccce220e5da9"
+      "sha256": "d95ffbe45a1913a3759bb78a073258628a382a2c7d8a075932cba51e12d03b14"
     },
     {
       "path": "apps/grammar/js/app.js",
@@ -1972,7 +2012,7 @@
     {
       "path": "apps/poker/index.html",
       "bytes": 14605,
-      "sha256": "23fc1af97f78f93394aed57262ddfefdc29e1400bde2ca771f4b89c76c37b0cb"
+      "sha256": "213a9b20e38f534bdc62e79df5fcae956087bdddd38feb6ccb0f5453d3982008"
     },
     {
       "path": "apps/poker/js/poker-1.js",
@@ -2207,7 +2247,7 @@
     {
       "path": "apps/quick-drawn/index.html",
       "bytes": 21708,
-      "sha256": "119264cd411f6301a6a2bf14535f2564b3ee981e99f71c96ced0e88feab02ec4"
+      "sha256": "c97aeb418fbfbc27d1fd983a106c08ff3a38348a1367499b5f05ad56753b1666"
     },
     {
       "path": "apps/quick-drawn/js/audio.js",
@@ -2297,7 +2337,7 @@
     {
       "path": "apps/quick-ears/index.html",
       "bytes": 4132,
-      "sha256": "9d786a54df0fb9df7c3993499663016b88a08a404bab530f18b46bdbe242d366"
+      "sha256": "faa58627883040743fc540f0b7c3f3df2304719a880933a85bcb2e1556485990"
     },
     {
       "path": "apps/quick-ears/lesson-packs/1-at-home-1.399.json",
@@ -11747,7 +11787,7 @@
     {
       "path": "apps/sky-dominators/index.html",
       "bytes": 33377,
-      "sha256": "52e7ca36308d0c9371a344f4e09f3b7934181dec649ab256f0ecc3e007cba4b0"
+      "sha256": "747782c5b1620b7d1650671764773f210723c1341a2afc84ed2e9e6c40c10bd8"
     },
     {
       "path": "apps/sky-dominators/js/app.js",
@@ -12572,7 +12612,7 @@
     {
       "path": "apps/space-dominators/boss-practice.html",
       "bytes": 5024,
-      "sha256": "3d77c68a2f22469ff9f1cc9918b148292a4b03a660366a55c58c0ee3ac24ac70"
+      "sha256": "324c5fd08f3c325df6e209c6208771f62f8f264ffce9c334efe3f56a6b55807d"
     },
     {
       "path": "apps/space-dominators/boss-practice.js",
@@ -12667,7 +12707,7 @@
     {
       "path": "apps/space-dominators/index.html",
       "bytes": 13114,
-      "sha256": "7c906e0d19f74abd54513b8b16f4b9ae7cb23fae99b2c60ceb445f8372830dc4"
+      "sha256": "39dbf108ccad2222b0886c36a7e2ba715012a3a74622d7bc9ee35aceefc0ad33"
     },
     {
       "path": "apps/space-dominators/inspecting-dock.js",
@@ -12751,8 +12791,8 @@
     },
     {
       "path": "apps/vocabulary-test/index.html",
-      "bytes": 15192,
-      "sha256": "7842f231aaa99a58081b194400cc9b1c3c8e991cfb1831dbbaefcb498934cdc4"
+      "bytes": 15382,
+      "sha256": "169092634f55bbd75ec64132c852755c2fae5a185283e31afd75ff00294d7a90"
     },
     {
       "path": "apps/vocabulary-test/js/exam.js",
@@ -13035,6 +13075,11 @@
       "sha256": "f5fd3d8d222364df6df15049b16d22f56087141b9e96c3b8f5a0c90e771734f6"
     },
     {
+      "path": "docs/architecture-delta-44.76.1.md",
+      "bytes": 1194,
+      "sha256": "fa7f719521af459a6ef9bc25bac3db93da492f0127ff8f855743e3ed70b1f58a"
+    },
+    {
       "path": "docs/boss-six-hull-damage-review.png",
       "bytes": 634063,
       "sha256": "f0b3516cc5f643098ea50b76c75358d8d51b4f736a6d4051374e799f2b558e8b"
@@ -13076,8 +13121,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 57815,
-      "sha256": "fbedd3142b56dbfa1f0ef671131bb2c9fb2c46e00bfbab5f69447f35d3efc238"
+      "bytes": 57935,
+      "sha256": "7f1b1d4a200bf55d527ee4bedce60dd48d4054a8305efaa0ca110cb52d14e1b3"
     },
     {
       "path": "js/core/ai-vocabulary.js",
@@ -13272,27 +13317,27 @@
     {
       "path": "offline.html",
       "bytes": 675,
-      "sha256": "555d60d744e4c019d85ab8c4a29d392afd8ce11708bc6a3f6e07317c7f3b7891"
+      "sha256": "53ea500f9701fc468290e87d96231502c50183e873cf69d7815dedb64752fd50"
     },
     {
       "path": "package-lock.json",
       "bytes": 49519,
-      "sha256": "ce2b31374dcd10a0ef4d0e377694b7e3ecfabef2b6c880850835209e67ab267f"
+      "sha256": "728765ddce7aeb9c2ff0147d317bc22973d6839e9e51e1d291722b8c712e3d86"
     },
     {
       "path": "package.json",
       "bytes": 368,
-      "sha256": "9a8778bef8116f43f86d57a590a692e6b647b27b8a66d0590e8035321a6bffac"
+      "sha256": "2103be851a781c67ae8b89d31d4544655469c9e4fe971ec4048908d4c6a44a83"
     },
     {
       "path": "PROJECT-CONTEXT.json",
-      "bytes": 9765,
-      "sha256": "ad37a131c82f50d858c28d2d3795d307ac6ff5f69baa36cf8f22709fb974bbc5"
+      "bytes": 10135,
+      "sha256": "4bfb31f741d8704a3fcf2170052fca926c2c2948d4bb54a526df67bc31364d2a"
     },
     {
       "path": "README-SUITE.md",
-      "bytes": 12549,
-      "sha256": "1d353e4c7824c082aa1d52757e9ef204dd1cc1f5d4fd1dc460f2a7ca6e35eb44"
+      "bytes": 12640,
+      "sha256": "b8b0e2544bb2a34f7e904f56fb71598e90283cb89e844d5256a126c3c285dfa5"
     },
     {
       "path": "README.md",
@@ -13316,8 +13361,8 @@
     },
     {
       "path": "service-worker.js",
-      "bytes": 10075,
-      "sha256": "4e23c53813080a2dbac2f8441fd1a1a3862a2ca1fcfef30ff80f0b86d01f5634"
+      "bytes": 10163,
+      "sha256": "3ee699cd9ed7acdeebd103525f71d7f867163635a9262abdd0a3e8f81ade3339"
     },
     {
       "path": "start-localhost.bat",
@@ -13386,8 +13431,8 @@
     },
     {
       "path": "suite/js/game-menu-audio.js",
-      "bytes": 3069,
-      "sha256": "a1553843c35ce3563664f53d990e4ac3a3158089c4e1935dda977a0a2c392e64"
+      "bytes": 3128,
+      "sha256": "fbd486e1e56129f5ac0ea1cc441b882995298dcc3489978d2f31da82a9432b4e"
     },
     {
       "path": "suite/js/peer-transport.js",
@@ -13397,7 +13442,7 @@
     {
       "path": "suite/release.json",
       "bytes": 356,
-      "sha256": "57f55331f89e670050fe0e5e939726ba45931e12c74b4dbf8f14c08496904de8"
+      "sha256": "adec03e2ab4683210a0ab7b82d67ca03c5c96ae4c6fc07459c852853d99258a6"
     },
     {
       "path": "suite/wave/companion.webp",
@@ -13452,12 +13497,12 @@
     {
       "path": "teacher/index.html",
       "bytes": 24470,
-      "sha256": "f36b96776eea6be4935ceeb0a8aa9be2d93dd6156daa919fe780818bdf37dbb0"
+      "sha256": "c2e0fbb9e661a8c4d7103695e764f6d067a2a39fff5f6c7b75d6df338273ce32"
     },
     {
       "path": "teacher/listening.html",
       "bytes": 2389363,
-      "sha256": "5738349abb04c1ae1bd20a14a28ade4914b65af3c6e6e48ea0a71bbefc5a2c71"
+      "sha256": "7d05d309d2ed24c37e31eec173f98d1e65fab2aa7d28dd7d31299128636a6d32"
     },
     {
       "path": "teacher/listening.js",
@@ -13616,8 +13661,8 @@
     },
     {
       "path": "tests/spaceapps.test.js",
-      "bytes": 5116,
-      "sha256": "76dc949d88270824a4c7886d9ee199d151ad1709316cf13ee9999a3ffcdd9353"
+      "bytes": 7047,
+      "sha256": "8e8bd89c6125bdfedfd4acff8d59bfab71818a1269cd37d91f51c0cc50329624"
     },
     {
       "path": "tests/startup-recovery.test.js",
@@ -13781,8 +13826,8 @@
     },
     {
       "path": "tools/build-suite.py",
-      "bytes": 8232,
-      "sha256": "9b38dcf6baad27d60ebe51a668bdde2e7025992f2ea7b328918cd9c2f2b83c62"
+      "bytes": 8333,
+      "sha256": "8f5b76a7a273a25caa56eeacc3aae29c99fa9d149ce250f7344b3207575457bb"
     },
     {
       "path": "tools/clean-expired-deck-codes.cjs",
@@ -13850,7 +13895,7 @@
       "sha256": "fb8977dd8dcaba821a3011ccda58ccf931c1680d4048351dfdedcefe3590018f"
     }
   ],
-  "currentArchitectureDelta": "docs/architecture-delta-44.76.0.md",
+  "currentArchitectureDelta": "docs/architecture-delta-44.76.1.md",
   "pruning": {
     "deletedFiles": 68,
     "deletedBytes": 13173297,
@@ -13943,7 +13988,7 @@
     "suite/css/game-logo-loader.css"
   ],
   "inventory": {
-    "filesIncludingBaseline": 2508,
+    "filesIncludingBaseline": 2509,
     "subdirectories": 294,
     "baselineSelfHashExcluded": true
   },
@@ -14169,9 +14214,9 @@
   },
   "arcadeLaunchSound": {
     "asset": "apps/arcade/assets/audio/game-open.mp3",
-    "preload": "auto",
+    "preload": "none",
     "precache": true,
-    "navigation": "after ended, immediate if muted or audio fails",
+    "navigation": "All nine app links use game-open.mp3 with a bounded fallback. Word selection is validated only for games using a deck.",
     "source": "14-0-01.mp3",
     "unavailableSource": "16-0-01.mp3"
   },
@@ -14179,7 +14224,7 @@
     "select": "23-0-00.mp3",
     "exit": "24-0-01.mp3",
     "owner": "suite/js/game-menu-audio.js",
-    "exitScope": "Only navigation out of a game; internal close/back/main menu use select."
+    "exitScope": "All nine app links that return to SPACE-APP. LexicalSpace, Companion, Test and Grammar only play exit cues."
   },
   "quickEarsPreview": {
     "scope": "Static hosting with prepackaged lessons; local launcher also supports live lessons.",
