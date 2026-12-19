@@ -1,6 +1,6 @@
 {
   "name": "SpaceApps",
-  "lexicalVersion": "44.74.1",
+  "lexicalVersion": "44.75.0",
   "date": "2026-12-19",
   "root": "SpaceApps",
   "modules": [
@@ -15,5 +15,5 @@
     "companion",
     "quick-ears"
   ],
-  "cacheVersion": "a97145ae090d60"
+  "cacheVersion": "8edde6c5d75873"
 }

@@ -19,7 +19,7 @@
     "recent_space_game": "docs/architecture-delta-44.43.0.md",
     "checks": "package.json",
     "build": "tools/build-suite.py",
-    "recent_suite_update": "docs/architecture-delta-44.74.1.md"
+    "recent_suite_update": "docs/architecture-delta-44.75.0.md"
   },
   "routes": {
     "LexicalSpace | học từ, thư viện, hồ sơ": [
@@ -135,6 +135,14 @@
       "css/utilities.css",
       "tools/compile-ui.py",
       "tests/spaceapps.test.js"
+    ],
+    "Logo LexicalSpace và bộ chọn từ": [
+      "assets/icons/icon-192.png",
+      "apps/arcade/assets/logo/lexicalspace.svg",
+      "suite/wave/lexicalspace.webp",
+      "apps/arcade/index.html",
+      "apps/arcade/js/arcade-2.js",
+      "apps/arcade/css/arcade-1.css"
     ]
   },
   "contracts": [
@@ -145,13 +153,19 @@
     "Arcade Hub mở trực tiếp từ chín thẻ, bỏ hàng nút lặp. Biểu trưng 8-bit mới cho LexicalSpace và Companion. Phiếu trả lời Listening thu gọn trên điện thoại."
   ],
   "checkpoint": {
-    "version": "44.74.1",
+    "version": "44.75.0",
     "release_date": "2026-12-19",
-    "cache": "a97145ae090d60",
-    "validation": "255/256 kiểm thử đạt. Kiểm thử nhập bộ từ qua liên kết cũ deck-links vẫn hết thời gian như bản nền. Chromium chặn riêng hai script rồi tải lần lượt, chọn 27 phút và mở tệp bốn phần đã nhận đúng thời gian và mười ô nhập.",
+    "cache": "8edde6c5d75873",
+    "validation": "23/23 kiểm thử liên quan đến điều hướng, cài đặt, giao diện và tải ứng dụng. Kiểm tra bằng Chromium trên cả chín thẻ, đổi chủ đề, cảnh báo, vị trí thanh chọn và màn hình điện thoại.",
     "deployment": "GitHub Pages · SpaceApps · main"
   },
   "recent_changes": [
+    {
+      "version": "44.75.0",
+      "scope": "LexicalSpace · Arcade Hub",
+      "note": "Bộ chọn từ vựng có mặt trên cả chín thẻ trong Arcade Hub. Logo LexicalSpace trong sổ từ giữ dấu >/_ gốc, thẻ ứng dụng và màn hình chờ dùng bản 8-bit cùng hình.",
+      "source": "docs/architecture-delta-44.75.0.md"
+    },
     {
       "version": "44.74.1",
       "scope": "SpaceApps",
@@ -175,12 +189,6 @@
       "scope": "Arcade Hub · Companion · Test",
       "note": "Đưa LexicalSpace vào Hub, thêm logo compa chữ A và sổ từ. Chuyển ôn tập theo môn sang Companion. Test mở tệp giáo viên giao. Dùng chung gạch chân, đồng hồ và phiếu trả lời. Tải ngân hàng và game khi cần.",
       "source": "docs/architecture-delta-44.72.0.md"
-    },
-    {
-      "version": "44.71.0",
-      "scope": "Arcade Hub · Test và Teacher dashboard",
-      "note": "Soạn và giao một tệp bài nghe IELTS. Test đọc JSON hoặc HTML học viên, phát từng đoạn, gạch chân, lưu theo hồ sơ, chấm sau khi nộp và tải bài làm.",
-      "source": "docs/architecture-delta-44.71.0.md"
     }
   ]
 }

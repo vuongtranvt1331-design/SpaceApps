@@ -11,11 +11,55 @@ const cached = new Set(JSON.parse(sw.match(/const CORE=(\[.*?\]);/s)[1]));
 test('SpaceApps opens the notebook directly with all layout and icon assets available offline', async()=>{
   const {window:w}=new JSDOM(entry);
   assert.equal(w.document.documentElement.dataset.suiteModule,'lexical');
+  for (const mark of ['.notebook-symbol', '.notebook-badge']) {
+    assert.equal(w.document.querySelector(mark).getAttribute('src'),'./assets/icons/icon-192.png');
+  }
   assert.equal(w.document.querySelector('#btn-drawer-arcadespace').getAttribute('href'),'./apps/arcade/');
   assert.doesNotMatch(entry,/(cdn\.tailwindcss\.com|unpkg\.com|fonts\.googleapis\.com|location\.replace)/);
   assert.match(await read('css/utilities.css'),/\.hidden\{display:none\}/);
   for (const path of ['css/utilities.css','css/fonts.css','assets/fonts/Phosphor-Bold.woff2','assets/fonts/Phosphor-Fill.woff2','suite/wave/arcade.webp','suite/js/app-wave.js','suite/css/app-wave.css']) assert.ok(cached.has('./'+path),path);
   w.close();
+});
+
+test('The deck selector stays visible and remembers the topic across all nine apps', async t=>{
+  const [html,script]=await Promise.all(['apps/arcade/index.html','apps/arcade/js/arcade-2.js'].map(read));
+  const {window:w}=new JSDOM(html,{runScripts:'outside-only',pretendToBeVisual:true,url:'https://example.test/SpaceApps/apps/arcade/'});
+  t.after(()=>w.close());
+  const d=w.document, find=selector=>d.querySelector(selector);
+  w.matchMedia=()=>({matches:true});
+  w.ResizeObserver=class {observe(){}};
+  w.localStorage.setItem('arcade_sound_muted','true');
+  w.lexicalVocabulary={readWords:async()=>[{topic:'Nature'}],topicsOf:word=>[word.topic]};
+  w.SpaceEffects={gain:volume=>volume};
+  const ready=new Promise(resolve=>{
+    w.SpaceSuite={profile:()=>'Guest',href:app=>'../'+app+'/',ready:resolve};
+  });
+  w.eval(script);
+  await ready;
+  const bar=find('.vocabulary-bar'),mode=find('#arcadeVocabModeSelect'),topic=find('#arcadeTopicSelect');
+  assert.equal(find('[data-hub-play]').disabled,false);
+  for (let i=0;i<9;i++) {
+    const name=find('.is-selected[data-game-tile]').dataset.gameName;
+    const active=['Word Battles','Sky Dominators','Space Dominators','Wild West Poker'].includes(name);
+    assert.equal(bar.hidden,false);
+    assert.equal(bar.getAttribute('aria-disabled'),String(!active));
+    assert.equal(mode.disabled,!active);
+    if (name==='Word Battles') {
+      assert.equal(topic.disabled,true);
+      mode.value='topic';
+      mode.dispatchEvent(new w.Event('change'));
+      topic.value='Nature';
+      topic.dispatchEvent(new w.Event('change'));
+    }
+    assert.equal(topic.disabled,!active);
+    find('[data-game-next]').click();
+  }
+  assert.equal(topic.value,'Nature');
+  assert.equal(topic.disabled,true);
+  find('[data-game-previous]').click();
+  find('[data-game-previous]').click();
+  assert.equal(topic.disabled,false);
+  assert.equal(topic.value,'Nature');
 });
 
 test('Arcade wave runs left to right with five distinct local icons at any deployment base', async()=>{

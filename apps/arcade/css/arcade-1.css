@@ -100,7 +100,12 @@ html[data-arcade-theme="pocket"], html[data-arcade-theme="ivory"] { --hub-on-pla
 #profileDialog button {font:600 15px system-ui;padding:12px 18px;border-radius:10px;border:1px solid #d0ddd7;color:#193935;background:white;cursor:pointer}
 #profileDialog button:last-child {background:#12564d;color:white}
 
-/* The study apps skip deck selection. Only the carousel takes the extra space. */
+/* Keep the same space for the controls while moving between apps. */
+.vocabulary-bar[aria-disabled="true"] { opacity:.62; }
+.vocabulary-bar[aria-disabled="false"] #arcadeTopicWrapper:has(select:disabled) { opacity:.65; }
+@media (prefers-reduced-motion:no-preference) {
+  .vocabulary-bar { transition:opacity .16s ease; }
+}
 .hub-shell {
   width:min(100%, 1500px);
   height:100vh;

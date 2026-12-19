@@ -1,4 +1,6 @@
-# SpaceApps 44.74.1 hotfix
+# SpaceApps 44.75.0
+
+[Logo LexicalSpace và bộ chọn từ trong Arcade Hub](docs/architecture-delta-44.75.0.md)
 
 Test đợi tải xong điều khiển thời gian và trình đọc tệp trước khi nhận thao tác.
 

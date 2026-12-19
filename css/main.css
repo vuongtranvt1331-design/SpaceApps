@@ -336,16 +336,8 @@ button:disabled{opacity:.4;cursor:not-allowed}button:focus-visible,summary:focus
   padding: 8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px));
 }
 
-.notebook-symbol {
-  width: 42px;
-  height: 27px;
-  object-fit: cover;
-  object-position: top;
-}
-.notebook-badge {
-  margin-inline: auto;
-  image-rendering: pixelated;
-}
+.notebook-symbol { flex-shrink: 0; }
+.notebook-badge { margin-inline: auto; }
 .topbar-brand, .topbar-wordmark {
   display: flex;
   align-items: center;

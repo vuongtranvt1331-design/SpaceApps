@@ -108,7 +108,7 @@
 
 
       // Console presentation only; no vocabulary, profile or game-state writes.
-      function createHubControls() {
+      function createHubControls(vocabModeSelect, topicSelect, modeWarningMsg) {
         const carousel = document.querySelector('[data-game-carousel]');
         const tiles = [...document.querySelectorAll('[data-game-tile]')];
         const counter = carousel.parentElement.querySelector('[data-library-count]');
@@ -192,6 +192,15 @@
           }
           carousel.style.setProperty('--ring-offset', ((center - value) * pitch) + 'px');
         }
+        function updateDeckControls() {
+          const enabled = ready && usesDeck(tiles[selected].querySelector('[data-game-launch]'));
+          deckBar.setAttribute('aria-disabled', String(!enabled));
+          vocabModeSelect.disabled = !enabled;
+          topicSelect.disabled = !enabled || vocabModeSelect.value !== 'topic';
+          if (topicSelect.disabled) modeWarningMsg.hidden = true;
+          if (enabled || !ready) deckBar.removeAttribute('title');
+          else deckBar.title = 'Ứng dụng này không dùng bộ từ vựng.';
+        }
         function renderSelection() {
           const tile = tiles[selected];
           tiles.forEach((item, index) => {
@@ -205,7 +214,7 @@
           });
           const currentLink = tile.querySelector('[data-game-launch]');
           const playable = !!currentLink;
-          deckBar.hidden = !usesDeck(currentLink);
+          updateDeckControls();
           counter.textContent = 'Ứng dụng ' + (selected + 1) + ' / ' + tiles.length;
           const preview = tile.hasAttribute('data-space-chase');
           play.disabled = !ready && !preview;
@@ -213,7 +222,7 @@
           icon.classList.toggle('icon-lock', !playable);
           icon.classList.toggle('icon-play', playable);
           play.toggleAttribute('data-coming-soon', !playable);
-          playLabel.textContent = preview ? 'Xem thử' : playable ? (deckBar.hidden ? 'Mở' : 'Chơi') : 'Sắp có';
+          playLabel.textContent = preview ? 'Xem thử' : playable ? (usesDeck(currentLink) ? 'Chơi' : 'Mở') : 'Sắp có';
           play.setAttribute('aria-label', playLabel.textContent + ' ' + tile.dataset.gameName);
           summary.textContent = 'Đang chọn ' + tile.dataset.gameName + '. ' + tile.dataset.gameDescription;
         }
@@ -388,25 +397,29 @@
         });
         renderSelection();
         return {
+          updateDeckControls,
           setReady() { ready = true; renderSelection(); },
           showDeckFor(button) {
             const index = tiles.indexOf(button.closest('[data-game-tile]'));
-            if (index !== selected) select(index);
+            // A missing-topic warning must target the clicked game, even during a swipe.
+            if (index < 0 || index === selected) return;
+            let delta = index - selected;
+            if (Math.abs(delta) > tiles.length / 2) delta -= Math.sign(delta) * tiles.length;
+            settle(destination + delta);
           }
         };
       }
 
       window.addEventListener('DOMContentLoaded', async () => {
-        const hub = createHubControls();
         const profile = SpaceSuite.profile();
         const activeUser = profile || 'Khách';
         const domName = document.getElementById('playerName');
         const domAvatar = document.getElementById('playerAvatar');
         const domWordCount = document.getElementById('playerWordCount');
         const vocabModeSelect = document.getElementById('arcadeVocabModeSelect');
-        const topicWrapper = document.getElementById('arcadeTopicWrapper');
         const topicSelect = document.getElementById('arcadeTopicSelect');
         const modeWarningMsg = document.getElementById('modeWarningMsg');
+        const hub = createHubControls(vocabModeSelect, topicSelect, modeWarningMsg);
         domName.textContent = activeUser;
         domAvatar.textContent = (activeUser.charAt(0) || 'G').toUpperCase();
 
@@ -439,8 +452,7 @@
             document.getElementById(id).href = SpaceSuite.href(app, {mode, topic:mode === 'topic' ? topic : ''});
           }
           modeWarningMsg.hidden = true;
-          topicWrapper.style.opacity = mode === 'full' ? '0.65' : '1';
-          topicSelect.disabled = mode !== 'topic';
+          hub.updateDeckControls();
           topicSelect.options[0].textContent = mode === 'full' ? 'Tất cả chủ đề' : 'Chọn chủ đề';
           topicSelect.value = mode === 'topic' ? topic : '';
         }
