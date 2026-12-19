@@ -67,9 +67,18 @@ test('The deck selector stays visible and remembers the topic across all nine ap
 });
 
 test('SPACE-APP wave runs left to right with five distinct local icons at any deployment base', async()=>{
-  for(const file of ['index.html','apps/arcade/index.html','apps/grammar/index.html']){
+  const {modules}=JSON.parse(await read('suite/release.json'));
+  for (const name of modules) {
+    const file = name === 'lexical' ? 'index.html' : 'apps/'+name+'/index.html';
     const {window:w}=new JSDOM(await read(file),{runScripts:'outside-only',url:'https://example.test/SpaceApps/'+file});
     const d=w.document;
+    assert.equal(d.body.firstElementChild.id, 'space-loader', file);
+    assert.equal(d.querySelectorAll('#space-loader').length, 1);
+    assert.equal(d.querySelectorAll('[data-game-logo-loader]').length, 0);
+    assert.equal(d.querySelectorAll('script[src*="/features/loading.js"]').length, 1);
+    assert.equal(d.querySelector('script[src*="app-wave.js"]').defer, false);
+    for(const link of d.head.querySelectorAll('link[rel="stylesheet"]'))
+      assert.match(link.href,/suite\/css\/(loader|app-wave)\.css/);
     Object.defineProperty(d,'currentScript',{value:d.querySelector('script[src*="app-wave.js"]')});
     assert.equal(d.querySelector('.arcade-splash > img').src,'https://example.test/SpaceApps/suite/wave/space-app.webp');
     for(let i=0;i<10;i++){
@@ -141,4 +150,26 @@ test('Every app uses the shared launch cue once and has a return cue', async t=>
   for(const file of ['game-open.mp3','menu-exit.mp3']){
     assert.ok(cached.has('./apps/arcade/assets/audio/'+file));
   }
+});
+
+test('Hub hands the five icons to the selected app for one navigation', async t=>{
+  const {window:w}=new JSDOM(await read('apps/arcade/index.html'),{
+    runScripts:'outside-only',url:'https://example.test/SpaceApps/apps/arcade/'
+  });
+  t.after(()=>w.close());
+  const d=w.document;
+  Object.defineProperty(d,'currentScript',{value:d.querySelector('script[src*="app-wave.js"]')});
+  w.eval(wave);
+  d.querySelector('#space-loader').remove();
+  const opening=w.SpaceWave.show('Test',d.querySelector('#btnPlayVocabTest').href);
+  const order=()=>[...d.querySelectorAll('.app-wave img')].map(img=>img.src);
+  const icons=order();
+  assert.equal(icons.length,5);
+  w.history.replaceState(null,'','../vocabulary-test/');
+  d.documentElement.dataset.suiteModule='vocabulary-test';
+  opening.querySelector('.app-wave').replaceChildren();
+  w.eval(wave);
+  assert.deepEqual(order(),icons);
+  assert.match(d.querySelector('.app-wave').style.getPropertyValue('--elapsed'),/^\d+ms$/);
+  assert.equal(w.sessionStorage.length,0);
 });

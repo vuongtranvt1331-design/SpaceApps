@@ -371,4 +371,4 @@ async function init(){
     if(requested)selectLesson(requested); else populate();
   }catch{$('#status').textContent='Couldn’t load the lesson list.';}
 }
-init();
+init().finally(() => document.dispatchEvent(new Event('spacesuite:ready')));

@@ -1,87 +1,102 @@
 <!DOCTYPE html>
 <html lang="en" data-suite-module="sky-dominators">
 <head>
-  <script src="../../suite/js/effects-volume.js?v=44.76.3-ddd24e7a19"></script>
-    <script src="../../suite/js/core.js?v=44.76.3-145648ad0a"></script>
-  <link rel="stylesheet" href="../../suite/css/components.css?v=44.76.3-f54f4ae651">
-    <meta name="sky-dominators-release" content="2026-11-01-celestial-1">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Sky Dominators · SPACE-APP</title>
-    <!-- Tailwind CSS CDN (with complete offline fallback styles) -->
-    <link rel="stylesheet" href="./css/utilities.css?v=44.76.3-fceb16e893">
-    <!-- Firebase SDK v10 Compat for Sky Dominators Cloud Firestore -->
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-    <link rel="stylesheet" href="css/game.css?v=44.76.3-60bbb34a41">
-    <link rel="stylesheet" href="css/progress.css?v=44.76.3-e651413a42">
-    <link rel="stylesheet" href="../../suite/css/game-logo-loader.css?v=44.76.3-0d8db1e93c">
-    <link rel="preload" as="image" href="../arcade/assets/logo/sky_dominators_logo.webp">
-    <script defer src="js/config/skins/red-wraith-config.js?v=43.8.0-cb6a21c273"></script>
-    <script defer src="js/config/skins/elder-wood-config.js?v=43.8.0-4a2d2cedec"></script>
-    <script defer src="js/config/ornithopter.js?v=43.8.0-7415c83176"></script>
-    <script defer src="js/entities/skins/ornithopter.js?v=43.8.0-f195ab1056"></script>
-    <script defer src="js/config/skins/exalted-config.js?v=43.8.0-d35d4da4d1"></script>
-    <script defer src="js/entities/skins/exalted.js?v=43.8.0-f2477a8bff"></script>
-    <script defer src="js/config/skins/celestial-config.js?v=43.8.0-4af0f4d022"></script>
-    <script defer src="js/entities/skins/celestial.js?v=43.8.0-f40e5c8ccf"></script>
-    <script defer src="js/config/skins/prism-core-config.js?v=43.8.0-9d9ce3ee5a"></script>
-    <script defer src="js/entities/skins/prism-core.js?v=43.8.0-40c7d2c594"></script>
-    <script defer src="js/config/skins/catalog.js?v=43.8.0-e60a721703"></script>
-    <script defer src="js/entities/skins/hazard.js?v=43.8.0-6f5034c841"></script>
-    <script defer src="js/rendering/skins.js?v=43.8.0-c8b037661d"></script>
-    <script defer src="js/entities/bosses/drone-swarm.js?v=43.8.0-95da813310"></script>
-    <script defer src="js/entities/bosses/sky-fortress.js?v=43.8.0-06013dd5fc"></script>
-    <script defer src="js/entities/bosses/continental-bomber.js?v=43.8.0-ef767c6b9c"></script>
-    <script defer src="js/entities/bosses/titanus-veronica.js?v=43.8.0-a639b2c976"></script>
-    <script defer src="js/systems/boss-director.js?v=43.8.0-ee77f33f23"></script>
-    <script defer src="js/systems/progress/core.js?v=43.8.0-636c252055"></script>
-    <script defer src="js/systems/progress/firestore.js?v=43.8.0-01cf2133c6"></script>
-    <script defer src="js/systems/progress/client.js?v=44.76.3-f976f43f8e"></script>
-    <script defer src="js/config/gameplay.js?v=43.8.0-08d9f9e9b6"></script>
-    <script defer src="js/config/aircraft.js?v=43.8.0-de9fb9f12d"></script>
-    <script defer src="js/config/audio.js?v=43.8.0-bb6b092623"></script>
-    <script defer src="js/config/vocabulary.js?v=43.8.0-d49adbb6c1"></script>
-    <script defer src="js/config/firebase.js?v=43.8.0-1b39e49e8c"></script>
-    <script defer src="js/core/canvas.js?v=43.8.0-aac5d1140f"></script>
-    <script defer src="js/systems/assets.js?v=43.8.0-1756c15a4c"></script>
-    <script defer src="js/systems/audio.js?v=43.8.0-bfcd9fcb64"></script>
-    <script defer src="js/systems/vocabulary.js?v=43.8.0-9d93e9080a"></script>
-    <script defer src="js/ui/danger-hud.js?v=43.8.0-2c645b1a67"></script>
-    <script defer src="js/systems/missions.js?v=43.8.0-00483e3b6a"></script>
-    <script defer src="js/systems/formations.js?v=43.8.0-32937b08fb"></script>
-    <script defer src="js/entities/enemy-helicopter.js?v=43.8.0-2969b772b4"></script>
-    <script defer src="js/entities/enemy-formation.js?v=43.8.0-75a3dddf2f"></script>
-    <script defer src="js/rendering/terrain.js?v=43.8.0-b7d753cf91"></script>
-    <script defer src="js/entities/projectiles.js?v=43.8.0-c93bf2135b"></script>
-    <script defer src="js/systems/ownership.js?v=43.8.0-f1b87750e9"></script>
-    <script defer src="js/rendering/player-effects.js?v=43.8.0-a35f72bf76"></script>
-    <script defer src="js/entities/player.js?v=43.8.0-6014543b80"></script>
-    <script defer src="js/ui/aircraft-previews.js?v=43.8.0-da3e020bbd"></script>
-    <script defer src="js/entities/effects.js?v=43.8.0-94cb70b7fe"></script>
-    <script defer src="js/rendering/effects.js?v=43.8.0-21a378194d"></script>
-    <script defer src="js/systems/state.js?v=43.8.0-04d9911d93"></script>
-    <script defer src="js/systems/spawn.js?v=43.8.0-b5a564a699"></script>
-    <script defer src="js/ui/hud.js?v=44.76.3-0b7e86996b"></script>
-    <script defer src="js/core/world.js?v=43.8.0-d52d99ef7e"></script>
-    <script defer src="js/systems/input.js?v=44.76.3-3b37b0d334"></script>
-    <script defer src="js/systems/lifecycle.js?v=43.8.0-11ed12868a"></script>
-    <script defer src="js/systems/boss-integration.js?v=43.8.0-9ad2ef7ce0"></script>
-    <script defer src="js/entities/bomber-missile.js?v=43.8.0-35fcab53d4"></script>
-    <script defer src="js/systems/collisions.js?v=43.8.0-d2218363f7"></script>
-    <script defer src="js/core/game-loop.js?v=43.8.0-6c55d56fc7"></script>
-    <script defer src="js/ui/leaderboards.js?v=43.8.0-e5461a9efc"></script>
-    <script defer src="js/ui/hangar.js?v=44.76.3-15583bdf40"></script>
-    <script defer src="js/ui/navigation.js?v=44.76.3-aa1206a38b"></script>
-    <script defer src="js/ui/events.js?v=44.76.3-f413e5d091"></script>
-    <script defer src="js/app.js?v=43.8.0-e27a081f91"></script>
-    <script defer src="js/ui/progress.js?v=44.76.3-e931199d52"></script>
-    <script defer src="../../suite/components/game-logo-loader.js?v=44.76.3-93cd36b555"></script>
-<link rel="manifest" href="../../manifest.webmanifest"><link rel="apple-touch-icon" href="../../assets/icons/icon-192.png"><script defer src="../../js/core/offline.js?v=44.76.3-263cb2c273"></script><link rel="stylesheet" href="../../suite/css/game-icons.css?v=44.76.3-18940026b2"><link rel="stylesheet" href="../arcade/css/action-frames.css?v=44.76.3-a19e666164"><script defer src="../../suite/js/game-menu-audio.js?v=44.76.3-fbd486e1e5"></script></head>
+  <meta name="sky-dominators-release" content="2026-11-01-celestial-1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Sky Dominators · SPACE-APP</title>
+  <link rel="preload" as="image" href="../arcade/assets/logo/sky_dominators_logo.webp">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../../assets/icons/icon-192.png">
+  <link rel="preload" as="image" href="../../suite/wave/space-app.webp" fetchpriority="high">
+  <link rel="preload" as="script" href="../../suite/js/app-wave.js?v=44.77.0-3e15ff0bf9">
+  <link rel="stylesheet" href="../../suite/css/loader.css?v=44.77.0-43e5f2c566">
+  <link rel="stylesheet" href="../../suite/css/app-wave.css?v=44.77.0-7af552ceea">
+  <script defer src="../../js/features/loading.js?v=44.77.0-b12f63757e"></script>
+</head>
 <body>
-  <section class="game-logo-loader" data-game-logo-loader="sky" role="status" aria-label="Loading Sky Dominators"><img src="../arcade/assets/logo/sky_dominators_logo.webp" width="576" height="576" alt="Sky Dominators" decoding="async"></section>
-
-    <!-- Main Game Frame -->
+  <section id="space-loader" class="startup-loader space-launch" role="status" aria-label="Đang mở Sky Dominators">
+    <div class="arcade-splash" aria-hidden="true">
+      <img src="../../suite/wave/space-app.webp" width="800" height="400" fetchpriority="high" alt="">
+      <div class="app-wave" data-app-wave></div>
+    </div>
+  </section>
+  <script src="../../suite/js/app-wave.js?v=44.77.0-3e15ff0bf9"></script>
+  <!-- The launch screen can paint before application styles and scripts arrive. -->
+  <script src="../../suite/js/effects-volume.js?v=44.77.0-ddd24e7a19"></script>
+  <script src="../../suite/js/core.js?v=44.77.0-145648ad0a"></script>
+  <link rel="stylesheet" href="../../suite/css/components.css?v=44.77.0-f54f4ae651">
+  <!-- Tailwind CSS CDN (with complete offline fallback styles) -->
+  <link rel="stylesheet" href="./css/utilities.css?v=44.77.0-fceb16e893">
+  <!-- Firebase SDK v10 Compat for Sky Dominators Cloud Firestore -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <link rel="stylesheet" href="css/game.css?v=44.77.0-60bbb34a41">
+  <link rel="stylesheet" href="css/progress.css?v=44.77.0-e651413a42">
+  <script defer src="js/config/skins/red-wraith-config.js?v=43.8.0-cb6a21c273"></script>
+  <script defer src="js/config/skins/elder-wood-config.js?v=43.8.0-4a2d2cedec"></script>
+  <script defer src="js/config/ornithopter.js?v=43.8.0-7415c83176"></script>
+  <script defer src="js/entities/skins/ornithopter.js?v=43.8.0-f195ab1056"></script>
+  <script defer src="js/config/skins/exalted-config.js?v=43.8.0-d35d4da4d1"></script>
+  <script defer src="js/entities/skins/exalted.js?v=43.8.0-f2477a8bff"></script>
+  <script defer src="js/config/skins/celestial-config.js?v=43.8.0-4af0f4d022"></script>
+  <script defer src="js/entities/skins/celestial.js?v=43.8.0-f40e5c8ccf"></script>
+  <script defer src="js/config/skins/prism-core-config.js?v=43.8.0-9d9ce3ee5a"></script>
+  <script defer src="js/entities/skins/prism-core.js?v=43.8.0-40c7d2c594"></script>
+  <script defer src="js/config/skins/catalog.js?v=43.8.0-e60a721703"></script>
+  <script defer src="js/entities/skins/hazard.js?v=43.8.0-6f5034c841"></script>
+  <script defer src="js/rendering/skins.js?v=43.8.0-c8b037661d"></script>
+  <script defer src="js/entities/bosses/drone-swarm.js?v=43.8.0-95da813310"></script>
+  <script defer src="js/entities/bosses/sky-fortress.js?v=43.8.0-06013dd5fc"></script>
+  <script defer src="js/entities/bosses/continental-bomber.js?v=43.8.0-ef767c6b9c"></script>
+  <script defer src="js/entities/bosses/titanus-veronica.js?v=43.8.0-a639b2c976"></script>
+  <script defer src="js/systems/boss-director.js?v=43.8.0-ee77f33f23"></script>
+  <script defer src="js/systems/progress/core.js?v=43.8.0-636c252055"></script>
+  <script defer src="js/systems/progress/firestore.js?v=43.8.0-01cf2133c6"></script>
+  <script defer src="js/systems/progress/client.js?v=44.77.0-f976f43f8e"></script>
+  <script defer src="js/config/gameplay.js?v=43.8.0-08d9f9e9b6"></script>
+  <script defer src="js/config/aircraft.js?v=43.8.0-de9fb9f12d"></script>
+  <script defer src="js/config/audio.js?v=43.8.0-bb6b092623"></script>
+  <script defer src="js/config/vocabulary.js?v=43.8.0-d49adbb6c1"></script>
+  <script defer src="js/config/firebase.js?v=43.8.0-1b39e49e8c"></script>
+  <script defer src="js/core/canvas.js?v=43.8.0-aac5d1140f"></script>
+  <script defer src="js/systems/assets.js?v=43.8.0-1756c15a4c"></script>
+  <script defer src="js/systems/audio.js?v=43.8.0-bfcd9fcb64"></script>
+  <script defer src="js/systems/vocabulary.js?v=43.8.0-9d93e9080a"></script>
+  <script defer src="js/ui/danger-hud.js?v=43.8.0-2c645b1a67"></script>
+  <script defer src="js/systems/missions.js?v=43.8.0-00483e3b6a"></script>
+  <script defer src="js/systems/formations.js?v=43.8.0-32937b08fb"></script>
+  <script defer src="js/entities/enemy-helicopter.js?v=43.8.0-2969b772b4"></script>
+  <script defer src="js/entities/enemy-formation.js?v=43.8.0-75a3dddf2f"></script>
+  <script defer src="js/rendering/terrain.js?v=43.8.0-b7d753cf91"></script>
+  <script defer src="js/entities/projectiles.js?v=43.8.0-c93bf2135b"></script>
+  <script defer src="js/systems/ownership.js?v=43.8.0-f1b87750e9"></script>
+  <script defer src="js/rendering/player-effects.js?v=43.8.0-a35f72bf76"></script>
+  <script defer src="js/entities/player.js?v=43.8.0-6014543b80"></script>
+  <script defer src="js/ui/aircraft-previews.js?v=43.8.0-da3e020bbd"></script>
+  <script defer src="js/entities/effects.js?v=43.8.0-94cb70b7fe"></script>
+  <script defer src="js/rendering/effects.js?v=43.8.0-21a378194d"></script>
+  <script defer src="js/systems/state.js?v=43.8.0-04d9911d93"></script>
+  <script defer src="js/systems/spawn.js?v=43.8.0-b5a564a699"></script>
+  <script defer src="js/ui/hud.js?v=44.77.0-0b7e86996b"></script>
+  <script defer src="js/core/world.js?v=43.8.0-d52d99ef7e"></script>
+  <script defer src="js/systems/input.js?v=44.77.0-3b37b0d334"></script>
+  <script defer src="js/systems/lifecycle.js?v=43.8.0-11ed12868a"></script>
+  <script defer src="js/systems/boss-integration.js?v=43.8.0-9ad2ef7ce0"></script>
+  <script defer src="js/entities/bomber-missile.js?v=43.8.0-35fcab53d4"></script>
+  <script defer src="js/systems/collisions.js?v=43.8.0-d2218363f7"></script>
+  <script defer src="js/core/game-loop.js?v=43.8.0-6c55d56fc7"></script>
+  <script defer src="js/ui/leaderboards.js?v=43.8.0-e5461a9efc"></script>
+  <script defer src="js/ui/hangar.js?v=44.77.0-15583bdf40"></script>
+  <script defer src="js/ui/navigation.js?v=44.77.0-aa1206a38b"></script>
+  <script defer src="js/ui/events.js?v=44.77.0-f413e5d091"></script>
+  <script defer src="js/app.js?v=43.8.0-e27a081f91"></script>
+  <script defer src="js/ui/progress.js?v=44.77.0-e931199d52"></script>
+  <script defer src="../../js/core/offline.js?v=44.77.0-263cb2c273"></script>
+  <link rel="stylesheet" href="../../suite/css/game-icons.css?v=44.77.0-18940026b2">
+  <link rel="stylesheet" href="../arcade/css/action-frames.css?v=44.77.0-a19e666164">
+  <script defer src="../../suite/js/game-menu-audio.js?v=44.77.0-fbd486e1e5"></script>
+  <!-- Main Game Frame -->
     <div class="game-wrapper">
 
         <!-- Flight viewport -->

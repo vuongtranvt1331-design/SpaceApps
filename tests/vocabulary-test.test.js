@@ -364,7 +364,9 @@ test('Test accepts teacher JSON without loading the subject picker',async t=>{
   assert.equal(el('paletteGrid').children.length,1);
   el('btnOpenSubmitModal').click();el('btnConfirmFinalSubmit').click();
   assert.match(el('reviewListContainer').textContent,/Custom explanation/);
-  assert.equal(d.querySelector('img'),null);
+  // The only image is the built-in splash. Uploaded text cannot create an element.
+  assert.deepEqual([...d.images],[el('space-loader').querySelector('img')]);
+  assert.equal(d.querySelector('[onerror]'),null);
 });
 
 test('unavailable bank disables start and shows retry',async t=>{

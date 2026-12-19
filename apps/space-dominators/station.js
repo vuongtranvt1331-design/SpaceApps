@@ -503,5 +503,6 @@
     if(!window.SpaceArt || !window.SpaceGame || !window.SpaceWords)throw Error('Missing flight module');
     artLoaded=true;update();el('openCoop').disabled=false;
     if(SpaceCoop.state.code){onRoomState(SpaceCoop.state);SpaceCoop.reconnect();}
-  }).catch(()=>{el('launch').firstChild.textContent='Flight assets unavailable ';});
+  }).catch(()=>{el('launch').firstChild.textContent='Flight assets unavailable ';})
+    .finally(() => window.SpaceSuite?.ready());
 })();

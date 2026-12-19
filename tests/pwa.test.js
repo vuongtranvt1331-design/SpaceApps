@@ -91,6 +91,12 @@ test('game loader reuses Hub logos without a second network request and leaves o
   entries.set(new URL(brandPath, base).href, new Response('installed-brand'));
   assert.equal(await (await request(brandPath)).text(), 'installed-brand');
   assert.equal(network, 0);
+  for (const path of ['./suite/wave/test.webp', './suite/js/app-wave.js', './suite/css/loader.css',
+      './suite/css/app-wave.css', './js/features/loading.js']) {
+    entries.set(new URL(path, base).href, new Response('preloaded'));
+    assert.equal(await (await request(path + '?v=local')).text(), 'preloaded');
+  }
+  assert.equal(network, 0, 'launch assets use the installed shell before the network');
   const logo = new URL(logos[0], base).href;
   entries.set(logo, new Response('already-seen-in-hub'));
   assert.equal(await (await request(logos[0])).text(), 'already-seen-in-hub');

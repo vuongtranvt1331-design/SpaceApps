@@ -1,5 +1,5 @@
 /* Shared by the launch screen and the old site's move notice. */
-#space-loader.space-launch, .arrival {
+.startup-loader.space-launch, .arrival {
   --launch-paper: #faf4e6;
   background-color: var(--launch-paper);
   background-image: radial-gradient(#bb994839 1px, transparent 1px);
@@ -7,7 +7,7 @@
   color: #271a35;
   isolation: isolate;
 }
-#space-loader.space-launch::before, .arrival::before {
+.startup-loader.space-launch::before, .arrival::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -45,7 +45,7 @@
   object-fit: contain;
   opacity: .77;
   transform-origin: bottom center;
-  animation: app-wave 1.38s cubic-bezier(.37,0,.3,1) calc(var(--step) * 140ms) infinite;
+  animation: app-wave 1.38s cubic-bezier(.37,0,.3,1) calc(var(--step) * 140ms - var(--elapsed, 0ms)) infinite;
 }
 @keyframes app-wave {
   0%, 42%, 100% {transform: translateY(0) scale(.93); opacity:.72}

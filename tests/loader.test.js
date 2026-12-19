@@ -61,3 +61,51 @@ test('a failed local module is reported before the startup watchdog', () => {
   assert.equal(window.document.getElementById('link-startup-reload').hidden, false);
   window.close();
 });
+
+test('Wave waits for both the app and its images, and unlocks late controls on decode failure', async t => {
+  const {window:w} = new JSDOM('<html data-suite-module="companion"><body><section id="space-loader"><div data-app-wave><img src="wave.webp"></div></section><main></main></body>', {runScripts:'outside-only'});
+  t.after(() => w.close());
+  const d=w.document;
+  let reject;
+  d.querySelector('img').decode=()=>new Promise((_,fail)=>{reject=fail});
+  w.eval(code);
+  w.SpaceLoader.mount();
+  d.dispatchEvent(new w.Event('spacesuite:ready'));
+  const late=d.createElement('button');
+  d.body.append(late);
+  await Promise.resolve();
+  assert.equal(late.inert,true);
+  assert.equal(d.body.getAttribute('aria-busy'),'true');
+  reject(Error('offline'));
+  await w.SpaceLoader.revealed;
+  assert.ok(!late.inert && !d.querySelector('main').inert);
+  assert.equal(d.getElementById('space-loader'),null);
+  assert.equal(d.body.hasAttribute('aria-busy'),false);
+});
+
+test('Game readiness before mounting is latched until local page assets finish',async t=>{
+  const {window:w}=new JSDOM('<html data-suite-module="poker"><body><section id="space-loader"><div data-app-wave></div></section><main></main></body>',{runScripts:'outside-only'});
+  t.after(()=>w.close());
+  const d=w.document;
+  w.__spaceGameReady=true;
+  w.eval(code);
+  w.SpaceLoader.mount();
+  assert.equal(d.querySelector('main').inert,true);
+  w.dispatchEvent(new w.Event('load'));
+  await w.SpaceLoader.revealed;
+  assert.equal(d.getElementById('space-loader'),null);
+  assert.ok(!d.querySelector('main').inert);
+});
+
+test('Lexical watchdog unlocks a stalled image without reporting a storage failure', () => {
+  const {window:w}=new JSDOM('<body><section id="space-loader"></section><p hidden id="login-status"></p></body>',{runScripts:'outside-only'});
+  let recover, finishes=0;
+  w.setTimeout=callback=>{recover=callback;return 1};
+  w.__lexicalSpaceReady=true;
+  w.SpaceLoader={finish(){finishes++}};
+  w.eval(failsafeCode);
+  recover();
+  assert.equal(finishes,1);
+  assert.equal(w.document.querySelector('#login-status').hidden,true);
+  w.close();
+});

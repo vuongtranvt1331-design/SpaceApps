@@ -1,7 +1,11 @@
 // Recovery only: normal startup ends immediately on lexicalspace:ready.
 (() => {
   function showStartupProblem(message) {
-    if (window.__lexicalSpaceReady) return;
+    if (window.__lexicalSpaceReady) {
+      // Storage is ready but a slow image may still be holding the screen.
+      window.SpaceLoader?.finish();
+      return;
+    }
     window.clearTimeout(window.__spaceLoaderFailsafe);
     if (window.SpaceLoader) window.SpaceLoader.finish();
     else { document.getElementById('space-loader')?.remove(); document.body?.removeAttribute('aria-busy'); }

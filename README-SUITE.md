@@ -1,4 +1,6 @@
-# SPACE-APP 44.76.3 hotfix
+# SPACE-APP 44.77.0
+
+[Màn hình chờ Wave dùng chung](docs/architecture-delta-44.77.0.md)
 
 [LexicalSpace được chọn sẵn khi mở danh sách ứng dụng](docs/architecture-delta-44.76.3.md)
 
@@ -38,7 +40,7 @@ suite/components/profile.js         Hiển thị hồ sơ trong GrammarSpace
 suite/css/                          Loader, nhận diện và thành phần dùng chung
 apps/arcade/assets/                 Logo thẻ ứng dụng và atlas icon 24
 suite/wave/space-app.webp          Logo SPACE-APP dùng chung
-js/features/loading.js              Một bộ điều khiển loader cho Lexical/Grammar/SPACE-APP
+js/features/loading.js              Màn hình chờ dùng chung cho cả 10 trang
 manifest.webmanifest                 Một nhận diện app cài đặt
 service-worker.js                    Một bộ nhớ đệm cho toàn bộ app
 tools/build-suite.py                 Cập nhật dấu phiên bản và cache sau khi sửa nguồn
@@ -50,7 +52,7 @@ docs/suite-baseline.json             Bản đồ hợp đồng và SHA-256 để
 - Dùng `SpaceSuite.href(name, {mode, topic})` hoặc `SpaceSuite.go(...)`; tên phần là lexical, grammar, arcade, quick-drawn, sky-dominators, poker.
 - Các đường dẫn tự theo thư mục deploy. Bản này chạy cả tại `/` trên localhost và `/Lexical_Space/` trên GitHub Pages. Không nối lồng returnUrl; link trở về chỉ nhận trang nội bộ hợp lệ.
 - Màn hình chờ SPACE-APP dùng logo và năm biểu tượng chuyển động lần lượt, hỗ trợ giảm chuyển động và đóng khi ứng dụng sẵn sàng.
-- Ba game dùng `suite/components/game-logo-loader.js` + `suite/css/game-logo-loader.css`: logo đã tải ở SPACE-APP nhấp nhẹ 3px trong khi khởi tạo tài nguyên cục bộ. Không có intro/audio khởi động hoặc thời gian chờ bắt buộc. Logo bộ B chỉ ở menu/lobby; Poker không có logo cố định trên bàn.
+- Tài nguyên và dữ liệu ban đầu tải dưới Wave. Từng ứng dụng báo khi đã sẵn sàng. Space Dominators phát phần giới thiệu riêng sau khi Wave biến mất nếu mở từ trang chọn.
 
 ## Hồ sơ và dữ liệu
 

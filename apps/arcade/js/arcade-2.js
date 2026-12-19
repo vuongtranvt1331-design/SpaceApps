@@ -480,63 +480,21 @@
           const controller = new AbortController();
           pendingLaunch = controller;
           const options = {once:true, signal:controller.signal};
-          const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
-
-          let audioDone = false;
-          let cueDone = false;
-          let cueTimer = null;
-          let audioTimer = null;
-          let loader = null;
-
-          function navigate() {
-            if (controller.signal.aborted) return;
-            if (cueDone && audioDone) {
-              const target = new URL(button.href);
-              if (studioIntro) target.hash = 'studio-intro';
-              location.assign(target.href);
-            }
-          }
+          const loader = window.SpaceWave?.show(button.closest('[data-game-tile]').dataset.gameName, button.href);
+          let audioTimer = null, navigating = false;
 
           function finishAudio() {
-            if (audioDone) return;
-            audioDone = true;
-            if (audioTimer) {
-              clearTimeout(audioTimer);
-              audioTimer = null;
-            }
-            navigate();
-          }
-
-          function finishCue() {
-            if (cueDone) return;
-            cueDone = true;
-            if (cueTimer) {
-              clearTimeout(cueTimer);
-              cueTimer = null;
-            }
-            navigate();
-          }
-
-          function ensureLoader() {
-            if (loader || controller.signal.aborted) return;
-            loader = document.createElement('section');
-            loader.className = 'game-logo-loader';
-            loader.dataset.gameLogoLoader = button.dataset.loaderGame;
-            loader.setAttribute('role', 'status');
-            const logo = button.querySelector('img').cloneNode();
-            logo.removeAttribute('aria-hidden');
-            logo.alt = 'Đang mở ' + button.closest('[data-game-tile]').dataset.gameName;
-            loader.append(logo);
-            document.body.append(loader);
+            if (navigating || controller.signal.aborted) return;
+            navigating = true;
+            clearTimeout(audioTimer);
+            const target = new URL(button.href);
+            if (studioIntro) target.hash = 'studio-intro';
+            location.assign(target.href);
           }
 
           function cancel() {
             controller.abort();
             loader?.remove();
-            if (cueTimer) {
-              clearTimeout(cueTimer);
-              cueTimer = null;
-            }
             if (audioTimer) {
               clearTimeout(audioTimer);
               audioTimer = null;
@@ -559,18 +517,7 @@
             launchSound.currentTime = 0;
             launchSound.play().catch(finishAudio);
           } else {
-            audioDone = true;
-          }
-
-          if (studioIntro || (!usesDeck(button) && !soundPlayable)) {
-            finishCue();
-            return;
-          }
-          ensureLoader();
-          if (reduceMotion || !usesDeck(button)) {
-            finishCue();
-          } else {
-            cueTimer = setTimeout(finishCue, 500);
+            finishAudio();
           }
         }
         document.querySelectorAll('[data-game-launch]').forEach(button => {

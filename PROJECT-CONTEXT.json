@@ -19,7 +19,7 @@
     "recent_space_game": "docs/architecture-delta-44.43.0.md",
     "checks": "package.json",
     "build": "tools/build-suite.py",
-    "recent_suite_update": "docs/architecture-delta-44.76.3.md"
+    "recent_suite_update": "docs/architecture-delta-44.77.0.md"
   },
   "routes": {
     "LexicalSpace | học từ, thư viện, hồ sơ": [
@@ -131,13 +131,23 @@
     ],
     "Khởi động và giao diện": [
       "index.html",
+      "apps/*/index.html",
       "suite/js/app-wave.js",
       "suite/css/app-wave.css",
+      "suite/css/loader.css",
       "suite/wave/",
+      "js/features/loading.js",
+      "js/features/loading-failsafe.js",
+      "apps/arcade/js/arcade-2.js",
+      "apps/quick-ears/practice.js",
+      "apps/space-dominators/station.js",
       "css/fonts.css",
       "css/utilities.css",
       "tools/compile-ui.py",
-      "tests/spaceapps.test.js"
+      "tools/service-worker.template.js",
+      "tests/spaceapps.test.js",
+      "tests/loader.test.js",
+      "tests/pwa.test.js"
     ],
     "Logo LexicalSpace và bộ chọn từ": [
       "assets/icons/icon-192.png",
@@ -177,13 +187,19 @@
     "SPACE-APP mở trực tiếp từ chín thẻ, bỏ hàng nút lặp. Biểu trưng 8-bit mới cho LexicalSpace và Companion. Phiếu trả lời Listening thu gọn trên điện thoại."
   ],
   "checkpoint": {
-    "version": "44.76.3",
+    "version": "44.77.0",
     "release_date": "2026-12-19",
-    "cache": "6045af5efbd856",
-    "validation": "259/259 kiểm thử đạt. Chromium ở chiều rộng 1366 px và 375 px xác nhận thẻ LexicalSpace nằm giữa, chuyển tiếp sang Companion, tải lại về 1/9 và mở đúng sổ từ bằng Enter hoặc nút Mở.",
+    "cache": "c5e7533b98704d",
+    "validation": "263/263 kiểm thử đạt. Chromium hiển thị Wave ở cả 10 trang khi trì hoãn CSS và giữ đúng thứ tự biểu tượng khi mở cả chín ứng dụng từ trang chọn. Đã thử giảm chuyển động, lỗi tải ảnh và mở lại ngoại tuyến với trang chọn, LexicalSpace, Grammar, Companion và Test.",
     "deployment": "GitHub Pages · SpaceApps · main"
   },
   "recent_changes": [
+    {
+      "version": "44.77.0",
+      "scope": "SPACE-APP · màn hình chờ Wave",
+      "note": "Trang chọn SPACE-APP và cả chín ứng dụng hiện cùng logo và năm biểu tượng Wave ngay khi mở. Tài nguyên của từng ứng dụng tải ở phía sau.",
+      "source": "docs/architecture-delta-44.77.0.md"
+    },
     {
       "version": "44.76.3",
       "scope": "SPACE-APP · ứng dụng mặc định",
@@ -207,12 +223,6 @@
       "scope": "SPACE-APP",
       "note": "Tên hiển thị SPACE-APP và logo 8-bit dùng chung trên màn hình chờ, trang chọn ứng dụng và phần giới thiệu Space Dominators. Các liên kết và dữ liệu học được giữ nguyên.",
       "source": "docs/architecture-delta-44.76.0.md"
-    },
-    {
-      "version": "44.75.0",
-      "scope": "LexicalSpace · Arcade Hub",
-      "note": "Bộ chọn từ vựng có mặt trên cả chín thẻ trong Arcade Hub. Logo LexicalSpace trong sổ từ giữ dấu >/_ gốc, thẻ ứng dụng và màn hình chờ dùng bản 8-bit cùng hình.",
-      "source": "docs/architecture-delta-44.75.0.md"
     }
   ]
 }
