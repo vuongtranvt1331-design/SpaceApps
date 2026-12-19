@@ -2,6 +2,7 @@ import { readPackage, fileLimit, letter, score } from './listening-format.js';
 
 const $ = id => document.getElementById(id);
 const audio = $('hwAudio'), sheet = $('hwSheet'), zone = $('assignmentDrop'), message = $('assignmentMessage');
+const mapDialog = $('hwMapDialog'), map = $('hwMap'), mapHome = map.parentElement;
 const profile = window.SpaceSuite?.profile() || '';
 let lesson, key, state, result, current = 0, audioUrl, clipEnd = Infinity, serial = 0;
 let clock, entries = [], active = 0;
@@ -38,6 +39,7 @@ function tick() {
 }
 function finish() {
   if (result || !state) return;
+  if (mapDialog.open) mapDialog.close();
   $('hwDialog').close();
   state.finished = Date.now();
   state.submitted = true;
@@ -189,7 +191,19 @@ function setActive(i) {
   for (const el of sheet.querySelectorAll('.hw-question')) el.classList.toggle('active',Number(el.dataset.order)===i);
   refreshMap();
 }
+// Keep one set of numbered buttons for the desktop sidebar and mobile sheet.
+$('hwOpenMap').onclick = () => {
+  mapDialog.append(map);
+  mapDialog.showModal();
+  $('hwPalette').querySelector('[aria-current]')?.scrollIntoView({block:'nearest'});
+};
+$('hwCloseMap').onclick = () => mapDialog.close();
+mapDialog.onclose = () => mapHome.append(map);
+window.matchMedia?.('(max-width:760px)').addEventListener('change', e => {
+  if (!e.matches && mapDialog.open) mapDialog.close();
+});
 function jump(i) {
+  if (mapDialog.open) mapDialog.close();
   const {part} = entries[i];
   if (part!==current) loadTrack(part,false);
   setActive(i);
@@ -209,7 +223,8 @@ function progress() {
     count += n;
   });
   $('hwProgress').value = count;
-  $('hwCount').textContent = count + '/' + lesson.total;
+  $('hwMapCount').textContent = $('hwCount').textContent = count + '/' + lesson.total;
+  $('hwOpenMap').setAttribute('aria-label','Mở phiếu trả lời, đã làm '+count+' trên '+lesson.total+' câu');
   refreshMap();
   return count;
 }

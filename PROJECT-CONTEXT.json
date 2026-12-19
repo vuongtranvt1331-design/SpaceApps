@@ -19,7 +19,7 @@
     "recent_space_game": "docs/architecture-delta-44.43.0.md",
     "checks": "package.json",
     "build": "tools/build-suite.py",
-    "recent_suite_update": "docs/architecture-delta-44.73.0.md"
+    "recent_suite_update": "docs/architecture-delta-44.74.0.md"
   },
   "routes": {
     "LexicalSpace | học từ, thư viện, hồ sơ": [
@@ -141,16 +141,23 @@
     "Bản tích hợp là nguồn chính. Bản standalone và các bản thử là lịch sử trừ khi người dùng chỉ định.",
     "LexicalSpaceDB v3 do LexicalSpace quản lý; game chỉ đọc từ vựng. Tiếng Anh, Pháp và Trung học trong thư viện riêng và đồng bộ với Firebase theo hồ sơ; thư viện khách lưu trên máy. Dùng luồng hồ sơ và điều hướng của suite.",
     "Giữ manifest, dữ liệu, quyền sở hữu và giao thức hiện có trong các thay đổi ngoài phạm vi. Commit, push hoặc triển khai khi có yêu cầu.",
-    "SpaceApps mở thẳng vào LexicalSpace. Từ thanh bên chọn Arcade Hub để mở Companion, Test hoặc trò chơi."
+    "SpaceApps mở thẳng vào LexicalSpace. Từ thanh bên chọn Arcade Hub để mở Companion, Test hoặc trò chơi.",
+    "Arcade Hub mở trực tiếp từ chín thẻ, bỏ hàng nút lặp. Biểu trưng 8-bit mới cho LexicalSpace và Companion. Phiếu trả lời Listening thu gọn trên điện thoại."
   ],
   "checkpoint": {
-    "version": "44.73.0",
+    "version": "44.74.0",
     "release_date": "2026-12-19",
-    "cache": "5884806f89fef1",
-    "validation": "254/255 kiểm thử đạt. Kiểm thử deck-links cũ về liên kết nhập từ hết thời gian từ trước khi chuyển. Chromium 1360 và 375 px, chặn CDN, hồ sơ khách, hình chờ, qua Arcade và về sổ từ.",
+    "cache": "bdb10f66f5b146",
+    "validation": "255/256 kiểm thử đạt. Kiểm thử cũ deck-links về nhập liên kết hết thời gian từ bản nền. Kiểm định độc lập trên 18 kích thước màn hình, mở ứng dụng bằng chuột, vuốt và bàn phím, thử bài nghe 4 phần với 40 câu và mở ngoại tuyến.",
     "deployment": "GitHub Pages · SpaceApps · main"
   },
   "recent_changes": [
+    {
+      "version": "44.74.0",
+      "scope": "SpaceApps",
+      "note": "Arcade Hub mở trực tiếp từ chín thẻ, bỏ hàng nút lặp. Biểu trưng 8-bit mới cho LexicalSpace và Companion. Phiếu trả lời Listening thu gọn trên điện thoại.",
+      "source": "docs/architecture-delta-44.74.0.md"
+    },
     {
       "version": "44.73.0",
       "scope": "SpaceApps",
@@ -174,12 +181,6 @@
       "scope": "Arcade Hub · Test",
       "note": "Thi thử theo một hay nhiều chương. Các mức vượt số câu không trùng bị khóa. Giữ lựa chọn chương khi tải lại và tạo đề mới.",
       "source": "docs/architecture-delta-44.70.0.md"
-    },
-    {
-      "version": "44.69.0",
-      "scope": "Arcade Hub · Test",
-      "note": "Chọn mốc thời gian hoặc tự nhập 1–180 phút. Thời gian đã chọn được giữ khi đổi số câu, làm lại và tải lại bài thi Internet.",
-      "source": "docs/architecture-delta-44.69.0.md"
     }
   ]
 }

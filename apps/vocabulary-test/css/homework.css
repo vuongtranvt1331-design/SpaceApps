@@ -16,7 +16,9 @@
 #hwSaved {font-size:.86rem;color:var(--muted)}
 .hw-main {min-width:0}
 #homework .panel:not(.palette-box) {padding:20px 24px;border-radius:16px;box-shadow:none}
-#hwScore {background:var(--soft);margin-bottom:18px;scroll-margin-top:95px}
+.hw-grade:has(#hwScore:not([hidden])) {display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--soft);border:1px solid var(--line);border-radius:16px;margin-bottom:18px;padding:18px 22px}
+#hwScore {scroll-margin-top:95px}
+#hwScore:focus {outline:none}
 #hwScore h2 {font-size:1.45rem;margin-bottom:6px}
 #hwTracks {overflow:auto;padding:3px 2px 10px}
 #hwTracks button {gap:9px;flex:none;padding:8px 14px}
@@ -44,7 +46,12 @@
 .hw-flag svg {width:17px;height:17px}
 #hwCount {color:var(--primary)}
 #hwInfo {margin:-7px 0 14px}
-#hwRetry {width:100%;margin-top:20px}
+#hwOpenMap {display:none}
+#hwMapDialog {width:min(94vw,580px);max-height:90dvh;padding:0 16px 16px;overscroll-behavior:contain}
+#hwMapDialog > .bar {position:sticky;top:0;background:var(--paper);padding:12px 0;z-index:1}
+#hwMapDialog h2 {font-size:1.2rem}
+#hwCloseMap {min-width:44px;padding:6px}
+#hwMapDialog .palette-box {position:static;padding:0;border:0;box-shadow:none}
 #hwPalette .wrong {border-color:var(--bad);background:var(--paper);color:var(--bad)}
 #hwNext {margin-left:auto}
 #hwSheet .short {grid-template-columns:minmax(0,1fr) minmax(110px,32%);align-items:center}
@@ -55,27 +62,34 @@
  #homework {margin-top:14px}
  .hw-heading {gap:6px;margin-bottom:12px}
  #hwSaved {font-size:.78rem;flex-basis:100%}
- #homework .panel:not(.palette-box) {padding:14px}
+ .hw-grade:has(#hwScore:not([hidden])) {padding:14px}
+ #homework .panel:not(.palette-box) {padding:12px}
  .hw-player {top:64px}
- #hwTrack {font-size:1.02rem}
+ .hw-track-heading {gap:8px;flex-wrap:nowrap}
+ #hwTrack {font-size:.98rem;min-width:0}
+ #hwSpeed {padding:5px 6px;min-height:40px}
+ #hwAudio {margin-top:8px}
+ #hwOpenMap {display:flex;gap:6px;min-height:40px;padding:6px 9px;background:var(--soft);color:var(--primary);font-size:.88rem;font-variant-numeric:tabular-nums}
+ #hwOpenMap .icon {width:17px;height:17px}
  #hwTracks {gap:5px}
  #hwTracks button {padding:7px 10px;font-size:.83rem}
  .hw-heading h1 {font-size:1.03rem}
  #hwSheet .short {grid-template-columns:minmax(0,1fr)}
- #homework .palette-box {grid-row:1}
- #homework .layout {gap:12px}
- #homework .palette-box {padding:14px}
- #hwPalette {grid-template-columns:repeat(10,1fr);gap:7px;max-height:178px;overflow:auto}
- #hwPalette button {min-height:32px;font-size:.8rem}
+ #homework .layout > .palette-box {display:none}
+ #hwPalette {gap:8px}
+ #hwPalette button {min-height:40px}
  #hwProgress {margin:7px 0 12px}
  #hwInfo {margin-bottom:6px;font-size:.8rem}
  #homework .legend {margin-top:10px}
 }
 @media(max-width:470px) {
- #hwPalette {grid-template-columns:repeat(5,1fr);max-height:167px}
  #homework .nav button {font-size:.84rem;padding:9px 10px}
 }
-@media(max-height:570px) { .hw-player {position:static} }
+@media(min-width:761px) and (max-width:900px) {
+ #hwTracks {gap:6px}
+ #hwTracks button {padding-inline:10px;gap:6px}
+}
+@media(max-height:480px) { .hw-player {position:static} }
 #hwTracks {scroll-margin-top:84px}
 #hwSheet:has(.short) {gap:5px;margin-top:6px}
 #hwSheet .short h3 {font-weight:550;align-items:center;font-size:1rem}

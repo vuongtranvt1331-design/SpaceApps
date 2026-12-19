@@ -1,6 +1,6 @@
-# SpaceApps 44.73.0
+# SpaceApps 44.74.0
 
-SpaceApps mở thẳng vào LexicalSpace. Từ thanh bên chọn Arcade Hub để mở Companion, Test hoặc trò chơi. Xem [ghi chú chuyển địa chỉ](docs/architecture-delta-44.73.0.md).
+SpaceApps mở thẳng vào LexicalSpace. Từ thanh bên chọn Arcade Hub để mở Companion, Test hoặc trò chơi. Xem [thay đổi giao diện](docs/architecture-delta-44.74.0.md) và [ghi chú chuyển địa chỉ](docs/architecture-delta-44.73.0.md).
 
 ## Chạy trên máy
 

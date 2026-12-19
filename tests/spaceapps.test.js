@@ -38,3 +38,18 @@ test('Arcade wave runs left to right with five distinct local icons at any deplo
     w.close();
   }
 });
+
+
+test('Hub offers exactly one carousel entry per app without duplicate shortcut buttons', async()=>{
+  const {window:w}=new JSDOM(await read('apps/arcade/index.html'));
+  const d=w.document;
+  assert.equal(d.querySelectorAll('.hub-study-links').length,0);
+  const cards=[...d.querySelectorAll('[data-game-tile]')];
+  assert.equal(new Set(cards.map(card=>card.dataset.gameName)).size,9);
+  for(const name of ['LexicalSpace','Test','Companion']){
+    const link=d.querySelector('[data-game-name="'+name+'"] [data-game-launch]');
+    assert.ok(link?.querySelector('img'));
+    assert.ok(link.getAttribute('href'));
+  }
+  w.close();
+});
