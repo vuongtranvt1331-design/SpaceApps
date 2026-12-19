@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en" data-suite-module="poker">
+<head>
+  <script src="../../suite/js/effects-volume.js?v=44.73.0-ddd24e7a19"></script>
+    <script src="../../suite/js/core.js?v=44.73.0-145648ad0a"></script>
+  <link rel="stylesheet" href="../../suite/css/components.css?v=44.73.0-f54f4ae651">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Wild West Poker</title>
+  <!-- Google Fonts for Western Serif & Vietnamese Diacritic Support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,500;0,600;0,700;1,500&family=Playfair+Display:wght@700;800;900&family=Rye&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/utilities.css?v=44.73.0-48ae1893dd">
+
+  <link rel="stylesheet" href="../../suite/css/game-icons.css?v=44.73.0-18940026b2">
+  <link rel="stylesheet" href="./css/poker-1.css?v=44.73.0-1ec3a17210">
+  <link rel="stylesheet" href="../../suite/css/game-logo-loader.css?v=44.73.0-0d8db1e93c">
+<link rel="manifest" href="../../manifest.webmanifest"><link rel="apple-touch-icon" href="../../assets/icons/icon-192.png"><script defer src="../../js/core/offline.js?v=44.73.0-263cb2c273"></script><link rel="stylesheet" href="../arcade/css/action-frames.css?v=44.73.0-a19e666164"><script defer src="../../suite/js/game-menu-audio.js?v=44.73.0-a1553843c3"></script></head>
+<body class="flex items-center justify-center">
+  <section class="game-logo-loader" data-game-logo-loader="poker" role="status" aria-label="Loading Wild West Poker"><img src="../arcade/assets/logo/wild_west_poker_logo.webp" width="576" height="576" alt="Wild West Poker" decoding="async"></section>
+  <script src="../../suite/components/game-logo-loader.js?v=44.73.0-93cd36b555"></script>
+
+
+  <section class="poker-main-menu" data-poker-menu aria-label="Wild West Poker main menu">
+    <div class="game-menu-column">
+      <img class="casino-logo" src="../arcade/assets/logo/wild_west_poker_logo.webp" width="576" height="576" alt="Wild West Poker">
+      <button type="button" data-enter-casino data-action-face="main" disabled>ENTER THE CASINO</button>
+      <a id="exitArcadeBtn" href="../arcade/" data-menu-hub data-action-face="quiet">Return to Arcade Hub</a>
+    </div>
+  </section>
+
+  <main id="gameFrame" class="game-frame select-none" hidden>
+
+    <!-- TOP COMPACT HEADER: ROUND STATUS & NAVIGATION -->
+    <header class="poker-header">
+      <!-- Round & Deck Progress Indicator -->
+      <div class="poker-round-meta">
+        <div class="px-2.5 py-1 rounded-lg bg-[#9E2A2B] border border-[#D4AF37] shadow-inner flex items-center">
+          <span id="roundCounterText" class="font-western text-[11px] sm:text-xs tracking-wider text-[#F6EBD8] whitespace-nowrap">ROUND 1</span>
+        </div>
+        <div class="px-2.5 py-1 rounded-lg bg-[#2C180E] border border-[#D4AF37]/40 text-[10px] sm:text-[11px] font-semibold text-[#E8D5B5] whitespace-nowrap flex items-center" title="Deck vocabulary progress">
+          <span id="deckProgressText">DECK 4/20</span>
+        </div>
+      </div>
+
+      <button type="button" data-poker-pause data-system-control data-bare-control data-common-game-icon="pause" aria-label="Pause" title="Pause"></button>
+    </header>
+
+    <!-- COWBOY OPPONENT & SPEECH BUBBLE AREA (Decorative Character) -->
+    <section class="dealer-panel relative flex items-center justify-center gap-2 px-2 py-1 shrink-0 pointer-events-none" aria-label="Cowboy Opponent">
+      <!-- One original dealer node moves into the ending panel when needed. -->
+      <div class="dealer-home" data-dealer-home>
+        <div class="dealer-sprite-wrap" data-dealer-sprite-wrap><span class="dealer-sprite" data-poker-dealer data-pose="idle" aria-hidden="true"></span></div>
+      </div>
+
+      <!-- Speech Bubble with Exact Required Text -->
+      <div class="relative bg-[#F6EBD8] text-[#1E110A] border-2 border-[#2A160B] rounded-2xl px-3.5 py-2 shadow-[0_4px_10px_rgba(0,0,0,0.6),inset_0_0_0_2px_#D4AF37] max-w-[230px]">
+        <!-- Speech bubble pointer -->
+        <div class="absolute -left-2.5 top-1/2 -translate-y-1/2 w-0 h-0 border-t-[7px] border-t-transparent border-r-[10px] border-r-[#2A160B] border-b-[7px] border-b-transparent"></div>
+        <div class="absolute -left-[7px] top-1/2 -translate-y-1/2 w-0 h-0 border-t-[5px] border-t-transparent border-r-[8px] border-r-[#F6EBD8] border-b-[5px] border-b-transparent"></div>
+
+        <p id="cowboySpeech" aria-live="polite" class="font-card-word font-extrabold text-xs sm:text-sm tracking-tight leading-snug text-[#1E110A]">
+          “Watch my hand.”
+        </p>
+        <div id="turnStatusSubtext" class="text-[10px] font-bold text-[#9E2A2B] uppercase tracking-wider mt-0.5">
+          Pick its synonym or meaning from your hand.
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN GREEN FELT POKER TABLE -->
+    <section id="pokerTable" class="poker-table">
+
+      <!-- 1. OPPONENT'S FOUR CARDS -->
+      <div class="poker-hand">
+        <div class="flex items-center justify-between px-1 mb-0.5 shrink-0">
+          <span class="text-[10px] font-bold uppercase tracking-widest text-[#E8D5B5]/85 flex items-center gap-1">
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#D4AF37]"></span>
+            Words
+          </span>
+          <span id="turnCounterBadge" class="text-[10px] font-bold text-[#F3D060] tracking-wider">
+            DEALER’S PICK
+          </span>
+        </div>
+        <div class="hand-space">
+          <div id="opponentGrid" class="cards-grid" aria-label="Opponent's four vocabulary cards">
+            <!-- Opponent cards dynamically rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. DECORATIVE WESTERN SEPARATOR & ROUND FEEDBACK BANNER -->
+      <div class="relative flex items-center justify-center my-1.5 shrink-0 z-10">
+        <div class="h-[1px] flex-1 bg-gradient-to-r from-transparent via-[#D4AF37]/70 to-[#D4AF37]"></div>
+        <div id="tableCenterBadge" class="mx-2 px-3 py-0.5 rounded-full bg-[#1B0E07]/95 border border-[#D4AF37] shadow-md flex items-center gap-1.5">
+          <span class="poker-tiny-icon" ><span class="poker-sprite sprite-sheriff-star" aria-hidden="true"></span></span>
+          <span id="tableStatusText" class="font-western text-[10px] sm:text-[11px] tracking-wider text-[#F6EBD8] uppercase">
+            SELECT MATCHING SYNONYM
+          </span>
+          <span class="poker-tiny-icon" ><span class="poker-sprite sprite-sheriff-star" aria-hidden="true"></span></span>
+        </div>
+        <div class="h-[1px] flex-1 bg-gradient-to-l from-transparent via-[#D4AF37]/70 to-[#D4AF37]"></div>
+      </div>
+
+      <!-- 3. STUDENT'S FOUR CARDS -->
+      <div class="poker-hand">
+        <div class="flex items-center justify-between px-1 mb-0.5 shrink-0">
+          <span id="studentHandTitle" class="text-[10px] font-bold uppercase tracking-widest text-[#E8D5B5]/85 flex items-center gap-1">
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#C83E3B]"></span>
+            Synonyms &amp; Meanings
+          </span>
+          <span id="roundMatchTracker" class="text-[10px] font-bold text-[#E8D5B5]/90">
+            0 / 4 MATCHED
+          </span>
+        </div>
+        <div class="hand-space">
+          <div id="studentGrid" class="cards-grid" aria-label="Your four synonym cards">
+            <!-- Student cards dynamically rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- FLOATING ROUND RESULT TOAST OVERLAY (E.g. ROUND BONUS: +1 CHIP) -->
+      <div id="roundResultToast" class="pointer-events-none absolute inset-x-3 top-1/2 -translate-y-1/2 z-30 flex items-center justify-center opacity-0 scale-90 transition-all duration-300">
+        <div id="roundResultBox" class="px-4 py-2.5 rounded-xl border-2 border-[#D4AF37] bg-[#1E110A]/95 shadow-[0_10px_30px_rgba(0,0,0,0.9)] text-center">
+          <span class="poker-toast-icon" ><span class="poker-sprite sprite-sheriff-star" aria-hidden="true"></span></span>
+          <p id="roundResultTitle" class="font-western text-sm sm:text-base tracking-wider text-[#F3D060]">ROUND BONUS: +1 CHIP</p>
+          <p id="roundResultSub" class="text-[11px] font-semibold text-[#F6EBD8] mt-0.5">All four pairs matched!</p>
+        </div>
+      </div>
+
+      <!-- LOCAL BULLET IMPACT FLASH OVERLAY FOR WRONG ANSWERS -->
+      <div id="wrongShotOverlay" class="pointer-events-none absolute inset-0 z-25 hidden items-center justify-center">
+        <!-- Dynamically populated with temporary bullet hole impact during wrong match -->
+      </div>
+    </section>
+
+    <!-- BOTTOM FOOTER: CHIP ECONOMY & RESHUFFLE ACTION -->
+    <footer class="px-2.5 py-1.5 bg-[#190D07] border border-[#D4AF37]/60 rounded-xl shadow-inner shrink-0 flex items-center justify-between gap-2">
+      <!-- Chip Count & Economy Info -->
+      <div class="flex items-center gap-2 min-w-0">
+        <!-- Illustrated Master Poker Chip Icon -->
+        <div class="chip-emblem relative w-7 h-7 sm:w-8 sm:h-8 shrink-0 flex items-center justify-center">
+          <span class="poker-item-icon" ><span class="poker-sprite sprite-chip-gold" aria-hidden="true"></span></span>
+        </div>
+        <div class="flex flex-col justify-center">
+          <div class="flex items-baseline gap-1">
+            <span class="font-western text-[11px] sm:text-xs text-[#F3D060] tracking-wide">CHIPS:</span>
+            <span id="chipCountValue" class="font-western text-sm sm:text-base text-[#F6EBD8]">5</span>
+            <span class="text-[10px] sm:text-[11px] font-bold text-[#E8D5B5]/70">goal 12</span>
+          </div>
+        </div>
+        <!-- Visual 10-Chip Stack Meter -->
+        <div id="chipStackContainer" class="hidden xs:flex items-center gap-0.5 px-1 py-0.5 rounded-md bg-[#110804] border border-[#D4AF37]/30" aria-label="Poker chip stack progress">
+          <!-- 10 Poker Chip Slots rendered by JS -->
+        </div>
+      </div>
+
+      <div class="poker-assist-actions">
+        <button id="reshuffleBtn" type="button" class="western-btn western-btn-primary" aria-label="Reshuffle for 2 chips" title="Deal a new hand for 2 chips" disabled data-common-game-icon="shuffle" data-action-face="main">
+          <span class="tracking-wide" data-reshuffle-label>Reshuffle</span>
+        </button>
+        <button type="button" class="western-btn western-btn-primary" data-poker-hint aria-label="Reveal the dealer’s word meaning for 2 chips" disabled data-common-game-icon="hint" title="Reveal meaning for 2 chips" data-action-face="accent"><span data-hint-label>Hint</span></button>
+      </div>
+      <span class="poker-assist-progress" data-assists-progress>Each assist costs 2 chips. Spending your last 2 keeps you in play.</span>
+    </footer>
+
+    <!-- TERMINAL SHOWDOWN OVERLAY (VICTORY / DEFEAT) -->
+    <div id="endingOverlay" class="hidden absolute inset-0 z-50 flex-col items-center justify-between p-5 bg-[#0B0503]/92 backdrop-blur-[2px] overflow-hidden">
+      <!-- Stylized Bullet Holes Layer (No graphic injury or blood) -->
+      <div id="endingBulletHoles" class="absolute inset-0 pointer-events-none z-10"></div>
+
+      <!-- Top Dramatic Header -->
+      <div class="relative z-20 mt-4 text-center">
+        <div id="endingBadge" class="poker-ending-result">
+          <span class="poker-icon"><span class="poker-sprite sprite-sheriff-star" aria-hidden="true"></span></span><span data-ending-badge-text>SHOWDOWN OVER</span>
+        </div>
+      </div>
+
+      <!-- Center Reveal Card -->
+      <div id="endingCardBox" class="relative z-20 w-full max-w-xs bg-gradient-to-b from-[#2A160D] to-[#160B06] border-2 border-[#D4AF37] rounded-2xl p-5 text-center shadow-[0_0_40px_rgba(0,0,0,0.95),inset_0_0_0_2px_#9E2A2B] opacity-0 translate-y-4 transition-all duration-500">
+        <div class="ending-dealer-slot" data-ending-dealer-slot></div>
+
+        <!-- Exact Required Ending Message -->
+        <h2 id="endingExactMessage" class="font-card-word font-extrabold text-lg sm:text-xl text-[#F6EBD8] leading-snug mb-2 px-1">
+          “Reckon you need a bit more practice, partner.”
+        </h2>
+
+        <div id="endingStatsSummary" class="text-xs text-[#E8D5B5]/80 font-medium mb-5">
+          Rounds played: 0 · Pairs matched: 0 · Accuracy: 0%
+        </div>
+
+        <div class="game-menu-column poker-result-actions">
+          <button id="playAgainBtn" type="button" class="flex-1 py-3 px-3 rounded-xl font-western text-sm tracking-wider text-[#1E110A] bg-gradient-to-b from-[#F3D060] to-[#C89D28] border-2 border-[#FFF3B0] shadow-[0_4px_15px_rgba(212,175,55,0.5)] active:scale-95 transition-transform" data-common-game-icon="replay" title="Play again" aria-label="Play again" data-action-face="gold">
+            Play Again
+          </button>
+          <button type="button" data-poker-ending-exit data-poker-main data-action-face="quiet" data-common-game-icon="back">Main Menu</button>
+        </div>
+      </div>
+
+      <!-- Bottom Atmosphere Footer -->
+      <div class="relative z-20 mb-2 text-center text-[11px] text-[#E8D5B5]/60 font-medium">
+
+      </div>
+    </div>
+
+  </main>
+
+  <dialog data-poker-pause-menu aria-label="Paused">
+    <h2>Paused</h2>
+    <div class="game-menu-column">
+      <button type="button" data-poker-resume data-action-face="main" data-common-game-icon="play" autofocus>Resume</button>
+      <button id="soundToggleBtn" aria-pressed="true" type="button" class="western-btn western-btn-secondary" aria-label="Toggle Sound" title="Toggle Sound" data-action-face="quiet">
+          <span class="poker-icon" id="soundOnIcon"><span class="poker-sprite sprite-sound-on" aria-hidden="true"></span></span>
+          <span class="poker-icon hidden" id="soundOffIcon"><span class="poker-sprite sprite-sound-off" aria-hidden="true"></span></span>
+          <span data-poker-sound-label>Sound · On</span>
+        </button>
+      <button type="button" data-poker-main data-action-face="quiet" data-common-game-icon="back">Main Menu</button>
+    </div>
+  </dialog>
+
+  <script src="../arcade/assets/lexical-vocabulary.js"></script>
+  <script src="./js/poker-1.js?v=44.73.0-cbe878546b"></script>
+</body>
+</html>

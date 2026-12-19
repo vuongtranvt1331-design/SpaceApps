@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en" data-suite-module="sky-dominators">
+<head>
+  <script src="../../suite/js/effects-volume.js?v=44.73.0-ddd24e7a19"></script>
+    <script src="../../suite/js/core.js?v=44.73.0-145648ad0a"></script>
+  <link rel="stylesheet" href="../../suite/css/components.css?v=44.73.0-f54f4ae651">
+    <meta name="sky-dominators-release" content="2026-11-01-celestial-1">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Sky Dominators — Arcade Flight</title>
+    <!-- Tailwind CSS CDN (with complete offline fallback styles) -->
+    <link rel="stylesheet" href="./css/utilities.css?v=44.73.0-fceb16e893">
+    <!-- Firebase SDK v10 Compat for Sky Dominators Cloud Firestore -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <link rel="stylesheet" href="css/game.css?v=44.73.0-60bbb34a41">
+    <link rel="stylesheet" href="css/progress.css?v=44.73.0-e651413a42">
+    <link rel="stylesheet" href="../../suite/css/game-logo-loader.css?v=44.73.0-0d8db1e93c">
+    <link rel="preload" as="image" href="../arcade/assets/logo/sky_dominators_logo.webp">
+    <script defer src="js/config/skins/red-wraith-config.js?v=43.8.0-cb6a21c273"></script>
+    <script defer src="js/config/skins/elder-wood-config.js?v=43.8.0-4a2d2cedec"></script>
+    <script defer src="js/config/ornithopter.js?v=43.8.0-7415c83176"></script>
+    <script defer src="js/entities/skins/ornithopter.js?v=43.8.0-f195ab1056"></script>
+    <script defer src="js/config/skins/exalted-config.js?v=43.8.0-d35d4da4d1"></script>
+    <script defer src="js/entities/skins/exalted.js?v=43.8.0-f2477a8bff"></script>
+    <script defer src="js/config/skins/celestial-config.js?v=43.8.0-4af0f4d022"></script>
+    <script defer src="js/entities/skins/celestial.js?v=43.8.0-f40e5c8ccf"></script>
+    <script defer src="js/config/skins/prism-core-config.js?v=43.8.0-9d9ce3ee5a"></script>
+    <script defer src="js/entities/skins/prism-core.js?v=43.8.0-40c7d2c594"></script>
+    <script defer src="js/config/skins/catalog.js?v=43.8.0-e60a721703"></script>
+    <script defer src="js/entities/skins/hazard.js?v=43.8.0-6f5034c841"></script>
+    <script defer src="js/rendering/skins.js?v=43.8.0-c8b037661d"></script>
+    <script defer src="js/entities/bosses/drone-swarm.js?v=43.8.0-95da813310"></script>
+    <script defer src="js/entities/bosses/sky-fortress.js?v=43.8.0-06013dd5fc"></script>
+    <script defer src="js/entities/bosses/continental-bomber.js?v=43.8.0-ef767c6b9c"></script>
+    <script defer src="js/entities/bosses/titanus-veronica.js?v=43.8.0-a639b2c976"></script>
+    <script defer src="js/systems/boss-director.js?v=43.8.0-ee77f33f23"></script>
+    <script defer src="js/systems/progress/core.js?v=43.8.0-636c252055"></script>
+    <script defer src="js/systems/progress/firestore.js?v=43.8.0-01cf2133c6"></script>
+    <script defer src="js/systems/progress/client.js?v=44.73.0-c608880cdd"></script>
+    <script defer src="js/config/gameplay.js?v=43.8.0-08d9f9e9b6"></script>
+    <script defer src="js/config/aircraft.js?v=43.8.0-de9fb9f12d"></script>
+    <script defer src="js/config/audio.js?v=43.8.0-bb6b092623"></script>
+    <script defer src="js/config/vocabulary.js?v=43.8.0-d49adbb6c1"></script>
+    <script defer src="js/config/firebase.js?v=43.8.0-1b39e49e8c"></script>
+    <script defer src="js/core/canvas.js?v=43.8.0-aac5d1140f"></script>
+    <script defer src="js/systems/assets.js?v=43.8.0-1756c15a4c"></script>
+    <script defer src="js/systems/audio.js?v=43.8.0-bfcd9fcb64"></script>
+    <script defer src="js/systems/vocabulary.js?v=43.8.0-9d93e9080a"></script>
+    <script defer src="js/ui/danger-hud.js?v=43.8.0-2c645b1a67"></script>
+    <script defer src="js/systems/missions.js?v=43.8.0-00483e3b6a"></script>
+    <script defer src="js/systems/formations.js?v=43.8.0-32937b08fb"></script>
+    <script defer src="js/entities/enemy-helicopter.js?v=43.8.0-2969b772b4"></script>
+    <script defer src="js/entities/enemy-formation.js?v=43.8.0-75a3dddf2f"></script>
+    <script defer src="js/rendering/terrain.js?v=43.8.0-b7d753cf91"></script>
+    <script defer src="js/entities/projectiles.js?v=43.8.0-c93bf2135b"></script>
+    <script defer src="js/systems/ownership.js?v=43.8.0-f1b87750e9"></script>
+    <script defer src="js/rendering/player-effects.js?v=43.8.0-a35f72bf76"></script>
+    <script defer src="js/entities/player.js?v=43.8.0-6014543b80"></script>
+    <script defer src="js/ui/aircraft-previews.js?v=43.8.0-da3e020bbd"></script>
+    <script defer src="js/entities/effects.js?v=43.8.0-94cb70b7fe"></script>
+    <script defer src="js/rendering/effects.js?v=43.8.0-21a378194d"></script>
+    <script defer src="js/systems/state.js?v=43.8.0-04d9911d93"></script>
+    <script defer src="js/systems/spawn.js?v=43.8.0-b5a564a699"></script>
+    <script defer src="js/ui/hud.js?v=44.73.0-0b7e86996b"></script>
+    <script defer src="js/core/world.js?v=43.8.0-d52d99ef7e"></script>
+    <script defer src="js/systems/input.js?v=44.73.0-3b37b0d334"></script>
+    <script defer src="js/systems/lifecycle.js?v=43.8.0-11ed12868a"></script>
+    <script defer src="js/systems/boss-integration.js?v=43.8.0-9ad2ef7ce0"></script>
+    <script defer src="js/entities/bomber-missile.js?v=43.8.0-35fcab53d4"></script>
+    <script defer src="js/systems/collisions.js?v=43.8.0-d2218363f7"></script>
+    <script defer src="js/core/game-loop.js?v=43.8.0-6c55d56fc7"></script>
+    <script defer src="js/ui/leaderboards.js?v=43.8.0-e5461a9efc"></script>
+    <script defer src="js/ui/hangar.js?v=44.73.0-15583bdf40"></script>
+    <script defer src="js/ui/navigation.js?v=44.73.0-d09380e4d5"></script>
+    <script defer src="js/ui/events.js?v=44.73.0-f413e5d091"></script>
+    <script defer src="js/app.js?v=43.8.0-e27a081f91"></script>
+    <script defer src="js/ui/progress.js?v=44.73.0-e931199d52"></script>
+    <script defer src="../../suite/components/game-logo-loader.js?v=44.73.0-93cd36b555"></script>
+<link rel="manifest" href="../../manifest.webmanifest"><link rel="apple-touch-icon" href="../../assets/icons/icon-192.png"><script defer src="../../js/core/offline.js?v=44.73.0-263cb2c273"></script><link rel="stylesheet" href="../../suite/css/game-icons.css?v=44.73.0-18940026b2"><link rel="stylesheet" href="../arcade/css/action-frames.css?v=44.73.0-a19e666164"><script defer src="../../suite/js/game-menu-audio.js?v=44.73.0-a1553843c3"></script></head>
+<body>
+  <section class="game-logo-loader" data-game-logo-loader="sky" role="status" aria-label="Loading Sky Dominators"><img src="../arcade/assets/logo/sky_dominators_logo.webp" width="576" height="576" alt="Sky Dominators" decoding="async"></section>
+
+    <!-- Main Game Frame -->
+    <div class="game-wrapper">
+
+        <!-- Flight viewport -->
+        <div id="canvasContainer">
+            <!-- Initial canvas size before viewport measurement -->
+            <canvas id="gameCanvas" width="540" height="960"></canvas>
+
+            <div id="battleTopHud" class="battle-top-hud">
+                <!-- Requirement 3: Top-Left HUD (Score, Health Blocks, Titan Armor & 40s Shield) -->
+                <div id="leftHUDContainer" class="left-hud-group">
+                    <div class="hud-stat-line">
+                        <span class="hud-stat-title">SCORE</span>
+                        <span id="hudScoreVal" class="hud-score-digits">00000</span>
+                    </div>
+                    <div class="hud-stat-line">
+                        <span id="hudHullLabel" class="hud-stat-title">HULL</span>
+                        <div id="hudHealthSquares" class="health-squares-row">
+                            <!-- Dynamic HP Blocks, Titan Armor Block, and Progressive Shield Block rendered here -->
+                            <div class="health-block-hp" id="hpBlock_0"></div>
+                            <div class="health-block-hp" id="hpBlock_1"></div>
+                            <div class="health-block-hp" id="hpBlock_2"></div>
+                            <div class="health-block-hp" id="hpBlock_3"></div>
+                            <div class="shield-indicator-block ready" id="shieldIndicatorBlock" title="AUTOMATIC SHIELD (40s RECHARGE)">
+                                <div class="shield-fill-bar" id="shieldFillBar" style="width: 100%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="hudSkillLine" class="hud-stat-line" style="margin-top: 2px;">
+                        <span id="hudSkillBadge" style="font-size: 8px; font-weight: 700; color: #38bdf8; font-family: 'Orbitron', monospace; letter-spacing: 0.05em;">TARGET LOCK: READY [E]</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 4px; margin-top: 2px;">
+                        <span id="idbStatusDot" style="width: 6px; height: 6px; border-radius: 50%; background: #10b981; box-shadow: 0 0 6px #10b981;"></span>
+                        <span id="idbStatusText" style="font-size: 7px; color: #94a3b8; font-weight: 700; font-family: 'Orbitron', monospace;">IDB: READY</span>
+                    </div>
+                </div>
+                <div id="bossHealthHud" class="boss-health-hud" hidden>
+                    <span id="bossHealthName" class="boss-health-name"></span>
+                    <progress id="bossHealthMeter" max="1" value="0" aria-label="Boss health"></progress>
+                    <span id="bossHealthValue" class="boss-health-value"></span>
+                    <span id="bossHealthPhase" class="boss-health-phase" hidden></span>
+                </div>
+                <!-- Requirement 3: Minimal In-Game Control: Single Small Pause Button in Top-Right Corner -->
+                <button id="inGamePauseBtn" data-common-game-icon="pause" data-system-control class="in-game-pause-btn" type="button" aria-label="Pause Game" title="Pause Game" data-bare-control>
+                    
+                </button>
+            </div>
+
+            <!-- In-Game Tactical Skill Button (Fighter 1, Phantom, Phantom Prototype) -->
+            <div id="skillButtonContainer" class="skill-button-container">
+                <button id="inGameSkillBtn" aria-describedby="hudSkillBadge" class="tactical-skill-btn ready" type="button" aria-label="Activate Special Ability" data-common-game-icon="bolt" title="Activate aircraft skill" data-action-face="accent">
+                    <span id="skillBtnIcon" class="skill-btn-icon">🎯</span>
+                    <span id="skillBtnName" class="skill-btn-name">TARGET LOCK</span>
+                    <span id="skillBtnTimer" class="skill-btn-timer">READY [E]</span>
+                </button>
+            </div>
+
+            <div id="mobileControlsContainer" class="mobile-controls-overlay" aria-hidden="true" style="display:none">
+                <div id="touchShootBtn" class="flight-stick" hidden><span></span></div>
+            </div>
+
+            <!-- DANGER / TARGET VOCABULARY FRAME (Using panel_danger.png, positioned between player & enemies) -->
+            <div id="dangerHUDContainer">
+                <img id="dangerPanelBg" class="danger-bg-layer" src="assets/panel_danger.png" alt="Danger Panel" />
+                <div class="danger-content-overlay">
+                    <div id="dangerTargetDisplay" class="danger-target-display">
+                        <span id="dangerTargetWordText" class="danger-target-word-text">LOADING...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vertical Hangar: inspection stays separate from equipping an aircraft. -->
+            <div id="inGameHangarModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="hangarTitle">
+                <div class="hangar-modal-box">
+                    <div class="hangar-header">
+                        <h2 id="hangarTitle" class="hangar-title"><span id="hangarAircraftName"></span><small id="hangarClassName"></small></h2>
+                        <button id="closeHangarBtn" class="hangar-close-btn" type="button" aria-label="Close Hangar" data-common-game-icon="close" title="Close Hangar" data-action-face="quiet">Close</button>
+                    </div>
+                    <section class="hangar-selected-info" aria-label="Selected aircraft">
+                        <img id="hangarAircraftBigImg" class="hangar-big-img" src="assets/models/player_default.png" alt="Fighter 1" />
+                        <div class="hangar-selected-copy">
+                            <p id="aircraftLockNotice" hidden role="status" style="font-family:Arial,sans-serif;color:#fbbf24;font-size:15px"></p><p id="hangarUnlockStatus" role="status"></p>
+                            <div class="hangar-stat-line"><span id="hangarHealthBar" class="hangar-health-bar"></span><span>Damage <strong id="hangarDamageNumber">1</strong></span></div>
+                            <ul id="hangarDescList" class="hangar-desc-list"></ul>
+
+                        </div>
+                    </section>
+                    <div class="hangar-collections">
+                        <section class="hangar-aircraft-section" aria-labelledby="hangarAircraftHeading">
+                            <h3 id="hangarAircraftHeading">AIRCRAFT</h3>
+                            <div id="hangarThumbnailList" class="hangar-thumbnail-row"></div>
+                        </section>
+                        <section class="hangar-skins-section" aria-labelledby="skinHeading">
+                            <h3 id="skinHeading">SKIN COLLECTION</h3>
+                            <div id="skinCards" class="skin-cards"></div>
+                        </section>
+
+                    </div>
+                    <div class="hangar-flight-action">
+                        <p id="skinStatus" role="status" aria-live="polite"></p>
+                        <button id="hangarConfirmBtn" class="tactical-btn" type="button" data-common-game-icon="jet" data-action-face="accent"><span id="skinAction">SCRAMBLE JETS</span></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Flight Academy Leaderboard Modal -->
+            <div id="leaderboardModal" class="modal-overlay hidden" style="z-index: 60;">
+                <div class="leaderboard-modal-box">
+                    <div class="leaderboard-header">
+                        <span class="leaderboard-title">🏆 FLIGHT ACADEMY LEADERBOARD</span>
+                        <button id="closeLeaderboardBtn" class="hangar-close-btn" type="button" data-common-game-icon="close" aria-label="Close leaderboard" title="Close leaderboard" data-action-face="quiet">Close</button>
+                    </div>
+
+                    <!-- Mode / Status Banner -->
+                    <div id="leaderboardStatusBanner" class="leaderboard-status-banner demo">
+                        <span class="leaderboard-status-dot"></span>
+                        <span id="leaderboardStatusText">CONNECTING TO CLOUD NETWORK...</span>
+                    </div>
+
+                    <!-- Player Nickname / Callsign Input -->
+                    <div class="leaderboard-player-strip">
+                        <span class="player-callsign-label">CALLSIGN:</span>
+                        <input type="text" id="leaderboardCallsignInput" class="callsign-input" maxlength="80" value="PILOT-01" placeholder="CALLSIGN" style="min-height: 44px; font-size: 13px;" />
+                        <button id="saveCallsignBtn" class="tactical-btn" style="min-height: 44px" data-common-game-icon="check" title="Save pilot callsign" aria-label="Save pilot callsign" data-action-face="main">SET</button>
+                    </div>
+
+                    <!-- Leaderboard Table Container -->
+                    <div class="leaderboard-table-container">
+                        <!-- Loading State -->
+                        <div id="leaderboardLoadingState" class="leaderboard-state-msg hidden">
+                            <span class="loading-spinner"></span>
+                            <span>RETRIEVING SORTIE TELEMETRY...</span>
+                        </div>
+
+                        <!-- Error State -->
+                        <div id="leaderboardErrorState" class="leaderboard-state-msg hidden">
+                            <span style="color: #ef4444; font-weight: bold;">⚠️ TELEMETRY CONNECTION FAILED</span>
+                            <button id="leaderboardRetryBtn" class="tactical-btn" style="min-height: 44px; margin-top: 8px" data-common-game-icon="replay" title="Retry leaderboard" aria-label="Retry leaderboard" data-action-face="quiet">RETRY</button>
+                        </div>
+
+                        <!-- Empty State -->
+                        <div id="leaderboardEmptyState" class="leaderboard-state-msg hidden">
+                            <span style="color: #94a3b8; font-weight: bold;">NO SORTIE RECORDS FOUND</span>
+                            <span style="font-size: 9px; color: #64748b; margin-top: 2px;">Deploy on a mission to set the record.</span>
+                        </div>
+
+                        <!-- Rankings List -->
+                        <div id="leaderboardList" class="leaderboard-list">
+                            <!-- Dynamic rows rendered here -->
+                        </div>
+                    </div>
+
+                    <div style="font-size: 8px; color: #64748b; margin: 4px 0 6px 0; letter-spacing: 0.05em;">
+                        SORTED IN DESCENDING ORDER OF FINAL SCORE
+                    </div>
+
+                    <button id="leaderboardCloseBottomBtn" class="tactical-btn" style="width: 100%; min-height: 48px" data-common-game-icon="back" title="Return" aria-label="Return" data-action-face="quiet">
+                        RETURN
+                    </button>
+                </div>
+            </div>
+
+            <!-- Atmospheric Scanlines & Vignette -->
+            <div class="absolute inset-0 scanlines opacity-30 pointer-events-none" style="position: absolute; inset: 0;"></div>
+            <div class="absolute inset-0 vignette pointer-events-none" style="position: absolute; inset: 0;"></div>
+
+            <!-- Start Screen / Main Menu Interface (Vertically Scrollable) -->
+            <div id="startOverlay" class="modal-overlay">
+                    
+                <!-- Flight sector heading -->
+                <div style="width: 100%; max-width: 494px; display: flex; align-items: center; justify-content: space-between; margin: 4px auto 10px auto; padding: 0 2px; box-sizing: border-box;">
+                    <span style="font-family: 'Orbitron', sans-serif; font-size: 10px; font-weight: 700; color: #64748b; letter-spacing: 0.12em;">TAC-OPS // S1</span>
+                </div>
+
+                <!-- 1. Centered Official Game Logo at Top (2X Rendered Size) -->
+                <div style="width: 100%; max-width: 440px; margin: 6px auto 14px auto; text-align: center;">
+                    <img id="mainMenuLogoImg" src="../arcade/assets/logo/sky_dominators_logo.webp" alt="Sky Dominators" width="576" height="576" style="image-rendering: pixelated; width: 100%; max-height: 250px; object-fit: contain; filter: drop-shadow(0 0 18px rgba(220, 38, 38, 0.75)); display: block; margin: 0 auto;" />
+                </div>
+
+                <!-- Flight medals, verified Legend, and secondary badges use separate artwork groups. -->
+                <section class="progress-summary" aria-label="Pilot progress">
+<div id="pilotRank"><img class="progress-rank-icon" src="assets/rank-progress/rank_iron_1.png" width="256" height="256" alt="Rookie"><span>Rookie</span></div>
+<div id="pilotCoins">0 Coins</div><p id="pilotProgress"></p></section>
+
+
+                <div class="pilot-launch game-menu-column">
+                    <div class="take-off-pilot-line"><span>PILOT:</span> <span id="takeOffPilotCallsign">PILOT-01</span>
+
+                    </div>
+                    <button id="startBtn" class="tactical-btn take-off-btn" type="button" aria-label="Select aircraft" title="Select aircraft" data-action-face="main"><span id="takeOffActionLabel">Select aircraft</span></button>
+
+                    <details class="progress-links"><summary data-action-face="quiet" title="Pilot information" aria-label="Pilot information">PLAYER INFO</summary><div id="profileDetails"></div></details>                    <a id="btnBackToArcadeHub" href="../arcade/" class="tactical-btn" data-menu-hub aria-label="Return to ArcadeSpace" title="Return to ArcadeSpace" data-action-face="quiet">Return to Arcade Hub</a>
+                </div>
+
+                
+                <!-- 4. Shared Leaderboard (Top 6 Players on Sky Dominators Pixel Leaderboard.png - Enlarged 30%, Zero Gap) -->
+                <div style="width: 100%; max-width: 494px; margin-bottom: 0px;">
+                    <div id="mainMenuLeaderboardContainer"></div>
+                </div>
+
+                <!-- 5. Personal Best Records (6 Rows on Pixel-Art Flight Records Board.png - Enlarged 30%, Zero Gap) -->
+                <div style="width: 100%; max-width: 494px; margin-bottom: 16px;">
+                    <div id="mainMenuPersonalRecordsContainer"></div>
+                </div>
+
+                <div id="profileSync" class="progress-status" role="status"></div>
+<details class="progress-links" id="legacyLocalRecords" hidden><summary data-action-face="quiet" title="Earlier records on this device" aria-label="Earlier records on this device">Earlier records on this device</summary><p>These older records do not identify a pilot. They remain on this device and are not assigned to another student.</p><ul></ul></details>
+<!-- 6. Compact Tactical Combat Protocols Briefing Card -->
+                <div style="position: relative; background: rgba(15, 23, 42, 0.94); border: 1px solid rgba(185, 28, 28, 0.8); border-radius: 6px; padding: 10px 12px; margin-bottom: 20px; text-align: left; font-size: 10.5px; color: #cbd5e1; width: 100%; max-width: 380px; box-shadow: 0 0 20px rgba(220, 38, 38, 0.2); box-sizing: border-box;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px solid rgba(153, 27, 27, 0.5);">
+                        <span style="color: #facc15; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; font-size: 9.5px; font-family: 'Orbitron', sans-serif;">🎯 COMBAT PROTOCOLS</span>
+                        <span id="deckBadge" style="font-size: 8.5px; color: #38bdf8; font-weight: bold;">Loading...</span>
+                    </div>
+                    <p style="margin-bottom: 6px; line-height: 1.4; font-size: 10px;">
+                        • Starts with <strong style="color: #facc15;">EXACTLY TWO ROWS</strong> of enemy aircraft.<br>
+                        • <strong style="color: #38bdf8;">FRONT-TO-BACK RULE:</strong> Destroy the front row to unlock rows behind it!<br>
+                        • <strong style="color: #ef4444;">TWO-HIT RULE:</strong> 1st hit damages aircraft; 2nd hit destroys row!<br>
+                        • <strong style="color: #38bdf8;">5-POINT ARMOR:</strong> 5 color states (Blue → Green → Dark Yellow → Light Yellow → Red).<br>
+                        • Destroying wrong-answer helicopter destroys row and deducts 1 Armor.
+                    </p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; font-size: 9.5px; color: #94a3b8; padding-top: 4px; border-top: 1px solid #1e293b;">
+                        <div>
+                            <span style="color: #38bdf8; font-weight: bold; display: block;">STEERING</span>
+                            <span><span data-mouse-help>• Move mouse or use WASD / arrows</span><span data-touch-help>• Drag on the left</span></span>
+                        </div>
+                        <div>
+                            <span style="color: #38bdf8; font-weight: bold; display: block;">FIRING</span>
+                            <span><span data-mouse-help>• Hold left click or Space</span><span data-touch-help>• Hold on the right</span></span><br>
+                            <span>• Up to 5 shots/sec</span>
+                        </div>
+                        <div>
+                            <span style="color: #38bdf8; font-weight: bold; display: block;">TACTICAL JET</span>
+                            <span>• Select in Hangar</span><br>
+                            <span>• 9 Aircraft</span>
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+
+            <!-- Pause Modal (Hangar strictly blocked during active flight) -->
+            <div id="pauseOverlay" class="modal-overlay hidden">
+
+                <div class="relative px-6 py-2 mb-4 border-y-2 border-cyan-500 bg-cyan-950/40" style="padding: 8px 24px; border-top: 2px solid #00F0FF; border-bottom: 2px solid #00F0FF; background: rgba(8, 51, 68, 0.5);">
+                    <h2 style="font-size: 26px; font-weight: 900; color: #00F0FF; text-shadow: 0 0 15px #00F0FF; font-family: 'Orbitron', sans-serif;">
+                        TACTICAL PAUSE
+                    </h2>
+                </div>
+                <p style="font-size: 12px; color: #cbd5e1; margin-bottom: 16px;">Flight telemetry suspended.</p>
+                <div class="game-menu-column">
+                    <button id="resumeBtn" class="tactical-btn" style="min-height: 48px" data-common-game-icon="play" title="Resume combat" aria-label="Resume combat" data-action-face="main">
+                        RESUME COMBAT
+                    </button>
+                    <button type="button" data-sky-sound data-action-face="quiet" data-common-game-icon="sound-on" aria-pressed="true">Sound · On</button>
+                    <button id="pauseExitBtn" class="tactical-btn" style="min-height: 48px" data-common-game-icon="back" title="Main menu" aria-label="Main menu" data-action-face="quiet">
+                         MAIN MENU
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stage 1: Immediate Game Over / Mission Debrief Modal (STRICTLY NO BUTTONS - TAP TO ADVANCE) -->
+            <div id="gameOverOverlay" class="modal-overlay hidden" style="cursor: pointer; user-select: none;">
+
+                <div class="relative px-6 py-2 mb-3 border-y-2 border-red-600 bg-red-950/40" style="position: relative; padding: 8px 24px; margin-bottom: 12px; border-top: 2px solid #dc2626; border-bottom: 2px solid #dc2626; background: rgba(69, 10, 10, 0.4);">
+                    <div class="hud-corner-tl"></div>
+                    <div class="hud-corner-tr"></div>
+                    <div class="hud-corner-bl"></div>
+                    <div class="hud-corner-br"></div>
+                    <span style="font-size: 9px; letter-spacing: 0.25em; color: #f87171; font-weight: bold; text-transform: uppercase; display: block; margin-bottom: 2px;">AFTER ACTION REPORT</span>
+                    <h2 id="gameOverTitle" style="font-size: 24px; font-weight: 900; letter-spacing: 0.08em; color: #ef4444; text-shadow: 0 0 14px #ef4444; font-family: 'Orbitron', sans-serif;">
+                        MISSION DEBRIEF
+                    </h2>
+                </div>
+
+                <!-- Debrief Telemetry Card -->
+                <div style="background: rgba(15, 23, 42, 0.94); border: 1.5px solid #7f1d1d; border-radius: 8px; padding: 16px 20px; margin-bottom: 14px; text-align: center; width: 100%; max-width: 320px; box-shadow: 0 0 25px rgba(0, 0, 0, 0.8), 0 0 15px rgba(220, 38, 38, 0.25); box-sizing: border-box;">
+                    <!-- Final Score 6 Digits -->
+                    <div style="margin-bottom: 12px;">
+                        <span style="color: #94a3b8; font-size: 10px; text-transform: uppercase; letter-spacing: 0.2em; display: block; font-family: 'Orbitron', monospace;">FINAL SORTIE SCORE</span>
+                        <span id="finalScoreText" style="font-size: 32px; color: #facc15; font-weight: 900; font-family: 'Orbitron', monospace; letter-spacing: 0.08em; text-shadow: 0 0 15px rgba(250, 204, 21, 0.6);">000000</span>
+                    </div>
+
+                    <!-- Aircraft Used -->
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 12px; background: rgba(30, 41, 59, 0.6); border: 1px solid #334155; border-radius: 6px; margin-bottom: 12px;">
+                        <img id="gameOverAircraftImg" src="assets/new_model/player_default.png" alt="Aircraft" style="height: 34px; max-width: 44px; object-fit: contain; filter: drop-shadow(0 0 6px #00F0FF);" />
+                        <div style="text-align: left;">
+                            <span style="font-size: 8px; color: #94a3b8; letter-spacing: 0.1em; display: block; font-family: 'Orbitron', monospace;">AIRCRAFT DEPLOYED</span>
+                            <span id="gameOverAircraftName" style="font-size: 12px; font-weight: 800; color: #00F0FF; font-family: 'Orbitron', sans-serif;">FIGHTER 1</span>
+                        </div>
+                    </div>
+
+                    <!-- Targets Destroyed & Sorties Stats -->
+                    <div style="padding-top: 8px; border-top: 1px solid #1e293b; display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 6px;">
+                        <span style="color: #94a3b8;">AIRCRAFT DESTROYED:</span>
+                        <span id="finalTargetsText" style="color: #38bdf8; font-weight: bold; font-family: 'Orbitron', monospace;">0</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 6px;">
+                        <span style="color: #94a3b8;">QUALIFYING FLIGHTS:</span>
+                        <span id="finalSortiesCountText" style="color: #facc15; font-weight: bold; font-family: 'Orbitron', monospace;">0</span>
+                    </div>
+                    <span id="finalIntervalText" style="display: none;">7.00s</span>
+
+                    <!-- Newly Earned Rewards Showcase Section -->
+                    <div id="gameOverRewardsBox"><div id="flightRank"></div><p id="flightCoins"></p><p id="flightSaveStatus" role="status"></p></div>
+                </div>
+
+                <!-- Pulsing Tap-To-Continue prompt (STRICTLY NO BUTTONS on Stage 1!) -->
+                <button type="button" data-action-face="quiet" data-common-game-icon="leaderboard">View flight records</button>
+            </div>
+
+            <section id="postFlightPromotion" aria-live="polite" hidden></section>
+            <!-- Stage 2: Detailed Best Records Screen (BOARDS ONLY + ACTION BUTTONS) -->
+            <div id="detailedRecordsOverlay" class="modal-overlay hidden">
+
+                <!-- Upper Section: Reusable Shared Leaderboard (Top 6 - Enlarged 30%, Zero Gap) -->
+                <div style="width: 100%; max-width: 494px; margin-bottom: 0px;">
+                    <div id="detailedLeaderboardContainer"></div>
+                </div>
+
+                <!-- Middle Section: Personal Best Records (Top 6 - Enlarged 30%, Zero Gap) -->
+                <div style="width: 100%; max-width: 494px; margin-bottom: 14px;">
+                    <div id="detailedPersonalRecordsContainer"></div>
+                </div>
+
+                <div class="game-menu-column">
+                    <button id="detailedRetryBtn" class="tactical-btn" style="width: 100%; min-height: 52px" data-common-game-icon="replay" title="Retry flight" aria-label="Retry flight" data-action-face="accent">
+                         RETRY FLIGHT
+                    </button>
+                    <button id="detailedHangarBtn" class="tactical-btn" style="min-height: 48px" data-common-game-icon="jet" title="Open hangar" aria-label="Open hangar" data-action-face="main">
+                            HANGAR
+                        </button>
+                    <button id="detailedMainMenuBtn" class="tactical-btn" style="min-height: 48px" data-common-game-icon="back" title="Main menu" aria-label="Main menu" data-action-face="quiet">
+                             MAIN MENU
+                        </button>
+                </div>
+
+                <!-- Legacy trigger targets -->
+                <button id="restartBtn" style="display: none;"></button>
+                <button id="gameOverHangarBtn" style="display: none;"></button>
+                <button id="gameOverLeaderboardBtn" style="display: none;"></button>
+            </div>
+
+            <!-- Legacy fallbacks for headless telemetry queries -->
+            <span id="statusInfo" style="display: none;"></span>
+            <span id="activeTopicBadge" style="display: none;">TOPIC: ALL</span>
+        </div>
+    </div>
+
+
+    </body>
+</html>
+

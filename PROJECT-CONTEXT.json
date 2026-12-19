@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "project": "SpaceApps",
+  "purpose": "Bản đồ bảo trì dùng cho chat mới. Đọc một lần, tra đúng mục theo yêu cầu hiện tại.",
+  "repo_root": ".",
+  "canonical_file": "PROJECT-CONTEXT.json",
+  "workflow": [
+    "Mở repo_root và xác nhận suite/release.json. Đọc AGENTS.md áp dụng trong thư mục đích; chỉ mở các tài liệu chi tiết liên quan.",
+    "Dùng routes để chọn mô-đun, rồi tìm theo tên tính năng bằng rg. Kiểm tra điểm vào, đoạn mã sở hữu hành vi, tham chiếu trực tiếp và hash trong baseline nếu có. Mở thêm khi cần xác minh phụ thuộc.",
+    "Thực hiện yêu cầu hiện tại trong bản tích hợp. Tái sử dụng cơ chế hiện có; kiểm tra đường dùng thật và trường hợp cũ liên quan. Áp dụng quy ước phiên bản trong AGENTS.md, chạy tools/build-suite.py khi cập nhật app và các bài kiểm thử liên quan.",
+    "Sau khi xác minh thay đổi, cập nhật trực tiếp file JSON trong repo: sửa routes hoặc contracts nếu đổi cấu trúc, đồng bộ checkpoint với suite/release.json, thêm ghi chú ngắn vào recent_changes. Giữ 5 ghi chú mới nhất; chi tiết đặt trong tài liệu hiện có. Ghi rõ phần chưa kiểm tra hoặc chưa phát hành.",
+    "Khi mở chat mới, mở cùng thư mục repo_root và gửi file này hoặc yêu cầu đọc PROJECT-CONTEXT.json trước khi làm nhiệm vụ mới."
+  ],
+  "sources": {
+    "instructions": "AGENTS.md",
+    "overview": "README-SUITE.md",
+    "current_release": "suite/release.json",
+    "hashes": "docs/suite-baseline.json",
+    "recent_space_game": "docs/architecture-delta-44.43.0.md",
+    "checks": "package.json",
+    "build": "tools/build-suite.py",
+    "recent_suite_update": "docs/architecture-delta-44.73.0.md"
+  },
+  "routes": {
+    "LexicalSpace | học từ, thư viện, hồ sơ": [
+      "index.html",
+      "js/main.js",
+      "js/features/",
+      "js/core/",
+      "css/",
+      "js/core/study-language.js"
+    ],
+    "GrammarSpace | chủ đề, bài học, tiến độ": [
+      "apps/grammar/index.html",
+      "apps/grammar/js/app.js",
+      "apps/grammar/js/storage-decay.js"
+    ],
+    "Arcade Space | thẻ game, thứ tự, giao diện, intro thẻ": [
+      "apps/arcade/index.html",
+      "apps/arcade/js/arcade-2.js",
+      "apps/arcade/css/arcade-1.css",
+      "apps/arcade/js/space-chase.js",
+      "index.html",
+      "apps/arcade/assets/logo/companion.svg",
+      "apps/arcade/assets/logo/lexicalspace.svg",
+      "suite/js/core.js"
+    ],
+    "Word Battles | từ vựng và cờ vua": [
+      "apps/quick-drawn/index.html",
+      "apps/quick-drawn/js/duel.js",
+      "apps/quick-drawn/js/chess.js",
+      "apps/quick-drawn/js/chess-session.js",
+      "apps/quick-drawn/js/standings-service.js"
+    ],
+    "Sky Dominators | Legacy": [
+      "apps/sky-dominators/index.html",
+      "apps/sky-dominators/js/"
+    ],
+    "Space Dominators | sảnh, tàu, intro, trận, co-op": [
+      "apps/space-dominators/index.html",
+      "apps/space-dominators/station.js",
+      "apps/space-dominators/station.css",
+      "apps/space-dominators/studio-intro.css",
+      "apps/space-dominators/art.js",
+      "apps/space-dominators/game.js",
+      "apps/space-dominators/coop-room.js"
+    ],
+    "Space Dominators | boss, hoạt ảnh, hội thoại": [
+      "apps/space-dominators/boss-practice.html",
+      "apps/space-dominators/boss-encounters.js",
+      "apps/space-dominators/asteroid-belt.js",
+      "apps/space-dominators/dreadnought.js",
+      "apps/space-dominators/dreadnought-ending.js",
+      "apps/space-dominators/dock-nine-story.js",
+      "apps/space-dominators/fleet-study.js"
+    ],
+    "Space Dominators | bảng hạng và Firebase": [
+      "apps/space-dominators/flight-ranks.js",
+      "apps/space-dominators/flight-ranks-store.js",
+      "apps/space-dominators/game.js",
+      "tests/space-dominators-flight.test.js"
+    ],
+    "Wild West Poker": [
+      "apps/poker/index.html",
+      "apps/poker/js/poker-1.js"
+    ],
+    "Vocabulary Test": [
+      "apps/vocabulary-test/index.html",
+      "apps/vocabulary-test/js/exam.js",
+      "apps/vocabulary-test/css/exam.css",
+      "tests/vocabulary-test.test.js",
+      "apps/vocabulary-test/js/homework.js",
+      "apps/vocabulary-test/js/listening-format.js",
+      "apps/vocabulary-test/css/homework.css",
+      "teacher/index.html",
+      "teacher/listening.html",
+      "teacher/listening.js",
+      "tests/listening-homework.test.js",
+      "apps/vocabulary-test/js/test-tools.js"
+    ],
+    "Dictation Practice | nghe, lưu lượt": [
+      "apps/quick-ears/index.html",
+      "apps/quick-ears/practice.js",
+      "apps/quick-ears/history.js"
+    ],
+    "Toàn bộ suite | điều hướng, âm lượng, PWA": [
+      "suite/js/core.js",
+      "suite/js/effects-volume.js",
+      "tools/service-worker.template.js",
+      "tools/build-suite.py"
+    ],
+    "LexicalSpace | ngôn ngữ học, bản dịch và Firebase": [
+      "js/core/study-language.js",
+      "js/core/idb-manager.js",
+      "js/core/firebase-sync.js",
+      "js/features/interface-language.js",
+      "js/features/interface-text.js",
+      "js/features/interface-messages-zh.js"
+    ],
+    "Companion | ôn tập theo môn": [
+      "apps/companion/index.html",
+      "apps/vocabulary-test/js/test-tools.js",
+      "apps/vocabulary-test/js/exam.js",
+      "apps/vocabulary-test/css/exam.css",
+      "apps/vocabulary-test/assets/internet-tmdt.json",
+      "apps/vocabulary-test/assets/vocabulary_test_bank.json",
+      "tests/vocabulary-test.test.js"
+    ],
+    "Khởi động và giao diện": [
+      "index.html",
+      "suite/js/app-wave.js",
+      "suite/css/app-wave.css",
+      "suite/wave/",
+      "css/fonts.css",
+      "css/utilities.css",
+      "tools/compile-ui.py",
+      "tests/spaceapps.test.js"
+    ]
+  },
+  "contracts": [
+    "Bản tích hợp là nguồn chính. Bản standalone và các bản thử là lịch sử trừ khi người dùng chỉ định.",
+    "LexicalSpaceDB v3 do LexicalSpace quản lý; game chỉ đọc từ vựng. Tiếng Anh, Pháp và Trung học trong thư viện riêng và đồng bộ với Firebase theo hồ sơ; thư viện khách lưu trên máy. Dùng luồng hồ sơ và điều hướng của suite.",
+    "Giữ manifest, dữ liệu, quyền sở hữu và giao thức hiện có trong các thay đổi ngoài phạm vi. Commit, push hoặc triển khai khi có yêu cầu.",
+    "SpaceApps mở thẳng vào LexicalSpace. Từ thanh bên chọn Arcade Hub để mở Companion, Test hoặc trò chơi."
+  ],
+  "checkpoint": {
+    "version": "44.73.0",
+    "release_date": "2026-12-19",
+    "cache": "5884806f89fef1",
+    "validation": "254/255 kiểm thử đạt. Kiểm thử deck-links cũ về liên kết nhập từ hết thời gian từ trước khi chuyển. Chromium 1360 và 375 px, chặn CDN, hồ sơ khách, hình chờ, qua Arcade và về sổ từ.",
+    "deployment": "GitHub Pages · SpaceApps · main"
+  },
+  "recent_changes": [
+    {
+      "version": "44.73.0",
+      "scope": "SpaceApps",
+      "note": "SpaceApps mở thẳng vào LexicalSpace. Từ thanh bên chọn Arcade Hub để mở Companion, Test hoặc trò chơi.",
+      "source": "docs/architecture-delta-44.73.0.md"
+    },
+    {
+      "version": "44.72.0",
+      "scope": "Arcade Hub · Companion · Test",
+      "note": "Đưa LexicalSpace vào Hub, thêm logo compa chữ A và sổ từ. Chuyển ôn tập theo môn sang Companion. Test mở tệp giáo viên giao. Dùng chung gạch chân, đồng hồ và phiếu trả lời. Tải ngân hàng và game khi cần.",
+      "source": "docs/architecture-delta-44.72.0.md"
+    },
+    {
+      "version": "44.71.0",
+      "scope": "Arcade Hub · Test và Teacher dashboard",
+      "note": "Soạn và giao một tệp bài nghe IELTS. Test đọc JSON hoặc HTML học viên, phát từng đoạn, gạch chân, lưu theo hồ sơ, chấm sau khi nộp và tải bài làm.",
+      "source": "docs/architecture-delta-44.71.0.md"
+    },
+    {
+      "version": "44.70.0",
+      "scope": "Arcade Hub · Test",
+      "note": "Thi thử theo một hay nhiều chương. Các mức vượt số câu không trùng bị khóa. Giữ lựa chọn chương khi tải lại và tạo đề mới.",
+      "source": "docs/architecture-delta-44.70.0.md"
+    },
+    {
+      "version": "44.69.0",
+      "scope": "Arcade Hub · Test",
+      "note": "Chọn mốc thời gian hoặc tự nhập 1–180 phút. Thời gian đã chọn được giữ khi đổi số câu, làm lại và tải lại bài thi Internet.",
+      "source": "docs/architecture-delta-44.69.0.md"
+    }
+  ]
+}
