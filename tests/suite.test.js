@@ -50,7 +50,9 @@ test('Arcade carousel places playable entries first with matching indices and li
  assert.deepEqual(tiles.map(t=>t.dataset.gameName),['LexicalSpace','Companion','Test','Grammar Space','Dictation Practice','Word Battles','Sky Dominators','Space Dominators','Wild West Poker']);
  assert.deepEqual(tiles.map(t=>Number(t.dataset.gameIndex)),[0,1,2,3,4,5,6,7,8]);
  assert.deepEqual(tiles.map(t=>t.querySelector('[data-game-launch]')?.getAttribute('href')),['../../','../companion/','../vocabulary-test/','../grammar/','../quick-ears/','../quick-drawn/','../sky-dominators/','../space-dominators/','../poker/']);
- assert.equal(tiles[1].matches('.is-selected'),true);
+ assert.deepEqual(tiles.filter(t=>t.matches('.is-selected')),[tiles[0]]);
+ assert.equal(dom.window.document.querySelector('[data-hub-play]').getAttribute('aria-label'),'Mở LexicalSpace');
+ assert.equal(dom.window.document.querySelector('[data-selection-summary]').textContent,'Đang chọn LexicalSpace.');
  assert.equal(tiles[7].querySelector('[data-game-launch]').dataset.loaderGame,'space');
  assert.ok(tiles.every(t=>t.querySelector('[data-game-launch]')));
  dom.window.close();

@@ -1,4 +1,6 @@
-# SPACE-APP 44.76.2 hotfix
+# SPACE-APP 44.76.3 hotfix
+
+[LexicalSpace được chọn sẵn khi mở danh sách ứng dụng](docs/architecture-delta-44.76.3.md)
 
 [Nhập bộ từ qua liên kết](docs/architecture-delta-44.76.2.md)
 

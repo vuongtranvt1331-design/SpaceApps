@@ -38,6 +38,9 @@ test('The deck selector stays visible and remembers the topic across all nine ap
   await ready;
   const bar=find('.vocabulary-bar'),mode=find('#arcadeVocabModeSelect'),topic=find('#arcadeTopicSelect');
   assert.equal(find('[data-hub-play]').disabled,false);
+  assert.equal(find('[data-library-count]').textContent,'Ứng dụng 1 / 9');
+  assert.equal(find('[data-game-launch][aria-current="true"]').id,'btnPlayLexical');
+  assert.equal(find('[data-hub-play]').getAttribute('aria-label'),'Mở LexicalSpace');
   for (let i=0;i<9;i++) {
     const name=find('.is-selected[data-game-tile]').dataset.gameName;
     const active=['Word Battles','Sky Dominators','Space Dominators','Wild West Poker'].includes(name);
@@ -56,6 +59,7 @@ test('The deck selector stays visible and remembers the topic across all nine ap
   }
   assert.equal(topic.value,'Nature');
   assert.equal(topic.disabled,true);
+  assert.equal(find('.is-selected[data-game-tile]').dataset.gameName,'LexicalSpace');
   find('[data-game-previous]').click();
   find('[data-game-previous]').click();
   assert.equal(topic.disabled,false);

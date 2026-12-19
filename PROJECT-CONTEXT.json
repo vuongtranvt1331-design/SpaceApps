@@ -19,7 +19,7 @@
     "recent_space_game": "docs/architecture-delta-44.43.0.md",
     "checks": "package.json",
     "build": "tools/build-suite.py",
-    "recent_suite_update": "docs/architecture-delta-44.76.2.md"
+    "recent_suite_update": "docs/architecture-delta-44.76.3.md"
   },
   "routes": {
     "LexicalSpace | học từ, thư viện, hồ sơ": [
@@ -177,13 +177,19 @@
     "SPACE-APP mở trực tiếp từ chín thẻ, bỏ hàng nút lặp. Biểu trưng 8-bit mới cho LexicalSpace và Companion. Phiếu trả lời Listening thu gọn trên điện thoại."
   ],
   "checkpoint": {
-    "version": "44.76.2",
+    "version": "44.76.3",
     "release_date": "2026-12-19",
-    "cache": "2d6f5256f53e1f",
-    "validation": "259/259 kiểm thử đạt. Chromium trên máy tính và màn hình 375 px với bộ từ mẫu và Firestore mô phỏng đã kiểm tra đăng nhập, xem trước, xác nhận, hủy, chống nhập trùng, sao chép liên kết và chặn liên kết đã hết hạn.",
+    "cache": "6045af5efbd856",
+    "validation": "259/259 kiểm thử đạt. Chromium ở chiều rộng 1366 px và 375 px xác nhận thẻ LexicalSpace nằm giữa, chuyển tiếp sang Companion, tải lại về 1/9 và mở đúng sổ từ bằng Enter hoặc nút Mở.",
     "deployment": "GitHub Pages · SpaceApps · main"
   },
   "recent_changes": [
+    {
+      "version": "44.76.3",
+      "scope": "SPACE-APP · ứng dụng mặc định",
+      "note": "Khi mở danh sách SPACE-APP, LexicalSpace được chọn sẵn ở vị trí 1/9. Companion đứng thứ hai.",
+      "source": "docs/architecture-delta-44.76.3.md"
+    },
     {
       "version": "44.76.2",
       "scope": "LexicalSpace · liên kết bộ từ",
@@ -207,12 +213,6 @@
       "scope": "LexicalSpace · Arcade Hub",
       "note": "Bộ chọn từ vựng có mặt trên cả chín thẻ trong Arcade Hub. Logo LexicalSpace trong sổ từ giữ dấu >/_ gốc, thẻ ứng dụng và màn hình chờ dùng bản 8-bit cùng hình.",
       "source": "docs/architecture-delta-44.75.0.md"
-    },
-    {
-      "version": "44.74.1",
-      "scope": "SpaceApps",
-      "note": "Test đợi điều khiển thời lượng và trình đọc tệp sẵn sàng trước khi cho phép thao tác, tránh bỏ sót lựa chọn khi mạng chậm.",
-      "source": "docs/architecture-delta-44.74.1.md"
     }
   ]
 }
