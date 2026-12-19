@@ -1,4 +1,4 @@
-import { readPackage, fileLimit, letter, score } from './listening-format.js';
+import { readPackage, fileLimit, letter, score, renderPaper } from './listening-format.js';
 
 const $ = id => document.getElementById(id);
 const audio = $('hwAudio'), sheet = $('hwSheet'), zone = $('assignmentDrop'), message = $('assignmentMessage');
@@ -8,6 +8,14 @@ let lesson, key, state, result, current = 0, audioUrl, clipEnd = Infinity, seria
 let clock, entries = [], active = 0;
 const tools = window.TestTools;
 const records = window.TestRecords;
+const reading = () => lesson?.skill === 'reading';
+function readingTab(passage) {
+  sheet.classList.toggle('show-passage',passage);
+  $('showPassage').setAttribute('aria-pressed',String(passage));
+  $('showQuestions').setAttribute('aria-pressed',String(!passage));
+}
+$('showPassage').onclick = () => readingTab(true);
+$('showQuestions').onclick = () => readingTab(false);
 const renderMarks = tools.underline(sheet, $('hwMarks'), list => {
   state.marks[current] = list;
   save();
@@ -41,10 +49,16 @@ function tick() {
 function finish() {
   if (result || !state) return;
   if (mapDialog.open) mapDialog.close();
+  if ($('figureViewer').open) $('figureViewer').close();
   $('hwDialog').close();
-  const {grade, correct, filled} = score(lesson,state.answers);
+  const {grade, correct, filled, rows} = score(lesson,state.answers);
   const record = records.complete(state, {
-    title:lesson.title, kind:'Listening', total:lesson.total, keyed:lesson.keyed, grade, correct, filled
+    title:lesson.title, kind:reading()?'Reading':'Listening', total:lesson.total, keyed:lesson.keyed, grade, correct, filled,
+    paperId:lesson.id || '', details:entries.map(({part,j})=>{
+      const q=lesson.tracks[part].questions[j], row=rows[part][j];
+      return {type:q.type || (q.o.length?'choice':'short'), answer:row.response.slice(0,240), right:row.right,
+        expected:(row.expected||q.a).slice(0,240)};
+    })
   });
   state.finished = record.finished;
   state.historySaved = record.stored;
@@ -95,9 +109,9 @@ async function open(files) {
   message.className = '';
   try {
     if (files.length !== 1 || !/\.(html?|json)$/i.test(file.name))
-      throw Error('Chọn một tệp bài nghe HTML hoặc JSON đã đóng gói, gồm đề và audio. Nếu nhận ZIP, hãy giải nén trước.');
+      throw Error('Chọn một tệp đề HTML hoặc JSON đã đóng gói. Nếu nhận ZIP, hãy giải nén trước.');
     if (!file.size || file.size > fileLimit) throw Error('Tệp trống hoặc vượt quá 96 MB. Hãy kiểm tra lại tệp.');
-    message.textContent = 'Đang đọc bài nghe trên thiết bị…';
+    message.textContent = 'Đang đọc đề trên thiết bị…';
     const bytes = await file.arrayBuffer();
     if (ticket !== serial || $('setup').hidden) return;
     let quiz;
@@ -114,17 +128,23 @@ async function open(files) {
     }
     key = identity ? 'spacesuite:listening:v1:' + identity : '';
     lesson = data;
+    $('homework').classList.toggle('reading',reading());
+    $('homework').classList.toggle('paper',!!lesson.format);
+    $('typeGuide').hidden=!lesson.format;
+    $('readingTabs').hidden=!reading();
+    $('hwSpeed').parentElement.hidden=audio.hidden=reading();
+    $('hwTracks').setAttribute('aria-label',reading()?'Các bài đọc':'Các phần nghe');
     entries = lesson.tracks.flatMap((t,part) => t.questions.map((q,j)=>({part,j,id:part+'-'+j})));
     $('hwPalette').replaceChildren();
     state = resume();
     $('hwTitle').textContent = lesson.title;
     $('hwInfo').textContent = lesson.tracks.length + ' phần · ' + lesson.total + ' câu · ' + lesson.durationMinutes + ' phút · ' +
-      (lesson.keyed === lesson.total ? 'Tự chấm' : lesson.keyed ? lesson.keyed+' câu tự chấm' : 'Giáo viên chấm');
+      (lesson.keyed === lesson.total ? 'Tự chấm' : lesson.keyed ? lesson.keyed+' câu tự chấm' : 'Chưa có đáp án');
     $('hwProgress').max = lesson.total;
     $('hwTracks').replaceChildren(...lesson.tracks.map((t, i) => {
       const item = button('', () => loadTrack(i));
       item.title = t.title;
-      item.append(create('span','Part '+(i+1)),create('small'));
+      item.append(create('span',(reading()?'Passage ':'Part ')+(i+1)),create('small'));
       return item;
     }));
     message.textContent = '';
@@ -215,11 +235,12 @@ function jump(i) {
   const {part} = entries[i];
   if (part!==current) loadTrack(part,false);
   setActive(i);
+  if (reading()) readingTab(false);
   const target=sheet.querySelector('[data-order="'+i+'"]');
   const player=$('hwTrack').closest('.hw-player');
   const offset = document.querySelector('.top').offsetHeight + (getComputedStyle(player).position==='sticky' ? player.offsetHeight : 0) + 22;
   sheet.style.setProperty('--question-offset',offset+'px');
-  target.scrollIntoView({block:'start'});
+  target.scrollIntoView({block:reading()?'nearest':'start'});
   (target.querySelector('input') || target).focus({preventScroll:true});
   save();
 }
@@ -256,9 +277,10 @@ function renderSession() {
     const used = Math.max(0,Math.floor((state.finished-state.started)/1000));
     if (state.finished && used >= state.limit) lines.push('Hết giờ. Bài đã tự nộp.');
     if (lesson.keyed) lines.push('Đúng ' + result.correct + '/' + lesson.keyed + ' câu có đáp án.');
-    if (lesson.total > lesson.keyed) lines.push((lesson.total-lesson.keyed)+' câu cần giáo viên chấm.');
+    if (lesson.total > lesson.keyed) lines.push((lesson.total-lesson.keyed)+' câu chưa có đáp án.');
     if (result.filled < lesson.total) lines.push('Bỏ trống '+(lesson.total-result.filled)+' câu.');
     panel.append(create('p',lines.join(' ')), create('p',submissionSummary()));
+    if (state.historySaved && records.showStatus) records.showStatus(panel,state.attemptId);
     if (state.historySaved === false) panel.append(create('p','Không lưu được lịch sử. Hãy tải bài làm trước khi thoát.'));
   }
   loadTrack(state.track, false);
@@ -276,7 +298,7 @@ function loadTrack(i, scroll = true) {
   active = state.active = !scroll && entries[state.active]?.part===i ? state.active : entries.findIndex(e=>e.part===i);
   const t = lesson.tracks[i];
   [...$('hwTracks').children].forEach((b,n) => b.setAttribute('aria-pressed',String(i===n)));
-  $('hwTrack').textContent = /^Part\s+\d+/i.test(t.title) ? t.title : 'Part '+(i+1)+' · '+t.title;
+  $('hwTrack').textContent = reading() ? t.title : /^Part\s+\d+/i.test(t.title) ? t.title : 'Part '+(i+1)+' · '+t.title;
   const tab = $('hwTracks').children[i];
   $('hwTracks').scrollLeft = tab.offsetLeft-$('hwTracks').children[0].offsetLeft;
   $('hwPrevious').hidden = i === 0;
@@ -284,6 +306,18 @@ function loadTrack(i, scroll = true) {
   $('hwNext').textContent = !last ? 'Phần sau →' : result ? 'Tải bài làm' : 'Nộp bài';
   $('hwNext').onclick = !last ? () => loadTrack(i+1) : result ? download : confirmAction;
   $('hwAudioError').textContent = '';
+  if (!reading()) loadAudio(t);
+  else { $('hwClips').replaceChildren(); readingTab(true); }
+  renderSheet(t);
+  setActive(active);
+  progress();
+  save();
+  if (scroll) {
+    (reading() ? tab : $('hwTrack')).focus({preventScroll:true});
+    $('hwTracks').scrollIntoView({block:'start'});
+  }
+}
+function loadAudio(t) {
   const chunks = [];
   for (let pos = 0; pos < t.sound.length; pos += 65536) {
     const chunk = atob(t.sound.slice(pos,pos+65536));
@@ -298,14 +332,6 @@ function loadTrack(i, scroll = true) {
     clips.append(button('Nghe cả bài', () => play(0,Infinity)));
     const firstNumber = entries.findIndex(entry => entry.part === i) + 1;
     t.parts.forEach(([start,end],j) => clips.append(button('Câu '+(firstNumber+j), () => play(start,end))));
-  }
-  renderSheet(t);
-  setActive(active);
-  progress();
-  save();
-  if (scroll) {
-    $('hwTrack').focus({preventScroll:true});
-    $('hwTracks').scrollIntoView({block:'start'});
   }
 }
 function play(start, end) {
@@ -329,6 +355,15 @@ function withWords(el,text) {
 }
 function renderSheet(t) {
   sheet.replaceChildren();
+  if (lesson.format) {
+    renderPaper({sheet, track:t, reading:reading(), part:current, state, result,
+      offset:entries.findIndex(e=>e.part===current), jump,tick,
+      activate(i){ if (active!==i) { setActive(i); save(); } },
+      update(){ progress(); save(); }
+    });
+    renderMarks(state.marks[current]);
+    return;
+  }
   if (t.intro) sheet.append(withWords(create('p','','hw-intro'),t.intro));
   t.questions.forEach((q,j) => {
     const id = current+'-'+j;
@@ -387,7 +422,7 @@ function renderSheet(t) {
       group.append(input);
     }
     if (grade) {
-      const label = grade.right === null ? 'Giáo viên chấm' : grade.right ? 'Đúng' : grade.response ? 'Sai' : 'Bỏ trống';
+      const label = grade.right === null ? 'Chưa có đáp án' : grade.right ? 'Đúng' : grade.response ? 'Sai' : 'Bỏ trống';
       group.append(create('p', label + (q.a ? ' · Đáp án đúng là ' + q.a : ''), grade.right === null ? 'note' : grade.right ? 'correct' : 'wrong'));
     }
     sheet.append(group);
@@ -399,11 +434,11 @@ document.addEventListener('visibilitychange', tick);
 window.addEventListener('pageshow', tick);
 function confirmAction() {
   audio.pause();
-  $('hwConfirmTitle').textContent = result ? 'Làm lại bài nghe?' : 'Nộp bài nghe?';
+  $('hwConfirmTitle').textContent = result ? 'Làm lại đề này?' : 'Nộp bài?';
   const empty = lesson.total - progress();
-  $('hwWarning').textContent = result ? 'Bài làm và phần gạch chân trên máy sẽ được thay thế.' :
+  $('hwWarning').textContent = result ? 'Kết quả cũ vẫn còn trong lịch sử. Lượt mới sẽ bắt đầu với các ô trống và không có nét gạch chân.' :
     (empty ? 'Bạn còn '+empty+' câu bỏ trống. ' : 'Bạn đã trả lời đủ các câu. ') +
-    (lesson.keyed ? 'Sau khi nộp, bạn có thể xem đáp án.' : 'Bài này cần giáo viên chấm.');
+    (lesson.keyed ? 'Sau khi nộp, bạn có thể xem đáp án.' : 'Bài này chưa có đáp án.');
   $('hwConfirm').textContent = result ? 'Làm lại' : 'Nộp bài';
   $('hwDialog').showModal();
 }
@@ -423,8 +458,8 @@ function download() {
   lesson.tracks.forEach((t,i) => {
     lines.push('',(i+1)+'. '+t.title);
     t.questions.forEach((q,j) => {
-      const {right,response} = result.rows[i][j];
-      lines.push((++number)+'. '+q.q, '  '+(response || 'Bỏ trống')+' · '+(right === null ? 'Giáo viên chấm' : right ? 'Đúng' : 'Đáp án đúng là '+q.a));
+      const {right,response,expected} = result.rows[i][j];
+      lines.push((++number)+'. '+q.q, '  '+(response || 'Bỏ trống')+' · '+(right === null ? 'Chưa có đáp án' : right ? 'Đúng' : 'Đáp án đúng là '+(expected||q.a)));
     });
   });
   const link = create('a');

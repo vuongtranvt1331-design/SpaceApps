@@ -10,6 +10,56 @@
   });
   const timestamp = value => date.format(value);
   let current, records = [], visible = 5;
+  const sync = window.TestResultSync;
+  const onlineProfile = sync?.eligible(profile);
+  let sending = false, retry, delay = 5000;
+  const pending = () => records.filter(row => row.sync === 'pending' && Array.isArray(row.details));
+  function showStatus(panel,id) {
+    const line = node('p','');
+    line.id='resultSync';
+    line.dataset.attempt=id;
+    line.setAttribute('role','status');
+    panel.append(line);
+    status();
+  }
+  function status() {
+    const line=$('resultSync');
+    if (line) {
+      const r=records.find(row=>row.id===line.dataset.attempt);
+      line.textContent = r?.sync==='sent' ? 'Đã đồng bộ kết quả.' :
+        r?.sync==='pending' ? 'Đã lưu trên máy · Đang chờ đồng bộ.' : 'Chỉ lưu trên máy.';
+    }
+    const count = pending().length;
+    $('syncSummary').textContent = !onlineProfile ? 'Chế độ khách · Chỉ lưu trên máy.' :
+      count ? (sending ? 'Đang đồng bộ ' : 'Chờ kết nối để đồng bộ ') + count + ' lượt làm bài.' :
+      records.some(r=>r.sync==='sent') ? 'Đã đồng bộ các lượt nộp mới.' : '';
+  }
+  async function flush() {
+    if (sending || !onlineProfile || !navigator.onLine || !pending().length) return;
+    sending = true; clearTimeout(retry); status();
+    try {
+      while (pending().length) {
+        const item = pending().at(-1);
+        if (!await sync.send(profile,item)) break;
+        if (!loadHistory()) break;
+        const saved = records.find(row=>row.id===item.id);
+        if (saved) {
+          saved.sync='sent';
+          localStorage.setItem(historyKey,JSON.stringify(records));
+        }
+      }
+    } catch { /* The next visit or connection retries with the same attempt ID. */ }
+    finally {
+      sending=false;
+      render();
+      if (pending().length) {
+        retry=setTimeout(flush,delay);
+        delay=Math.min(300000,delay*2);
+      } else delay=5000;
+    }
+  }
+  window.addEventListener('online',flush);
+  window.addEventListener('storage',e=>{ if(e.key===historyKey && loadHistory()) render(); });
   function loadHistory() {
     try {
       const saved = JSON.parse(localStorage.getItem(historyKey));
@@ -32,8 +82,10 @@
     return 'Nộp lúc ' + timestamp(row.finished) + ' · Đã làm ' + format(row.elapsed) + ' · ' + transitions(row);
   }
   function render() {
+    status();
     $('historyCount').textContent = records.length + ' lượt';
     const list = $('historyList');
+    const expanded=new Set([...list.querySelectorAll('details[open]')].map(d=>d.dataset.attempt));
     list.replaceChildren();
     for (const row of records.slice(0, visible)) {
       const item = document.createElement('li');
@@ -43,11 +95,27 @@
       time.append(node('strong',format(row.elapsed) + ' / ' + format(row.limit)),
         node('small',transitions(row)));
       const grade = node('div','', 'history-grade');
-      grade.append(node('strong',row.keyed ? Number(row.grade).toLocaleString('vi-VN') + '/10' : 'Chờ giáo viên'));
+      grade.append(node('strong',row.keyed ? Number(row.grade).toLocaleString('vi-VN') + '/10' : 'Chưa có đáp án'));
       const detail = row.keyed ? row.correct + '/' + row.keyed + ' đúng' : row.filled + '/' + row.total + ' đã làm';
-      grade.append(node('small',detail + (row.keyed && row.total > row.keyed ? ' · ' + (row.total-row.keyed) + ' chờ chấm' : '')));
+      grade.append(node('small',detail + (row.keyed && row.total > row.keyed ? ' · ' + (row.total-row.keyed) + ' chưa có đáp án' : '')));
       if (row.timeout) title.append(node('small','Tự nộp khi hết giờ','history-timeout'));
       item.append(title, time, grade);
+      if (Array.isArray(row.details)) {
+        const review=node('details','','attempt-detail');
+        review.dataset.attempt=row.id;
+        review.open=expanded.has(row.id);
+        const label=row.sync==='sent'?'Đã đồng bộ':row.sync==='pending'?'Đang chờ đồng bộ':'Lưu trên máy';
+        review.append(node('summary','Xem từng câu · '+label));
+        review.ontoggle=()=>{
+          if (!review.open || review.childElementCount>1) return;
+          row.details.forEach((answer,i)=>{
+            if (!answer) return;
+            const outcome=answer.right===null?'Chưa có đáp án':answer.right?'Đúng':'Đáp án: '+answer.expected;
+            review.append(node('p',(i+1)+'. '+(answer.answer||'Bỏ trống')+' · '+outcome,answer.right===null?'note':answer.right?'correct':'wrong'));
+          });
+        };
+        item.append(review);
+      }
       list.append(item);
     }
     $('historyEmpty').hidden = !!records.length;
@@ -58,6 +126,7 @@
   const unavailable = 'Trình duyệt không lưu được lịch sử. Hãy lưu kết quả trước khi thoát.';
   if (!loadHistory()) $('historyEmpty').textContent = unavailable;
   render();
+  void flush();
 
   // A single departure can trigger both visibilitychange and pagehide.
   // Do not count blur, dialogs, audio controls or repeated events as extra departures.
@@ -99,7 +168,7 @@
     const deadline = state.started + state.limit * 1000;
     const finished = Math.max(state.started,Math.min(Date.now(),deadline));
     const row = {
-      ...result, id:state.attemptId, finished, timeout:finished === deadline, limit:state.limit,
+      ...result, id:state.attemptId, started:state.started, sync:onlineProfile?'pending':'local', finished, timeout:finished === deadline, limit:state.limit,
       elapsed:Math.floor((finished - state.started)/1000), leaves:state.leaves, returns:state.returns
     };
     let stored = false;
@@ -108,7 +177,9 @@
       try { localStorage.setItem(historyKey,JSON.stringify(records)); stored = true; } catch { /* Show the result in memory. */ }
     }
     render();
+    if (stored) void flush();
+    else if (onlineProfile) void sync.send(profile,row).catch(()=>{});
     return {finished, elapsed:row.elapsed, stored, message:summary(row) + (stored ? '' : ' · ' + unavailable)};
   }
-  window.TestRecords = {timing, begin, leave, complete, summary};
+  window.TestRecords = {timing, begin, leave, complete, summary, showStatus};
 })();

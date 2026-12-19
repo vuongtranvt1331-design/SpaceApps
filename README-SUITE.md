@@ -1,4 +1,6 @@
-# SPACE-APP 44.78.0
+# SPACE-APP 44.79.0
+
+[Đề IELTS và đồng bộ kết quả Test](docs/architecture-delta-44.79.0.md) · [Prompt tạo đề từ ảnh và PDF](docs/AI-PROMPT.md)
 
 [Thời lượng theo tệp và lịch sử làm bài trong Test](docs/architecture-delta-44.78.0.md)
 

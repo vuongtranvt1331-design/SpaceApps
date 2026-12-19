@@ -1,3 +1,5 @@
+import {FORMAT,readPaper,scorePaper} from './paper-format.js';
+export {renderPaper} from './paper-view.js';
 // Only the JSON payload is portable. Never load the sender's document as a page.
 export const fileLimit = 96 * 1024 * 1024;
 const media = new Set(['audio/mpeg', 'audio/mp4', 'audio/ogg', 'audio/wav']);
@@ -20,6 +22,7 @@ export function readPackage(raw, openQuiz) {
   let data;
   try { data = JSON.parse(payload); }
   catch { fail('Dữ liệu bài tập không hợp lệ. Hãy kiểm tra tệp đã tải.'); }
+  if (data?.format===FORMAT) return readPaper(data);
   if (openQuiz && Array.isArray(data?.questions) && !data.tracks) {
     openQuiz(data);
     return null;
@@ -78,6 +81,7 @@ export function mark(q, response) {
 }
 
 export function score(lesson, answers) {
+  if (lesson.format===FORMAT) return scorePaper(lesson,answers);
   let filled = 0, correct = 0;
   const rows = lesson.tracks.map((track, i) => track.questions.map((q, j) => {
     const response = text(answers[i + '-' + j]);

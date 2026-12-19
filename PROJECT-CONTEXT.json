@@ -19,7 +19,7 @@
     "recent_space_game": "docs/architecture-delta-44.43.0.md",
     "checks": "package.json",
     "build": "tools/build-suite.py",
-    "recent_suite_update": "docs/architecture-delta-44.78.0.md"
+    "recent_suite_update": "docs/architecture-delta-44.79.0.md"
   },
   "routes": {
     "LexicalSpace | học từ, thư viện, hồ sơ": [
@@ -97,7 +97,15 @@
       "teacher/listening.js",
       "tests/listening-homework.test.js",
       "apps/vocabulary-test/js/test-tools.js",
-      "apps/vocabulary-test/js/test-records.js"
+      "apps/vocabulary-test/js/test-records.js",
+      "apps/vocabulary-test/js/paper-format.js",
+      "apps/vocabulary-test/js/paper-view.js",
+      "apps/vocabulary-test/js/result-sync.js",
+      "firestore/firestore.rules",
+      "docs/AI-PROMPT.md",
+      "tools/pack-test.py",
+      "tools/validate-test.mjs",
+      "tests/ielts-paper.test.js"
     ],
     "Dictation Practice | nghe, lưu lượt": [
       "apps/quick-ears/index.html",
@@ -188,13 +196,19 @@
     "SPACE-APP mở trực tiếp từ chín thẻ, bỏ hàng nút lặp. Biểu trưng 8-bit mới cho LexicalSpace và Companion. Phiếu trả lời Listening thu gọn trên điện thoại."
   ],
   "checkpoint": {
-    "version": "44.78.0",
+    "version": "44.79.0",
     "release_date": "2026-12-19",
-    "cache": "e6a085105ae997",
-    "validation": "266/266 kiểm thử đạt. Chromium thử xuất đề JSON và HTML, mở lại đúng tệp, khôi phục đáp án, lưu lịch sử, tách hồ sơ, tải kết quả và kiểm tra bố cục 375 px và 1280 px.",
+    "cache": "b72e750c612ac4",
+    "validation": "274/274 kiểm thử đạt. Chromium chạy đề 40 câu trên màn hình 375 và 1366 px, thử gạch chân, lưu nháp, điểm tối đa, làm lại, đồng bộ khi có mạng, nghe đủ bốn phần và chạy độc lập bằng bản HTML. Kiểm tra Firestore bằng bản ghi thử đã dọn sau khi xác minh.",
     "deployment": "GitHub Pages · SpaceApps · main"
   },
   "recent_changes": [
+    {
+      "version": "44.79.0",
+      "scope": "Test · đề IELTS và đồng bộ kết quả",
+      "note": "Test nhận đề IELTS Reading và Listening trong một tệp cho mỗi đề. Học viên điền trực tiếp, xem lại từng lần nộp và đồng bộ kết quả của hồ sơ có tên lên Firestore.",
+      "source": "docs/architecture-delta-44.79.0.md"
+    },
     {
       "version": "44.78.0",
       "scope": "Test · thời lượng và kết quả",
@@ -218,12 +232,6 @@
       "scope": "LexicalSpace · liên kết bộ từ",
       "note": "Khôi phục nhập bộ từ qua liên kết trong LexicalSpace. Chia sẻ liên kết và mã sáu số từ cùng một bộ từ, xem trước và xác nhận theo tài khoản.",
       "source": "docs/architecture-delta-44.76.2.md"
-    },
-    {
-      "version": "44.76.1",
-      "scope": "SPACE-APP · âm thanh điều hướng",
-      "note": "Cả chín ứng dụng phát âm mở từ SPACE-APP và âm thoát khi quay về. LexicalSpace, Companion và Test dùng chung âm lượng và chế độ tắt tiếng của SPACE-APP.",
-      "source": "docs/architecture-delta-44.76.1.md"
     }
   ]
 }

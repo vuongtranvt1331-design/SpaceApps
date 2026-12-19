@@ -8,10 +8,10 @@
   <link rel="manifest" href="../../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../../assets/icons/icon-192.png">
   <link rel="preload" as="image" href="../../suite/wave/space-app.webp" fetchpriority="high">
-  <link rel="preload" as="script" href="../../suite/js/app-wave.js?v=44.78.0-3e15ff0bf9">
-  <link rel="stylesheet" href="../../suite/css/loader.css?v=44.78.0-43e5f2c566">
-  <link rel="stylesheet" href="../../suite/css/app-wave.css?v=44.78.0-7af552ceea">
-  <script defer src="../../js/features/loading.js?v=44.78.0-b12f63757e"></script>
+  <link rel="preload" as="script" href="../../suite/js/app-wave.js?v=44.79.0-3e15ff0bf9">
+  <link rel="stylesheet" href="../../suite/css/loader.css?v=44.79.0-43e5f2c566">
+  <link rel="stylesheet" href="../../suite/css/app-wave.css?v=44.79.0-7af552ceea">
+  <script defer src="../../js/features/loading.js?v=44.79.0-b12f63757e"></script>
 </head>
 <body>
   <section id="space-loader" class="startup-loader space-launch" role="status" aria-label="Đang mở Test">
@@ -20,19 +20,20 @@
       <div class="app-wave" data-app-wave></div>
     </div>
   </section>
-  <script src="../../suite/js/app-wave.js?v=44.78.0-3e15ff0bf9"></script>
+  <script src="../../suite/js/app-wave.js?v=44.79.0-3e15ff0bf9"></script>
   <!-- The launch screen can paint before application styles and scripts arrive. -->
-  <script src="../../suite/js/core.js?v=44.78.0-145648ad0a"></script>
-  <script src="../../js/features/appearance.js?v=44.78.0-600e490765"></script>
-  <script defer src="../../suite/js/effects-volume.js?v=44.78.0-ddd24e7a19"></script>
-  <script defer src="../../suite/js/game-menu-audio.js?v=44.78.0-fbd486e1e5" data-exit-only></script>
-  <link rel="stylesheet" href="./css/exam.css?v=44.78.0-7dc6bf0145">
-  <script defer src="../../js/core/offline.js?v=44.78.0-263cb2c273"></script>
-  <script defer src="./js/test-tools.js?v=44.78.0-dd9b4255cd"></script>
-  <script defer src="./js/test-records.js?v=44.78.0-028c5d58a7"></script>
-  <script defer src="./js/exam.js?v=44.78.0-778798ad67"></script>
-  <link rel="stylesheet" href="./css/homework.css?v=44.78.0-3305d522fd">
-  <script type="module" src="./js/homework.js?v=44.78.0-4ff7a17a7e"></script>
+  <script src="../../suite/js/core.js?v=44.79.0-145648ad0a"></script>
+  <script src="../../js/features/appearance.js?v=44.79.0-600e490765"></script>
+  <script defer src="../../suite/js/effects-volume.js?v=44.79.0-ddd24e7a19"></script>
+  <script defer src="../../suite/js/game-menu-audio.js?v=44.79.0-fbd486e1e5" data-exit-only></script>
+  <link rel="stylesheet" href="./css/exam.css?v=44.79.0-7dc6bf0145">
+  <script defer src="../../js/core/offline.js?v=44.79.0-263cb2c273"></script>
+  <script defer src="./js/test-tools.js?v=44.79.0-dd9b4255cd"></script>
+  <script defer src="./js/result-sync.js?v=44.79.0-1f47516a7a"></script>
+  <script defer src="./js/test-records.js?v=44.79.0-9f6cfcd7fb"></script>
+  <script defer src="./js/exam.js?v=44.79.0-f29d2446be"></script>
+  <link rel="stylesheet" href="./css/homework.css?v=44.79.0-da0a5f2b6a">
+  <script type="module" src="./js/homework.js?v=44.79.0-7abb8db9c9"></script>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></symbol>
     <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
@@ -62,7 +63,7 @@
         <div class="cover">
           <p class="eyebrow"><span></span> Kiểm tra học sinh</p>
           <h1 id="examCodeDisplay">Bài tập của bạn</h1>
-          <p id="bankInfo">Bài nghe IELTS và trắc nghiệm do giáo viên giao.</p>
+          <p id="bankInfo">IELTS Listening, Reading và trắc nghiệm.</p>
           <svg class="campus" viewBox="0 0 480 222" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5 5 0" stroke="currentColor" opacity=".35"/></pattern>
@@ -99,23 +100,28 @@
               <path d="M9 38v-6a23 23 0 0 1 46 0v6"/><rect x="7" y="32" width="12" height="21" rx="5"/><rect x="45" y="32" width="12" height="21" rx="5"/>
               <path d="M25 39v5m5-11v16m5-20v24m5-16v9" stroke-width="3"/>
             </svg>
-            <span class="assignment-label"><strong>Kéo và thả bài vào đây</strong><span id="assignmentHelp">Tệp HTML hoặc JSON, tối đa 96 MB.</span></span>
+            <span class="assignment-label"><strong>Kéo và thả bài vào đây</strong><span id="assignmentHelp">Tệp .test.json, JSON hoặc HTML · Tối đa 96 MB.</span></span>
             <span class="assignment-cta"><svg class="icon" aria-hidden="true"><use href="#upload"/></svg>Chọn tệp</span>
           </label>
           <p id="assignmentMessage" role="status" aria-live="polite"></p>
-          <p class="note" id="rules">Bài nghe bắt đầu khi mở tệp. Bài trắc nghiệm bắt đầu khi bạn bấm Bắt đầu.</p>
+          <p class="note" id="rules">Đề IELTS bắt đầu khi mở tệp. Đồng hồ vẫn chạy khi bạn rời bài.</p>
           <button type="submit" class="primary large" id="btnStart" hidden disabled>Bắt đầu làm bài</button>
           <p class="status" id="status" role="status"></p>
         </form>
       </div>
       <section id="testHistory" class="panel" aria-labelledby="historyTitle">
         <div class="bar"><h2 id="historyTitle">Lịch sử làm bài</h2><span id="historyCount"></span></div>
-        <p class="note"><strong id="historyOwner"></strong> · Chỉ lưu trên trình duyệt này. Khi làm bài, Test đếm số lần trang bị ẩn và hiện lại. Đồng hồ vẫn chạy khi bạn rời bài.</p>
+        <p class="note"><strong id="historyOwner"></strong> · Lịch sử trên máy. Hồ sơ có tên đồng bộ kết quả và câu trả lời lên cơ sở dữ liệu. Test đếm lượt rời và quay lại bài.</p>
         <p id="historyEmpty">Chưa có bài đã nộp.</p>
+        <p id="syncSummary" class="note" role="status"></p>
         <ol id="historyList"></ol>
         <button type="button" id="historyMore" hidden>Xem thêm</button>
       </section>
     </section>
+    <dialog id="figureViewer" aria-label="Xem hình">
+      <form method="dialog"><button>Đóng hình</button></form>
+      <div id="figureBody"></div>
+    </dialog>
     <section id="homework" hidden aria-labelledby="hwTitle">
       <div class="hw-heading">
         <button id="hwClose"><svg class="icon reverse" aria-hidden="true"><use href="#arrow"/></svg>Đổi bài</button>
@@ -139,6 +145,10 @@
                 <span id="hwMapCount"></span>
               </button>
             </div>
+            <div id="readingTabs" hidden>
+              <button type="button" aria-pressed="true" id="showPassage">Bài đọc</button>
+              <button type="button" aria-pressed="false" id="showQuestions">Câu hỏi</button>
+            </div>
             <audio id="hwAudio" controls preload="metadata" aria-label="Bản ghi âm"></audio>
             <p id="hwAudioError" class="status" role="status"></p>
             <div id="hwClips" role="group" aria-label="Phát lại từng đoạn"></div>
@@ -149,6 +159,7 @@
             <button type="button" id="hwClear" disabled>Xóa nét</button>
             <small hidden>Chạm hoặc kéo qua từ để gạch chân. Chạm lại để bỏ gạch.</small>
           </div>
+          <p class="paper-guide note" id="typeGuide" hidden>Gõ câu trả lời hoặc mã đáp án. Enter / Tab để chuyển ô. Bấm số bên cạnh ô để đánh dấu.</p>
           <div id="hwSheet" lang="en"></div>
           <div class="nav"><button id="hwPrevious">Phần trước</button><button id="hwNext" class="primary">Phần sau</button></div>
         </div>

@@ -434,7 +434,8 @@
     if (student) {
       const row = records.complete(attempt, {
         title:$('subject').textContent, kind:'Trắc nghiệm', total, keyed:total, filled:total-skipped,
-        correct, grade:Math.round(1000*correct/total)/100
+        correct, grade:Math.round(1000*correct/total)/100, paperId:String(bank.testCode||'').slice(0,100),
+        details:questions.map((q,i)=>({type:'choice',answer:answers[i]||'',expected:q.correctAnswer,right:q.correctAnswer===answers[i]}))
       });
       $('resultRecord').textContent = row.message;
       $('draftWarning').hidden = true;
