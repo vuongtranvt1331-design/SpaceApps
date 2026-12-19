@@ -10,9 +10,9 @@ async function fixture({tab='Alice',saved='Bob',url='https://example.test/Lexica
  if(tab!==null)dom.window.sessionStorage.setItem('ls_active_profile',tab);if(saved!==null)dom.window.localStorage.setItem('vocab_user',saved);
  Object.defineProperty(dom.window.document,'currentScript',{value:dom.window.document.querySelector('script')});dom.window.eval(code);dom.window.document.dispatchEvent(new dom.window.Event('DOMContentLoaded'));await new Promise(resolve=>setTimeout(resolve,0));return dom;
 }
-test('all six modules stay in the same installed app, preserving topic/user and bounded return URL',async()=>{
+test('all registered modules stay in the same installed app, preserving topic/user and bounded return URL',async()=>{
  const d=await fixture(),a=d.window.SpaceSuite;
- for(const name of Object.keys(a.paths)){const u=new URL(a.href(name,{mode:'topic',topic:'People & Places'}));assert.equal(u.origin,'https://example.test');assert.ok(u.pathname.startsWith('/Lexical_Space/'));assert.equal(u.searchParams.get('user'),'Alice');assert.equal(u.searchParams.get('topic'),'People & Places');if(['poker','quick-drawn','sky-dominators','grammar','vocabulary-test'].includes(name)){const back=new URL(u.searchParams.get('returnUrl'));assert.equal(back.pathname,'/Lexical_Space/apps/arcade/');assert.equal(back.searchParams.get('mode'),'topic');assert.equal(back.searchParams.get('topic'),'People & Places');assert.equal(back.searchParams.has('returnUrl'),false)}}
+ for(const name of Object.keys(a.paths)){const u=new URL(a.href(name,{mode:'topic',topic:'People & Places'}));assert.equal(u.origin,'https://example.test');assert.ok(u.pathname.startsWith('/Lexical_Space/'));assert.equal(u.searchParams.get('user'),'Alice');assert.equal(u.searchParams.get('topic'),'People & Places');if(['poker','quick-drawn','sky-dominators','grammar','vocabulary-test','tools'].includes(name)){const back=new URL(u.searchParams.get('returnUrl'));assert.equal(back.pathname,'/Lexical_Space/apps/arcade/');assert.equal(back.searchParams.get('mode'),'topic');assert.equal(back.searchParams.get('topic'),'People & Places');assert.equal(back.searchParams.has('returnUrl'),false)}}
  assert.equal(d.window.document.getElementById('canonical').pathname,'/Lexical_Space/apps/poker/');assert.equal(d.window.document.getElementById('legacy').pathname,'/Lexical_Space/apps/grammar/');assert.equal(d.window.document.getElementById('legacy').target,'_self');assert.equal(new URL(d.window.location.href).searchParams.get('user'),'Alice');d.window.close();
 });
 test('signed-out tab wins over a stale saved/query username; suite never writes a vocabulary schema',async()=>{
@@ -43,18 +43,18 @@ test('the same loader finishes for Grammar/Arcade readiness without audio or for
 });
 test('all child entrypoints use the central manifest and no child worker is registered',async()=>{
  const root=new URL('../',import.meta.url);
- for(const app of ['grammar','arcade','quick-drawn','sky-dominators','poker','companion','vocabulary-test']){const text=await fs.readFile(new URL('apps/'+app+'/index.html',root),'utf8');assert.match(text,/href="\.\.\/\.\.\/manifest.webmanifest"/);assert.match(text,/\.\.\/\.\.\/suite\/js\/core.js/);assert.doesNotMatch(text,/serviceWorker\.register\(/);if(['grammar','arcade'].includes(app)){assert.doesNotMatch(text,/data-loader-audio|assets\/space-loader\.js/);assert.match(text,/\.\.\/\.\.\/js\/features\/loading.js/)}}
+ for(const app of ['grammar','arcade','quick-drawn','sky-dominators','poker','companion','vocabulary-test','tools']){const text=await fs.readFile(new URL('apps/'+app+'/index.html',root),'utf8');assert.match(text,/href="\.\.\/\.\.\/manifest.webmanifest"/);assert.match(text,/\.\.\/\.\.\/suite\/js\/core.js/);assert.doesNotMatch(text,/serviceWorker\.register\(/);if(['grammar','arcade'].includes(app)){assert.doesNotMatch(text,/data-loader-audio|assets\/space-loader\.js/);assert.match(text,/\.\.\/\.\.\/js\/features\/loading.js/)}}
 });
 test('Arcade carousel places playable entries first with matching indices and links',async()=>{
  const html=await fs.readFile(new URL('../apps/arcade/index.html',import.meta.url),'utf8');
  const dom=new JSDOM(html),tiles=[...dom.window.document.querySelectorAll('[data-game-tile]')];
- assert.deepEqual(tiles.map(t=>t.dataset.gameName),['LexicalSpace','Companion','Test','Grammar Space','Dictation Practice','Word Battles','Sky Dominators','Space Dominators','Wild West Poker']);
- assert.deepEqual(tiles.map(t=>Number(t.dataset.gameIndex)),[0,1,2,3,4,5,6,7,8]);
- assert.deepEqual(tiles.map(t=>t.querySelector('[data-game-launch]')?.getAttribute('href')),['../../?app=lexical','../companion/','../vocabulary-test/','../grammar/','../quick-ears/','../quick-drawn/','../sky-dominators/','../space-dominators/','../poker/']);
+ assert.deepEqual(tiles.map(t=>t.dataset.gameName),['LexicalSpace','Companion','Test','Tools','Grammar Space','Dictation Practice','Word Battles','Sky Dominators','Space Dominators','Wild West Poker']);
+ assert.deepEqual(tiles.map(t=>Number(t.dataset.gameIndex)),[0,1,2,3,4,5,6,7,8,9]);
+ assert.deepEqual(tiles.map(t=>t.querySelector('[data-game-launch]')?.getAttribute('href')),['../../?app=lexical','../companion/','../vocabulary-test/','../tools/','../grammar/','../quick-ears/','../quick-drawn/','../sky-dominators/','../space-dominators/','../poker/']);
  assert.deepEqual(tiles.filter(t=>t.matches('.is-selected')),[tiles[0]]);
  assert.equal(dom.window.document.querySelector('[data-hub-play]').getAttribute('aria-label'),'Mở LexicalSpace');
  assert.equal(dom.window.document.querySelector('[data-selection-summary]').textContent,'Đang chọn LexicalSpace.');
- assert.equal(tiles[7].querySelector('[data-game-launch]').dataset.loaderGame,'space');
+ assert.equal(tiles[8].querySelector('[data-game-launch]').dataset.loaderGame,'space');
  assert.ok(tiles.every(t=>t.querySelector('[data-game-launch]')));
  dom.window.close();
 });

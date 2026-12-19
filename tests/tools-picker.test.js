@@ -1,0 +1,169 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Script} from 'node:vm';
+import {JSDOM} from 'jsdom';
+import {standalone} from '../tools/export-tools.mjs';
+import {advance, createRound, parseNames} from '../apps/tools/picker.js';
+
+const first = () => 0;
+const last = () => 0.999999;
+const draw = state => advance(state, {type:'draw'}, last);
+const answer = (state, at = 123) => advance(state, {type:'confirm', at}, first);
+const roster = n => Array.from({length:n}, (_, i) => 'Student ' + (i + 1));
+
+test('Tools offline export includes the wheel, fonts, artwork and one runnable script', t => {
+  const {window} = new JSDOM(standalone());
+  t.after(() => window.close());
+  const doc = window.document;
+  assert.ok(doc.querySelector('canvas#stage'));
+  assert.equal(doc.querySelectorAll('script').length, 1);
+  assert.equal(doc.querySelectorAll('[src]:not([src^="data:"]), a[href], link[rel=stylesheet]').length, 0);
+  assert.match(doc.querySelector('.logo').src, /^data:image\/svg\+xml;base64,/);
+  const css = doc.querySelector('style').textContent;
+  assert.match(css, /data:image\/webp;base64,/);
+  assert.match(css, /data:font\/woff2;base64,/);
+  assert.doesNotMatch(css, /@import/);
+  assert.doesNotThrow(() => new Script(doc.querySelector('script').textContent));
+});
+
+test('Tools normalizes Vietnamese whitespace and Unicode, retaining duplicate students', () => {
+  const names = parseNames('  Ha\u0300  My,  \r\n An; Hà\tMy\r Nam\n;  ');
+  assert.deepEqual(names, ['Hà My', 'An', 'Hà My', 'Nam']);
+  const round = createRound(names, {}, last);
+  names[0] = 'Changed';
+  assert.equal(round.names[0], 'Hà My');
+  assert.deepEqual(round.queue, [0, 1, 2, 3]);
+  assert.deepEqual([round.slots, round.mode, round.auto, round.noRepeat], [6, 'step', true, true]);
+  assert.deepEqual(JSON.parse(JSON.stringify(round)), round);
+});
+
+test('Tools handles an empty class, a single student, and completion without phantom entries', () => {
+  const empty = createRound(' ,\r\n; ');
+  assert.equal(empty.phase, 'complete');
+  assert.deepEqual(empty.queue, []);
+  assert.equal(draw(empty), empty);
+  let state = advance(empty, {type:'roster', names:['Lan']}, last);
+  for (let i = 1; i <= 6; i++) {
+    state = draw(state);
+    assert.equal(state.opened, i);
+    assert.equal(state.phase, i === 6 ? 'picked' : 'ready');
+    assert.deepEqual(state.queue, [0]);
+  }
+  const done = answer(state);
+  assert.equal(done.phase, 'complete');
+  assert.equal(done.history.length, 1);
+  assert.equal(answer(done), done);
+  assert.equal(draw(done), done);
+});
+
+test('Tools freezes a pick, only confirms once, and skips without counting an answer', () => {
+  let state = createRound(roster(3), {slots:2}, last);
+  state = draw(state);
+  assert.deepEqual(state.queue, [1, 2, 0]);
+  assert.equal(state.opened, 1);
+  state = draw(state);
+  assert.equal(state.phase, 'picked');
+  assert.deepEqual(state.queue, [1, 2, 0]);
+  for (const type of ['draw','select','shuffle','pass','spin','settings']) {
+    assert.equal(advance(state, {type, index:0, slots:7}), state);
+  }
+  const skipped = advance(state, {type:'skip'}, first);
+  assert.deepEqual(skipped.queue, [2, 0, 1]);
+  assert.deepEqual([skipped.opened, skipped.phase, skipped.history, skipped.done], [0, 'ready', [], []]);
+  const confirmed = answer(state);
+  assert.deepEqual(confirmed.done, [1]);
+  assert.deepEqual(confirmed.queue, [0, 2]);
+  assert.deepEqual(confirmed.history, [{index:1, at:123, slots:2, opened:2, mode:'step'}]);
+  assert.equal(answer(confirmed), confirmed);
+  assert.equal(advance(confirmed, {type:'select', index:1}), confirmed);
+});
+
+test('Tools manual steps, selection, passing, shuffling and spinning retain a valid queue', () => {
+  let state = createRound(roster(4), {auto:false, slots:12}, last);
+  assert.equal(state.slots, 10);
+  state = draw(state);
+  assert.equal(state.queue[0], 0);
+  state = advance(state, {type:'pass'});
+  assert.deepEqual(state.queue, [1, 2, 3, 0]);
+  state = advance(state, {type:'select', index:3});
+  assert.deepEqual(state.queue, [3, 1, 2, 0]);
+  state = advance(state, {type:'shuffle'}, first);
+  assert.deepEqual(state.queue, [1, 2, 0, 3]);
+  assert.deepEqual([state.opened, state.target], [1, 9]);
+  state = advance(state, {type:'spin'}, first);
+  assert.deepEqual([state.opened, state.target], [0, 0]);
+  assert.equal(draw(state).phase, 'picked');
+});
+
+test('Tools quick pick draws from the whole queue, respects duplicate names, and resets by round', () => {
+  const initial = createRound(['An', 'An', 'Minh'], {mode:'quick'}, last);
+  const picked = draw(initial);
+  assert.deepEqual(picked.queue, [2, 0, 1]);
+  let state = answer(picked, 100);
+  state = answer(draw(state), 200);
+  state = answer(draw(state), 300);
+  assert.equal(state.phase, 'complete');
+  assert.deepEqual(state.queue, []);
+  assert.deepEqual(state.done, [2, 0, 1]);
+  assert.deepEqual(state.history.map(row => row.at), [300, 200, 100]);
+  const round = advance(state, {type:'reset'}, last);
+  assert.deepEqual(round, {...initial, history:state.history});
+  const replacement = advance(round, {type:'roster', names:['New']}, last);
+  assert.deepEqual(replacement, createRound(['New'], {mode:'quick'}, last));
+});
+
+test('Tools changing repetition policy keeps confirmed indices and recomputes eligibility', () => {
+  let state = createRound(roster(3), {slots:1}, last);
+  assert.equal(state.slots, 2);
+  state = advance(draw(state), {type:'settings', auto:false});
+  assert.equal(state.opened, 1);
+  state = answer(draw(state));
+  assert.deepEqual(state.done, [1]);
+  state = advance(state, {type:'settings', noRepeat:false, mode:'quick'}, last);
+  assert.deepEqual(state.queue, [0, 1, 2]);
+  state = answer(advance(state, {type:'draw'}, () => 0.5));
+  assert.deepEqual(state.done, [1]);
+  assert.equal(state.history.length, 2);
+  state = advance(state, {type:'settings', noRepeat:true}, last);
+  assert.deepEqual(state.queue, [0, 2]);
+  assert.equal(state.history.length, 2);
+  assert.equal(state.auto, false);
+});
+
+test('Tools never writes to an input state or its arrays, including after JSON restoration', () => {
+  let state = createRound(roster(8), {}, first);
+  for (const type of ['shuffle','draw','confirm','pass','select','spin','settings','reset','roster']) {
+    state = JSON.parse(JSON.stringify(state));
+    for (const array of [state.names, state.queue, state.history, state.done]) Object.freeze(array);
+    Object.freeze(state);
+    const before = JSON.stringify(state);
+    const next = advance(state, {type, index:5, mode:'quick', names:roster(2), at:42}, first);
+    assert.notEqual(next, state);
+    assert.equal(JSON.stringify(state), before);
+    state = next;
+  }
+});
+
+// Enumerate the equally probable choices at each Fisher–Yates step and at the
+// wheel. This catches biased draws without relying on statistical thresholds.
+test('Tools gives every student the same chance in rosters shorter and longer than six', () => {
+  for (const size of [4, 7]) {
+    const names = roster(size);
+    const counts = Array(size).fill(0);
+    function visit(bound, choices) {
+      if (bound > 1) {
+        for (let i = 0; i < bound; i++) visit(bound - 1, [...choices, (i + 0.5) / bound]);
+        return;
+      }
+      for (let slot = 0; slot < 6; slot++) {
+        const values = [...choices, (slot + 0.5) / 6];
+        let state = createRound(names, {}, () => values.shift());
+        for (let n = 0; n <= slot; n++) state = draw(state);
+        assert.equal(state.phase, 'picked');
+        counts[state.queue[0]]++;
+      }
+    }
+    visit(size, []);
+    assert.deepEqual(counts, Array(size).fill(size === 4 ? 36 : 4320));
+  }
+});

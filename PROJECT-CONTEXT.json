@@ -19,7 +19,7 @@
     "recent_space_game": "docs/architecture-delta-44.43.0.md",
     "checks": "package.json",
     "build": "tools/build-suite.py",
-    "recent_suite_update": "docs/architecture-delta-44.81.0.md"
+    "recent_suite_update": "docs/architecture-delta-44.82.0.md"
   },
   "routes": {
     "LexicalSpace | học từ, thư viện, hồ sơ": [
@@ -43,7 +43,8 @@
       "index.html",
       "apps/arcade/assets/logo/companion.svg",
       "apps/arcade/assets/logo/lexicalspace.svg",
-      "suite/js/core.js"
+      "suite/js/core.js",
+      "apps/arcade/assets/logo/tools.svg"
     ],
     "Word Battles | từ vựng và cờ vua": [
       "apps/quick-drawn/index.html",
@@ -191,6 +192,17 @@
       "tests/deck-codes.test.js",
       "tests/shared-decks.test.js",
       "tests/cloud-bootstrap.test.js"
+    ],
+    "Tools | gọi học sinh, vòng quay và lịch sử lớp": [
+      "apps/tools/index.html",
+      "apps/tools/tools.css",
+      "apps/tools/picker.js",
+      "apps/tools/stage.js",
+      "apps/tools/tools.js",
+      "apps/tools/assets/west.webp",
+      "apps/arcade/assets/logo/tools.svg",
+      "tools/export-tools.mjs",
+      "tests/tools-picker.test.js"
     ]
   },
   "contracts": [
@@ -201,13 +213,19 @@
     "SPACE-APP mở trực tiếp từ chín thẻ, bỏ hàng nút lặp. Biểu trưng 8-bit mới cho LexicalSpace và Companion. Phiếu trả lời Listening thu gọn trên điện thoại."
   ],
   "checkpoint": {
-    "version": "44.81.0",
-    "release_date": "2026-12-19",
-    "cache": "303079fecd5609",
-    "validation": "286/286 kiểm thử đạt. Đã kiểm tra Chromium ở 375 px và 1366 px, bản ngoại tuyến, gỡ rồi nhập lại tệp đổi tên, khôi phục bài đang làm, chấm tự động, khóa lượt đã nộp và tệp báo cáo. Đã thử Firestore với hai trình duyệt cùng hồ sơ, xác nhận không cho bắt đầu lại sau khi đồng bộ và xóa các bản ghi thử.",
+    "version": "44.82.0",
+    "release_date": "2026-12-20",
+    "cache": "2984324064845d",
+    "validation": "296/296 kiểm thử đạt. Đã kiểm tra Chromium tại 11 kích thước, điều hướng từ hub, âm vào và ra, bộ chọn từ khi mở Tools, lần mở đầu tiên ngoại tuyến sau khi cài xong bộ nhớ đệm, danh sách theo lớp, lưu lượt chờ xác nhận, lịch sử, tùy chọn vòng quay và bản HTML độc lập.",
     "deployment": "GitHub Pages · SpaceApps · main"
   },
   "recent_changes": [
+    {
+      "version": "44.82.0",
+      "scope": "Tools · Gọi tên học sinh",
+      "note": "Thêm Tools ở vị trí thứ tư trên SPACE-APP. Giáo viên có thể mở từng nấc hoặc gọi nhanh, lưu nhiều lớp trên máy và tải lịch sử trả lời. Có bản HTML độc lập.",
+      "source": "docs/architecture-delta-44.82.0.md"
+    },
     {
       "version": "44.81.0",
       "scope": "Test · báo cáo cả bộ và khóa nộp",
@@ -231,12 +249,6 @@
       "scope": "Test · thời lượng và kết quả",
       "note": "Test dùng thời lượng theo tệp đề, lưu từng lần nộp trên thiết bị và đếm lượt rời bài, quay lại. Companion vẫn cho chọn thời gian.",
       "source": "docs/architecture-delta-44.78.0.md"
-    },
-    {
-      "version": "44.77.0",
-      "scope": "SPACE-APP · màn hình chờ Wave",
-      "note": "Trang chọn SPACE-APP và cả chín ứng dụng hiện cùng logo và năm biểu tượng Wave ngay khi mở. Tài nguyên của từng ứng dụng tải ở phía sau.",
-      "source": "docs/architecture-delta-44.77.0.md"
     }
   ]
 }

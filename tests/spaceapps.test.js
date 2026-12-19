@@ -36,7 +36,7 @@ test('Home opens SPACE-APP while notebook links retain all layout and icon asset
   w.close();
 });
 
-test('The deck selector stays visible and remembers the topic across all nine apps', async t=>{
+test('The deck selector stays visible and remembers the topic across all apps', async t=>{
   const [html,script]=await Promise.all(['apps/arcade/index.html','apps/arcade/js/arcade-2.js'].map(read));
   const {window:w}=new JSDOM(html,{runScripts:'outside-only',pretendToBeVisual:true,url:'https://example.test/SpaceApps/apps/arcade/'});
   t.after(()=>w.close());
@@ -47,16 +47,18 @@ test('The deck selector stays visible and remembers the topic across all nine ap
   w.lexicalVocabulary={readWords:async()=>[{topic:'Nature'}],topicsOf:word=>[word.topic]};
   w.SpaceEffects={gain:volume=>volume};
   const ready=new Promise(resolve=>{
-    w.SpaceSuite={profile:()=>'Guest',href:app=>'../'+app+'/',ready:resolve};
+    w.SpaceSuite={profile:()=>'Guest',href:app=>'../'+app+'/?user=Guest',ready:resolve};
   });
   w.eval(script);
   await ready;
   const bar=find('.vocabulary-bar'),mode=find('#arcadeVocabModeSelect'),topic=find('#arcadeTopicSelect');
   assert.equal(find('[data-hub-play]').disabled,false);
-  assert.equal(find('[data-library-count]').textContent,'Ứng dụng 1 / 9');
+  const count=d.querySelectorAll('[data-game-tile]').length;
+  assert.equal(find('[data-library-count]').textContent,'Ứng dụng 1 / '+count);
+  assert.equal(find('#btnPlayTools').href,'https://example.test/SpaceApps/apps/tools/?user=Guest');
   assert.equal(find('[data-game-launch][aria-current="true"]').id,'btnPlayLexical');
   assert.equal(find('[data-hub-play]').getAttribute('aria-label'),'Mở LexicalSpace');
-  for (let i=0;i<9;i++) {
+  for (let i=0;i<count;i++) {
     const name=find('.is-selected[data-game-tile]').dataset.gameName;
     const active=['Word Battles','Sky Dominators','Space Dominators','Wild West Poker'].includes(name);
     assert.equal(bar.hidden,false);
@@ -117,13 +119,23 @@ test('Hub offers exactly one carousel entry per app without duplicate shortcut b
   const d=w.document;
   assert.equal(d.querySelectorAll('.hub-study-links').length,0);
   const cards=[...d.querySelectorAll('[data-game-tile]')];
-  assert.equal(new Set(cards.map(card=>card.dataset.gameName)).size,9);
-  for(const name of ['LexicalSpace','Test','Companion']){
+  assert.equal(new Set(cards.map(card=>card.dataset.gameName)).size,cards.length);
+  for(const name of ['LexicalSpace','Test','Companion','Tools']){
     const link=d.querySelector('[data-game-name="'+name+'"] [data-game-launch]');
     assert.ok(link?.querySelector('img'));
     assert.ok(link.getAttribute('href'));
   }
   w.close();
+});
+
+test('Tools includes its stage and cover on first offline launch without caching development tools', async()=>{
+  const {modules}=JSON.parse(await read('suite/release.json'));
+  assert.ok(modules.includes('tools'));
+  assert.ok(cached.has('./apps/arcade/assets/logo/tools.svg'));
+  for(const file of ['index.html','tools.css','picker.js','stage.js','tools.js','assets/west.webp']){
+    assert.ok(cached.has('./apps/tools/'+file),file);
+  }
+  assert.ok(![...cached].some(path=>path.startsWith('./tools/')));
 });
 
 test('Every app uses the shared launch cue once and has a return cue', async t=>{
@@ -157,7 +169,7 @@ test('Every app uses the shared launch cue once and has a return cue', async t=>
     assert.ok(doc.querySelector('script[src*="effects-volume.js"]'),pages[index]);
     const audio=doc.querySelectorAll('script[src*="game-menu-audio.js"]');
     assert.equal(audio.length,1,pages[index]);
-    if(['lexicalspace','companion','vocab-test','grammar'].includes(link.dataset.loaderGame)){
+    if(['lexicalspace','companion','vocab-test','grammar','tools'].includes(link.dataset.loaderGame)){
       assert.ok(audio[0].hasAttribute('data-exit-only'),pages[index]);
     }
     page.close();

@@ -28,6 +28,7 @@ def build():
         'js/features/loading.js', 'js/features/appearance.js', 'js/features/interface-language.js', 'css/main.css', 'css/fonts.css', 'css/utilities.css', 'apps/poker/css/utilities.css', 'apps/sky-dominators/css/utilities.css', 'css/recall-ui.css', 'css/lexical-layout.css', 'css/theme.css', 'css/entry-ui.css', 'js/core/offline.js', 'apps/grammar/js/app.js', 'apps/grammar/css/style.css',
         'apps/vocabulary-test/js/test-tools.js', 'apps/vocabulary-test/js/test-records.js', 'apps/vocabulary-test/js/result-sync.js', 'apps/vocabulary-test/js/exam.js', 'apps/vocabulary-test/css/exam.css',
         'apps/vocabulary-test/js/homework.js', 'apps/vocabulary-test/css/homework.css', 'teacher/listening.js',
+        'apps/tools/tools.css', 'apps/tools/picker.js', 'apps/tools/stage.js', 'apps/tools/tools.js',
         'apps/quick-ears/history.js', 'apps/quick-ears/practice.js', 'apps/arcade/js/arcade-2.js', 'apps/arcade/js/space-chase.js', 'apps/arcade/css/arcade-1.css', 'apps/arcade/css/action-frames.css',
         'apps/space-dominators/studio-intro.css', 'apps/space-dominators/station.css', 'apps/space-dominators/station.js', 'apps/space-dominators/flight-ranks.js',
         'apps/space-dominators/art.js', 'apps/space-dominators/inspecting-dock.js', 'apps/space-dominators/capital-art.js', 'apps/space-dominators/background.js', 'apps/space-dominators/game.js', 'apps/space-dominators/coop-room.js',
@@ -44,7 +45,9 @@ def build():
         'apps/sky-dominators/js/ui/navigation.js', 'apps/sky-dominators/js/systems/progress/client.js')]
     stamps = {p.resolve(): hashlib.sha256(p.read_bytes()).hexdigest()[:10] for p in versioned}
     for page in ROOT.rglob('*.html'):
-        if any(part in {'node_modules', '.git', 'tests', 'tools'} for part in page.relative_to(ROOT).parts):
+        # Only the root tools/ directory is for development. apps/tools/ ships with the suite.
+        parts = page.relative_to(ROOT).parts
+        if parts[0] == 'tools' or any(part in {'node_modules', '.git', 'tests'} for part in parts):
             continue
         text = page.read_text(encoding='utf-8-sig')
 
@@ -70,10 +73,11 @@ def build():
     # and optional banks use the worker's existing on-demand cache.
     core = ['./', './apps/arcade/assets/audio/game-open.mp3', './apps/arcade/assets/audio/menu-exit.mp3',
             './apps/arcade/assets/ui_spritesheet.png', './apps/arcade/assets/system-controls.png',
-            './apps/arcade/assets/action-buttons.png', './apps/grammar/assets/matcha-logo.png']
+            './apps/arcade/assets/action-buttons.png', './apps/grammar/assets/matcha-logo.png',
+            './apps/tools/assets/west.webp']
     on_demand = ('apps/quick-drawn/', 'apps/poker/', 'apps/sky-dominators/', 'apps/space-dominators/',
-                 'apps/quick-ears/', 'apps/vocabulary-test/assets/', 'teacher/', 'docs/')
-    excluded = {'tests', 'tools', '.git', 'node_modules', 'firestore', '__pycache__'}
+                 'apps/quick-ears/', 'apps/vocabulary-test/assets/', 'teacher/', 'docs/', 'tools/')
+    excluded = {'tests', '.git', 'node_modules', 'firestore', '__pycache__'}
     for path in sorted(ROOT.rglob('*')):
         if not path.is_file():
             continue
@@ -99,7 +103,7 @@ def build():
     release = {'name': 'SpaceApps', 'lexicalVersion': VERSION,
                'date': datetime.now(timezone(timedelta(hours=7))).date().isoformat(),
                'root': 'SpaceApps',
-               'modules': ['lexical', 'grammar', 'arcade', 'quick-drawn', 'sky-dominators', 'space-dominators', 'poker', 'vocabulary-test', 'companion', 'quick-ears'],
+               'modules': ['lexical', 'grammar', 'arcade', 'quick-drawn', 'sky-dominators', 'space-dominators', 'poker', 'vocabulary-test', 'companion', 'quick-ears', 'tools'],
                'cacheVersion': digest}
     write_if_changed(ROOT / 'suite/release.json', json.dumps(release, indent=2))
     print(json.dumps({'version': VERSION, 'cache': digest, 'coreFiles': len(core),

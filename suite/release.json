@@ -1,7 +1,7 @@
 {
   "name": "SpaceApps",
-  "lexicalVersion": "44.81.0",
-  "date": "2026-12-19",
+  "lexicalVersion": "44.82.0",
+  "date": "2026-12-20",
   "root": "SpaceApps",
   "modules": [
     "lexical",
@@ -13,7 +13,8 @@
     "poker",
     "vocabulary-test",
     "companion",
-    "quick-ears"
+    "quick-ears",
+    "tools"
   ],
-  "cacheVersion": "303079fecd5609"
+  "cacheVersion": "2984324064845d"
 }
