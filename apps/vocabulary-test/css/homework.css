@@ -1,4 +1,5 @@
 #setup {max-width:956px}
+.assignment-drop:has(input:disabled) {cursor:progress;opacity:.62}
 .assignment-drop {display:grid;justify-items:center;text-align:center;gap:13px;cursor:pointer;padding:24px 18px;position:relative;background:var(--soft);border:1.5px dashed var(--primary);border-radius:16px}
 .assignment-drop:hover,.assignment-drop.dragging,.assignment-drop:focus-within {outline:3px solid var(--primary);outline-offset:3px}
 .assignment-drop input {position:absolute;width:1px;height:1px;opacity:0}

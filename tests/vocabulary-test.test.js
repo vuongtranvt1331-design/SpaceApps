@@ -412,6 +412,8 @@ test('Test clears the last quiz when a new assignment is selected and retains th
 
 test('Listening shows ten questions per Part, supports jumping across 40 answers and marking words',async t=>{
   const {el,d,w}=await open(t,{student:true});
+  assert.equal(el('durationSelect').disabled,false);
+  assert.equal(el('assignmentFile').disabled,true);
   w.HTMLElement.prototype.scrollIntoView=()=>{};
   w.HTMLMediaElement.prototype.pause=()=>{};
   w.HTMLMediaElement.prototype.load=()=>{};
@@ -420,6 +422,7 @@ test('Listening shows ten questions per Part, supports jumping across 40 answers
   w.TextDecoder=TextDecoder;
   w.format=await import('../apps/vocabulary-test/js/listening-format.js');
   w.eval((await read('js/homework.js')).replace(/^import (.*) from .*;/,'const $1 = window.format;'));
+  assert.equal(el('assignmentFile').disabled,false);
   const tracks=Array.from({length:4},(_,i)=>({title:'Part '+(i+1),sound:'YQ==',questions:
     Array.from({length:10},(_,j)=>({num:j+1,q:'Room number ______',a:'123',o:[]}))}));
   const bytes=Buffer.from(JSON.stringify({title:'Listening',tracks}));

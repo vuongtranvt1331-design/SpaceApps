@@ -4,11 +4,11 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#F5F1E8">
   <title>Test · Arcade Hub</title>
-  <script src="../../suite/js/core.js?v=44.74.0-145648ad0a"></script><script src="../../js/features/appearance.js?v=44.74.0-600e490765"></script>
+  <script src="../../suite/js/core.js?v=44.74.1-145648ad0a"></script><script src="../../js/features/appearance.js?v=44.74.1-600e490765"></script>
   <link rel="manifest" href="../../manifest.webmanifest"><link rel="apple-touch-icon" href="../../assets/icons/icon-192.png">
-  <link rel="stylesheet" href="./css/exam.css?v=44.74.0-7dc6bf0145"><script defer src="../../js/core/offline.js?v=44.74.0-263cb2c273"></script><script defer src="./js/test-tools.js?v=44.74.0-dd9b4255cd"></script><script defer src="./js/exam.js?v=44.74.0-01081fda1d"></script>
-  <link rel="stylesheet" href="./css/homework.css?v=44.74.0-b48b0ea2a4">
-  <script type="module" src="./js/homework.js?v=44.74.0-f1a1d49699"></script>
+  <link rel="stylesheet" href="./css/exam.css?v=44.74.1-7dc6bf0145"><script defer src="../../js/core/offline.js?v=44.74.1-263cb2c273"></script><script defer src="./js/test-tools.js?v=44.74.1-dd9b4255cd"></script><script defer src="./js/exam.js?v=44.74.1-6853ad1ea1"></script>
+  <link rel="stylesheet" href="./css/homework.css?v=44.74.1-ce7b2a3cac">
+  <script type="module" src="./js/homework.js?v=44.74.1-6e722d3059"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -67,7 +67,7 @@
           <div class="specs">
             <p class="time-row">
               <label for="durationSelect"><svg class="icon" aria-hidden="true"><use href="#clock"/></svg>Thời gian</label>
-              <select id="durationSelect">
+              <select id="durationSelect" disabled>
                 <option value="auto" id="timeValue">Không giới hạn</option>
                 <option value="5">5 phút</option><option value="10">10 phút</option>
                 <option value="15">15 phút</option><option value="20">20 phút</option>
@@ -85,7 +85,7 @@
             <p><span><svg class="icon" aria-hidden="true"><use href="#check"/></svg>Thang điểm</span><strong>10 điểm</strong></p>
           </div>
           <label class="assignment-drop" id="assignmentDrop">
-            <input type="file" id="assignmentFile" accept=".html,.htm,.json" aria-label="Chọn tệp của giáo viên" aria-describedby="assignmentHelp">
+            <input type="file" id="assignmentFile" disabled accept=".html,.htm,.json" aria-label="Chọn tệp của giáo viên" aria-describedby="assignmentHelp">
             <svg class="headphones" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <path d="M9 38v-6a23 23 0 0 1 46 0v6"/><rect x="7" y="32" width="12" height="21" rx="5"/><rect x="45" y="32" width="12" height="21" rx="5"/>
               <path d="M25 39v5m5-11v16m5-20v24m5-16v9" stroke-width="3"/>

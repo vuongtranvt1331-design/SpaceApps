@@ -449,6 +449,8 @@
   });
   document.addEventListener('visibilitychange', tick);
   window.addEventListener('pageshow', tick);
-  if (student) window.SpaceSuite?.ready();
-  else load('internet', true).finally(() => window.SpaceSuite?.ready());
+  if (student) {
+    showTimeInput();
+    timeChoice.disabled = false;
+  } else load('internet', true).finally(() => window.SpaceSuite?.ready());
 })();

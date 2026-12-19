@@ -420,3 +420,5 @@ function download() {
   setTimeout(() => URL.revokeObjectURL(link.href),30000);
 }
 $('hwDownload').onclick = download;
+$('assignmentFile').disabled = false;
+window.SpaceSuite?.ready();

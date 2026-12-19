@@ -19,7 +19,7 @@
     "recent_space_game": "docs/architecture-delta-44.43.0.md",
     "checks": "package.json",
     "build": "tools/build-suite.py",
-    "recent_suite_update": "docs/architecture-delta-44.74.0.md"
+    "recent_suite_update": "docs/architecture-delta-44.74.1.md"
   },
   "routes": {
     "LexicalSpace | học từ, thư viện, hồ sơ": [
@@ -145,13 +145,19 @@
     "Arcade Hub mở trực tiếp từ chín thẻ, bỏ hàng nút lặp. Biểu trưng 8-bit mới cho LexicalSpace và Companion. Phiếu trả lời Listening thu gọn trên điện thoại."
   ],
   "checkpoint": {
-    "version": "44.74.0",
+    "version": "44.74.1",
     "release_date": "2026-12-19",
-    "cache": "bdb10f66f5b146",
-    "validation": "255/256 kiểm thử đạt. Kiểm thử cũ deck-links về nhập liên kết hết thời gian từ bản nền. Kiểm định độc lập trên 18 kích thước màn hình, mở ứng dụng bằng chuột, vuốt và bàn phím, thử bài nghe 4 phần với 40 câu và mở ngoại tuyến.",
+    "cache": "a97145ae090d60",
+    "validation": "255/256 kiểm thử đạt. Kiểm thử nhập bộ từ qua liên kết cũ deck-links vẫn hết thời gian như bản nền. Chromium chặn riêng hai script rồi tải lần lượt, chọn 27 phút và mở tệp bốn phần đã nhận đúng thời gian và mười ô nhập.",
     "deployment": "GitHub Pages · SpaceApps · main"
   },
   "recent_changes": [
+    {
+      "version": "44.74.1",
+      "scope": "SpaceApps",
+      "note": "Test đợi điều khiển thời lượng và trình đọc tệp sẵn sàng trước khi cho phép thao tác, tránh bỏ sót lựa chọn khi mạng chậm.",
+      "source": "docs/architecture-delta-44.74.1.md"
+    },
     {
       "version": "44.74.0",
       "scope": "SpaceApps",
@@ -175,12 +181,6 @@
       "scope": "Arcade Hub · Test và Teacher dashboard",
       "note": "Soạn và giao một tệp bài nghe IELTS. Test đọc JSON hoặc HTML học viên, phát từng đoạn, gạch chân, lưu theo hồ sơ, chấm sau khi nộp và tải bài làm.",
       "source": "docs/architecture-delta-44.71.0.md"
-    },
-    {
-      "version": "44.70.0",
-      "scope": "Arcade Hub · Test",
-      "note": "Thi thử theo một hay nhiều chương. Các mức vượt số câu không trùng bị khóa. Giữ lựa chọn chương khi tải lại và tạo đề mới.",
-      "source": "docs/architecture-delta-44.70.0.md"
     }
   ]
 }
