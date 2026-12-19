@@ -131,8 +131,8 @@ test('Hub offers exactly one carousel entry per app without duplicate shortcut b
 test('Tools includes its stage and cover on first offline launch without caching development tools', async()=>{
   const {modules}=JSON.parse(await read('suite/release.json'));
   assert.ok(modules.includes('tools'));
-  assert.ok(cached.has('./apps/arcade/assets/logo/tools.svg'));
-  for(const file of ['index.html','tools.css','picker.js','stage.js','tools.js','assets/west.webp']){
+  assert.ok(cached.has('./apps/arcade/assets/logo/tools.webp'));
+  for(const file of ['index.html','tools.css','picker.js','stage.js','revolver.js','race.js','effects.js','tools.js','assets/west.webp','assets/western.wav']){
     assert.ok(cached.has('./apps/tools/'+file),file);
   }
   assert.ok(![...cached].some(path=>path.startsWith('./tools/')));

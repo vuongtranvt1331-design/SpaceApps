@@ -11,14 +11,68 @@ const draw = state => advance(state, {type:'draw'}, last);
 const answer = (state, at = 123) => advance(state, {type:'confirm', at}, first);
 const roster = n => Array.from({length:n}, (_, i) => 'Student ' + (i + 1));
 
+test('Revolver uses one concealed chamber and reloads without erasing answer history', () => {
+  let s=createRound(['An','Bình','Chi'],{mode:'revolver',slots:3},last);
+  assert.equal(s.mode,'revolver');
+  s=draw(s);
+  assert.equal(s.opened,1);
+  assert.deepEqual(s.queue,[1,2,0]);
+  s=advance(s,{type:'spin'},first);
+  assert.equal(s.opened,0);
+  assert.equal(s.target,0);
+  const hit=draw(s);
+  assert.equal(hit.phase,'picked');
+  assert.equal(draw(hit),hit);
+  const next=answer(hit);
+  assert.equal(next.opened,0);
+  assert.deepEqual(next.done,[1]);
+  assert.equal(next.history[0].mode,'revolver');
+});
+
+test('A race preserves the roster, the original lanes and one stable winner after reload', () => {
+  let s=createRound(roster(15),{mode:'race',seconds:6,lanes:10},last);
+  for(let i=0;i<15;i++){
+    const picked=draw(s);
+    const count=Math.min(10,15-i);
+    assert.equal(picked.heat.length,count);
+    assert.deepEqual(picked.heat,s.queue.slice(0,count));
+    assert.equal(picked.queue[0],picked.heat.at(-1));
+    assert.equal(picked.names.length,15);
+    assert.ok(!s.done.includes(picked.queue[0]));
+    const restored=JSON.parse(JSON.stringify(picked));
+    assert.equal(advance(restored,{type:'shuffle'}),restored);
+    restored.ranking=[{index:restored.queue[0],time:5.88}];
+    s=answer(restored);
+    assert.equal(s.history[0].time,5.88);
+    assert.equal(s.ranking,null);
+    assert.equal(s.heat,null);
+  }
+  assert.equal(s.phase,'complete');
+  assert.equal(new Set(s.done).size,15);
+});
+
+test('A race invitation and a lane win give all students the same chance', () => {
+  const names=roster(5), counts=Array(5).fill(0);
+  for(let i=0;i<5;i++)for(let j=0;j<4;j++)for(let k=0;k<3;k++)for(let l=0;l<2;l++){
+    const choices=[(i+.5)/5,(j+.5)/4,(k+.5)/3,(l+.5)/2,0];
+    const s=createRound(names,{mode:'race',lanes:4},()=>choices.shift());
+    for(let lane=0;lane<4;lane++){
+      const pick=advance(s,{type:'draw'},()=>(lane+.5)/4);
+      counts[pick.queue[0]]++;
+    }
+  }
+  assert.deepEqual(counts,[96,96,96,96,96]);
+});
+
 test('Tools offline export includes the wheel, fonts, artwork and one runnable script', t => {
   const {window} = new JSDOM(standalone());
   t.after(() => window.close());
   const doc = window.document;
-  assert.ok(doc.querySelector('canvas#stage'));
+  for(const id of ['stage','gunArt','track'])assert.ok(doc.querySelector('canvas#'+id));
+  assert.match(doc.querySelector('script').textContent,/data:audio\/wav;base64,/);
   assert.equal(doc.querySelectorAll('script').length, 1);
   assert.equal(doc.querySelectorAll('[src]:not([src^="data:"]), a[href], link[rel=stylesheet]').length, 0);
-  assert.match(doc.querySelector('.logo').src, /^data:image\/svg\+xml;base64,/);
+  assert.match(doc.querySelector('.logo').src, /^data:image\/webp;base64,/);
   const css = doc.querySelector('style').textContent;
   assert.match(css, /data:image\/webp;base64,/);
   assert.match(css, /data:font\/woff2;base64,/);

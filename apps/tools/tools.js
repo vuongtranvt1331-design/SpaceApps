@@ -1,6 +1,10 @@
 import {advance, createRound, parseNames} from './picker.js';
 import {createStage} from './stage.js';
 
+import {createRevolver} from './revolver.js';
+import {createRace} from './race.js';
+import {createEffects} from './effects.js';
+
 const $ = id => document.getElementById(id);
 const machine = document.querySelector('.machine');
 const stage = createStage($('stage'));
@@ -46,9 +50,17 @@ function readBook(){
         ['ready','picked','complete'].includes(s.phase) && s.slots>=2 && s.slots<=10;
     }))return data;
   }catch{ /* The page is also usable with storage disabled. */ }
-  return {active:0,classes:[{title:'Lớp mẫu',round:createRound(sample)}],audio:true};
+  return {active:0,classes:[{title:'Lớp mẫu',round:createRound(sample,{mode:'revolver'})}],audio:true};
 }
 const book=readBook();
+// Keep a pending turn and every saved class when adding the new modes.
+for(const group of book.classes){
+  const s=group.round;
+  if(!s.lanes && s.mode==='step' && !s.opened && s.phase==='ready')s.mode='revolver';
+  s.lanes??=10;
+  s.tricks??=true;
+  s.seconds??=13;
+}
 let room=book.classes[book.active];
 let busy=false,viewLog=false,editingNew=false;
 function save(){
@@ -108,7 +120,7 @@ function person(s,index,isLog=false){
   const id=String(index+1).padStart(2,'0');
   node.append(element('span','no',id),avatar(index),element('span','name',s.names[index]));
   if(!isLog){
-    const selected=s.queue[0]===index && (s.mode==='step'||s.phase==='picked');
+    const selected=s.queue[0]===index && (s.mode==='step'||s.mode==='revolver'||s.phase==='picked');
     const done=s.done.includes(index);
     if(selected){
       node.setAttribute('aria-current','true');
@@ -118,7 +130,7 @@ function person(s,index,isLog=false){
       node.append(svg('ok'));
     }
     node.dataset.index=index;
-    node.disabled=busy || s.mode==='quick'||s.phase!=='ready'||(s.noRepeat&&done);
+    node.disabled=busy || s.mode==='race'||s.mode==='quick'||s.phase!=='ready'||(s.noRepeat&&done);
     node.title=node.disabled?s.names[index]:'Mời '+s.names[index]+' lên lượt';
   }
   return node;
@@ -165,44 +177,79 @@ function renderList(){
   }
 }
 
+const modes=['revolver','race','step','quick'];
+const effects=createEffects(()=>book.audio);
+const gun=createRevolver($('gunArt'),effects.cue);
+const track=createRace($('track'),effects.cue);
+const bell=effects.bell;
+const isGun=s=>s.mode==='revolver'||s.mode==='quick';
+function runners(s){
+  return (s.heat||s.queue.slice(0,s.lanes)).map(index=>({index,name:s.names[index]}));
+}
+function buttonText(id,text,icon){
+  $(id).querySelector('span').textContent=text;
+  $(id).querySelector('use').setAttribute('href','#'+icon);
+}
 function render(){
   const s=room.round;
   const picked=s.phase==='picked', complete=s.phase==='complete', quick=s.mode==='quick';
-  const ready=!busy && s.phase==='ready';
+  const racing=s.mode==='race', ready=!busy&&s.phase==='ready';
   machine.dataset.phase=s.phase;
+  machine.dataset.mode=s.mode;
   machine.setAttribute('aria-busy',String(busy));
-  pressed('step',!quick);pressed('quick',quick);
-  for(const id of ['step','quick','mix','settings'])$(id).disabled=!ready;
-  for(const id of ['classes','editClass','reset'])$(id).disabled=busy || picked;
-  $('mix').disabled=!ready||s.queue.length<2 || quick;
-  $('mix').hidden=quick||complete;
+  for(const mode of modes){
+    pressed(mode,mode===s.mode);
+    $(mode).disabled=!ready;
+  }
+  $('settings').disabled=!ready;
+  for(const id of ['classes','editClass','reset'])$(id).disabled=busy||picked;
+  for(const id of ['historyTab','rosterTab'])$(id).disabled=busy;
+  $('mix').disabled=!ready||s.queue.length<2||quick;
+  $('mix').hidden=quick||complete||racing;
   $('spin').hidden=quick||picked||complete;
   $('pass').hidden=complete||(quick&&!picked);
-  document.querySelector('.controls').dataset.layout=picked?'answer':quick||complete?'solo':'step';
-  $('spin').disabled=!ready||quick;
-  $('pass').disabled=busy||complete||(!picked&&(quick||s.queue.length<2));
+  $('ranking').hidden=!(racing&&picked&&s.ranking?.length);
+  const controls=document.querySelector('.controls');
+  controls.dataset.layout=picked?($('ranking').hidden?'answer':'ranked'):quick||complete?'solo':'step';
+  controls.hidden=racing&&busy;
+  $('raceActions').hidden=!controls.hidden;
+  $('spin').disabled=!ready||quick||(racing&&s.queue.length<2);
+  $('pass').disabled=busy||complete||(!picked&&!racing&&(quick||s.queue.length<2));
   $('draw').disabled=busy;
-  $('wheel').disabled=!ready;
-  $('wheel').setAttribute('aria-label',quick?'Gọi nhanh':'Mở một nấc');
-  $('draw').querySelector('use').setAttribute('href',picked?'#ok':quick?'#bolt':'#star');
-  $('draw').querySelector('span').textContent=complete?'Vòng mới':picked?'Đã trả lời':quick?'Gọi nhanh':'Mở một nấc';
+  $('wheel').disabled=!ready||racing;
+  const verb=racing?'Xuất phát':quick?'Gọi nhanh':isGun(s)?'Bóp cò':'Mở một nấc';
+  $('wheel').setAttribute('aria-label',verb);
+  buttonText('draw',complete?'Vòng mới':picked?'Đã trả lời':verb,
+    complete?'rotate':picked?'ok':quick?'bolt':racing?'flag':isGun(s)?'cylinder':'star');
   $('draw').querySelector('kbd').hidden=picked||complete;
-  $('pass').querySelector('span').textContent=picked?'Bỏ qua':'Chuyển lượt';
-  $('pass').title=picked?'Bỏ qua và giữ bạn trong danh sách': 'Đổi người mà không mở nấc';
-  $('turn').textContent=complete?'Đã đủ lượt':quick?(s.noRepeat?s.queue.length:s.names.length)+' học sinh':
+  buttonText('spin',racing?'Trộn tên':isGun(s)?'Nạp lại':'Xoay lại',racing?'shuffle':'rotate');
+  $('spin').title=racing?'Bốc thăm lại các làn đua':'Xoay lại từ nấc đầu (R)';
+  buttonText('pass',picked?'Bỏ qua':racing?'Thiết lập':'Chuyển lượt',racing&&!picked?'gear':'skip');
+  $('pass').title=picked?'Bỏ qua và giữ bạn trong danh sách':racing?'Số ngựa, thời gian và bẫy':'Đổi người mà không mở nấc';
+  $('turn').textContent=complete?'Đã đủ lượt':quick?s.queue.length+' học sinh':
     'Nấc '+(picked?s.opened:s.opened+1)+' / '+s.slots;
-  $('cue').textContent=complete?'Hoàn thành':picked?'Mời bạn trả lời':quick?'Gọi ngẫu nhiên':'Đến lượt';
+  $('cue').textContent=complete?'Hoàn thành':picked?(racing?'Về nhất · Mời trả lời':'Mời bạn trả lời'):quick?'Gọi ngẫu nhiên':'Đến lượt';
   const index=s.queue[0];
-  let name=complete?'Cả lớp đã trả lời!':quick&&!picked?'Ai sẽ được gọi?':s.names[index];
-  if((picked||(!quick&&!complete))&&s.names.indexOf(name)!==s.names.lastIndexOf(name))name+=' · #'+(index+1);
+  let name=complete?'Cả lớp đã trả lời!':(racing||quick)&&!picked?'Ai sẽ được gọi?':s.names[index];
+  if((picked||(!quick&&!racing&&!complete))&&s.names.indexOf(name)!==s.names.lastIndexOf(name))name+=' · #'+(index+1);
   showName(name);
   $('guide').textContent=complete?'Vòng mới vẫn giữ lịch sử trả lời.':
     picked?'Chọn Bỏ qua để gọi lại bạn này sau.':
+    racing?runners(s).length+' ngựa · 1.000 m · '+s.seconds+' giây · Bạn về nhất trả lời.':
     quick?'Một lần quay chọn ngẫu nhiên một bạn'+(s.noRepeat?' chưa trả lời.':'.'):
+    isGun(s)?(s.auto?'Nghe tiếng tách thì chuyển lượt. Khi có hiệu lệnh, mời bạn trả lời.':'Bóp cò từng nấc hoặc chuyển sang bạn tiếp theo.'):
     s.opened?(s.auto?'Ô trống! Đã chuyển sang bạn kế tiếp.':'Ô trống! Mở tiếp hoặc chuyển lượt.') :
     s.auto?'Trúng sao thì trả lời, ô trống thì chuyển lượt.':'Mở trúng sao để trả lời. Bạn tự chuyển lượt.';
   renderList();
-  stage.show(s);
+  $('track').hidden=!racing||complete;
+  $('stage').hidden=s.mode!=='step';
+  $('gunArt').hidden=!isGun(s);
+  if(racing){
+    const group=runners(s);
+    $('track').setAttribute('aria-label','Đường đua 1.000 m · '+group.map(r=>r.name).join(', '));
+    track.show(group,s.ranking);
+  }else if(isGun(s))gun.show(s);
+  else stage.show(s);
 }
 function showName(name){
   $('student').textContent=name;
@@ -221,40 +268,15 @@ function switchClass(index){
   renderClasses();render();save();
 }
 
-// Always use the hub's effects bus when running inside SPACE-APP.
-let context,bus;
 function mutedByHub(){return window.SpaceEffects?.gain()===0;}
 function soundIcon(){
   const on=book.audio&&!mutedByHub();
   label('audio',on?'Tắt âm thanh':'Bật âm thanh',on?'sound':'muted');
 }
-function bell(notes){
-  if(!book.audio||mutedByHub())return;
-  try{
-    context??=new (window.AudioContext||window.webkitAudioContext)();
-    if(context.state==='suspended')void context.resume().catch(()=>{});
-    if(!bus){
-      bus=context.createGain();
-      bus.connect(window.SpaceEffects?.output(context)||context.destination);
-    }
-    window.SpaceEffects?.output(context);
-    bus.gain.value=window.SpaceEffects?0.7:0.065;
-    const now=context.currentTime;
-    for(const [frequency,delay,duration=.1] of notes){
-      const o=context.createOscillator(),gain=context.createGain();
-      o.type='triangle';o.frequency.value=frequency;
-      o.connect(gain);gain.connect(bus);
-      gain.gain.setValueAtTime(.0001,now+delay);
-      gain.gain.exponentialRampToValueAtTime(.65,now+delay+.008);
-      gain.gain.exponentialRampToValueAtTime(.0001,now+delay+duration);
-      o.start(now+delay);o.stop(now+delay+duration+.02);
-    }
-  }catch{ /* The picker stays usable in silent browsers. */ }
-}
 $('audio').onclick=()=>{
   if(mutedByHub()){warn('SPACE-APP đang tắt âm thanh. Hãy tăng âm lượng ở trang chính để nghe hiệu ứng.');return;}
   book.audio=!book.audio;save();soundIcon();
-  if(!book.audio&&bus)bus.gain.value=0;
+  if(!book.audio)effects.silence();
   else bell([[659,0],[988,.085]]);
 };
 window.addEventListener('storage',soundIcon);
@@ -276,35 +298,52 @@ function particles(id,num){
     layer.append(p);
   }
 }
+async function animatePick(before,after,kind){
+  const draw=kind==='draw', quick=before.mode==='quick';
+  if(before.mode==='race'){
+    $('guide').textContent='Thòng lọng và bẫy ngã chỉ tạo hiệu ứng trên đường đua.';
+    await track.play(runners(before),after.queue[0],{
+      duration:before.seconds,tricks:before.tricks,
+      onRanking:ranking=>{after.ranking=ranking;save();}
+    }).then(result=>{after.ranking=result.ranking;save();});
+    return;
+  }
+  $('guide').textContent=quick?'Đang chọn học sinh…':isGun(before)?
+    (draw?'Đang xoay ổ…':'Đang nạp đạn…'):'Vòng quay đang xoay…';
+  if(!isGun(before)){
+    const ticks=reduce.matches?1:draw?2:6;
+    bell(Array.from({length:ticks},(_,i)=>[400+i%2*120,(i/ticks)**1.4*(draw ? .46 : .7),.06]));
+  }
+  let frame;
+  if(quick&&!reduce.matches){
+    let i=0;
+    frame=setInterval(()=>showName(before.names[before.queue[i++%before.queue.length]]),92);
+  }
+  try{await (isGun(before)?gun:stage).play(before,after,kind);}
+  finally{clearInterval(frame);}
+}
 async function act(action){
   if(busy)return;
   const before=room.round;
   const after=advance(before,action);
   if(before===after)return;
-  const draw=action.type==='draw',animate=draw||action.type==='spin';
   $('confetti').replaceChildren();
-  if(animate){
+  const reload=before.mode==='revolver' && after.phase==='ready' &&
+    ['skip','confirm','reset'].includes(action.type);
+  if(action.type==='draw'||action.type==='spin'||reload){
+    effects.unlock();
     busy=true;
+    if(reload)room.round=after;
     render();
-    // Save the outcome before frames start, so a reload cannot change the draw.
+    // Save before playing so closing the page never rerolls a selected name.
     room.round=after;
     save();
-    const quick=draw&&before.mode==='quick';
-    $('guide').textContent=quick?'Đang chọn học sinh…':'Vòng quay đang xoay…';
-    const ticks=reduce.matches?1:quick?11:draw?2:6;
-    const duration=quick ? 1.5 : draw ? .46 : .7;
-    bell(Array.from({length:ticks},(_,i)=>[400+(i%2)*120,(i/ticks)**1.4*duration,.06]));
-    let frame;
-    if(quick&&!reduce.matches){
-      let i=0;
-      frame=setInterval(()=>showName(before.names[before.queue[i++%before.queue.length]]),92);
-    }
-    try{await stage.play(before,after,action.type);}
-    finally{clearInterval(frame);busy=false;render();}
+    try{await animatePick(before,after,reload?'spin':action.type);}
+    finally{busy=false;render();}
     if(after.phase==='picked'){
       particles('confetti',56);
       bell([[523,0,.24],[659,.1,.2],[784,.19,.25],[1047,.28,.46]]);
-    }else if(draw)bell([[330,0,.14]]);
+    }else if(action.type==='draw'&&!isGun(before))bell([[330,0,.14]]);
     return;
   }
   room.round=after;
@@ -319,11 +358,35 @@ function primary(){
 }
 $('draw').onclick=primary;
 $('wheel').onclick=primary;
-$('spin').onclick=()=>act({type:'spin'});
-$('pass').onclick=()=>act({type:room.round.phase==='picked'?'skip':'pass'});
+$('spin').onclick=()=>act({type:room.round.mode==='race'?'shuffle':'spin'});
+$('pass').onclick=()=>{
+  if(room.round.phase==='picked')act({type:'skip'});
+  else if(room.round.mode==='race')$('settings').click();
+  else act({type:'pass'});
+};
 $('mix').onclick=()=>act({type:'shuffle'});
-$('step').onclick=()=>act({type:'settings',mode:'step'});
-$('quick').onclick=()=>act({type:'settings',mode:'quick'});
+for(const id of modes)$(id).onclick=()=>act({type:'settings',mode:id});
+$('lasso').onclick=()=>track.effect('lasso');
+$('fall').onclick=()=>track.effect('fall');
+$('fastFinish').onclick=()=>track.effect('finish');
+$('ranking').onclick=()=>{
+  const s=room.round;
+  $('rankList').replaceChildren(...s.ranking.map((result,i)=>{
+    const li=element('li','place');
+    li.append(element('b','position',String(i+1).padStart(2,'0')),
+      element('span','',s.names[result.index]+' · #'+(result.index+1)),
+      element('strong','',result.time.toFixed(2).replace('.',',')+' s'));
+    return li;
+  }));
+  $('resultBoard').showModal();
+};
+$('rerun').onclick=()=>{
+  $('resultBoard').close();
+  room.round=advance(room.round,{type:'skip'});
+  room.round=advance(room.round,{type:'shuffle'});
+  render();
+  primary();
+};
 $('roster').onclick=e=>{
   const target=e.target.closest('button[data-index]');
   if(target&&!target.disabled)act({type:'select',index:Number(target.dataset.index)});
@@ -346,7 +409,8 @@ $('export').onclick=()=>{
   const s=room.round;
   const lines=[room.title,'LỊCH SỬ TRẢ LỜI','', ...s.history.map(h=>
     dateFmt.format(h.at)+' '+timeFmt.format(h.at)+' · #'+(h.index+1)+' '+s.names[h.index]+' · '+
-    (h.mode==='step'?'Nấc '+h.opened+'/'+h.slots:'Gọi nhanh'))];
+    (h.mode==='race'?'Đua ngựa 1.000 m'+(h.time?' · '+h.time.toFixed(2)+' s':''):
+      h.mode==='quick'?'Gọi nhanh':(h.mode==='revolver'?'Cò súng':'Vòng sao')+' · Nấc '+h.opened+'/'+h.slots))];
   const link=element('a','');
   link.href=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/plain;charset=utf-8'}));
   link.download='Tools - '+room.title.replace(/[\\/:*?"<>|]/g,' ')+'.txt';
@@ -369,17 +433,28 @@ for(const button of document.querySelectorAll('[data-close]')){
   button.onclick=()=>button.closest('dialog').close();
 }
 for(let n=2;n<=10;n++)$('slots').add(new Option(n,n));
+for(let n=4;n<=10;n++)$('lanes').add(new Option(n,n));
 $('settings').onclick=()=>{
   const s=room.round;
-  $('slots').value=String(s.slots);
-  $('auto').checked=s.auto;
-  $('noRepeat').checked=s.noRepeat;
+  const racing=s.mode==='race',quick=s.mode==='quick';
+  $('optionsTitle').textContent=racing?'Thiết lập đường đua':quick?'Gọi nhanh':isGun(s)?'Cò súng cao bồi':'Vòng sao';
+  for(const id of ['slots','lanes','seconds'])$(id).value=String(s[id]);
+  for(const id of ['auto','noRepeat','tricks'])$(id).checked=s[id];
+  for(const id of ['lanes','seconds','tricks'])$(id).closest('.option').hidden=!racing;
+  for(const id of ['slots','auto'])$(id).closest('.option').hidden=racing||quick;
+  $('keyHelp').hidden=racing||quick;
+  document.querySelector('label[for="slots"] small').textContent=isGun(s)?
+    'Mỗi lần nạp có một viên trong ổ.':'Mỗi vòng quay có một ngôi sao bí mật.';
+  $('modeHelp').textContent=racing?'Bạn về nhất được mời trả lời. Các bạn chưa vào đường đua vẫn có tên trong lớp.':
+    quick?'Gọi nhanh chọn một bạn ngẫu nhiên sau mỗi lần quay.':
+    'Bạn có thể bấm vào một tên trong danh sách để chọn người bắt đầu.';
   $('options').showModal();
 };
 $('optsForm').onsubmit=e=>{
   e.preventDefault();
   $('options').close();
-  act({type:'settings',slots:Number($('slots').value),auto:$('auto').checked,noRepeat:$('noRepeat').checked});
+  act({type:'settings',slots:Number($('slots').value),auto:$('auto').checked,noRepeat:$('noRepeat').checked,
+    lanes:Number($('lanes').value),seconds:Number($('seconds').value),tricks:$('tricks').checked});
 };
 function editMessage(message=''){
   $('editMessage').textContent=message;
@@ -446,7 +521,7 @@ $('rosterForm').onsubmit=async e=>{
 $('deleteClass').onclick=async()=>{
   if(!await ask('Xóa '+room.title+'?','Danh sách và lịch sử của lớp này sẽ bị xóa khỏi thiết bị.','Xóa lớp'))return;
   book.classes.splice(book.active,1);
-  if(!book.classes.length)book.classes.push({title:'Lớp mẫu',round:createRound(sample)});
+  if(!book.classes.length)book.classes.push({title:'Lớp mẫu',round:createRound(sample,{mode:'revolver'})});
   $('editor').close();switchClass(0);
 };
 const fsTarget=document.documentElement;
@@ -472,7 +547,7 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();
     if(!e.repeat&&room.round.phase!=='picked')primary();
   }
-  if(e.code==='KeyR'&&!e.repeat&&!$('spin').disabled)act({type:'spin'});
+  if(e.code==='KeyR'&&!e.repeat&&!$('spin').disabled&&room.round.mode!=='race')act({type:'spin'});
 });
 document.addEventListener('pointerup',e=>{
   if(e.target.closest('button')&&!e.target.closest('dialog'))e.target.closest('button').blur();

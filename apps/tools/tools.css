@@ -302,3 +302,92 @@ dialog small{display:block;margin-top:4px}
   .shell *{transition:none!important;animation:none!important}
   .confetti{display:none}
 }
+
+/* Each activity shares the same class ledger and main action. */
+.logo{width:62px;height:62px;image-rendering:auto}
+.modes button{padding-inline:14px}
+.machine:is([data-mode=revolver],[data-mode=quick]) #wheel{
+  width:min(96cqw,129cqh);aspect-ratio:16/9;
+}
+#gunArt{width:100%;height:100%;display:block;image-rendering:pixelated}
+.machine[data-mode=race] :is(.disc,.badge,.sparkles),
+.machine[data-mode=race][data-phase=ready] .sign{display:none}
+#track{display:block;width:100%;height:100%;position:absolute;inset:0}
+.machine[data-mode=race]:not([data-phase=complete]) .scene{background:#40243b}
+.machine[data-mode=race]:not([data-phase=complete]) .scene::before,.machine[data-mode=race]:not([data-phase=complete]) .scene::after{display:none}
+.machine[data-mode=race][data-phase=complete] .sign{bottom:40%}
+.machine[data-mode=race][data-phase=picked] .sign{
+  bottom:auto;top:calc(11cqh + 10px);min-width:0;min-height:0;
+  padding:9px 30px 4px;box-shadow:inset 0 0 0 1px #c77842,0 0 0 3px #38182b,0 3px 0 3px #31152b70;
+}
+.machine[data-mode=race][data-phase=picked] .sign strong{font-size:clamp(18px,3.8cqh,30px)}
+.machine[data-mode=race][data-phase=picked] .sign-label{font-size:10px;top:-17px;padding:4px 10px;gap:6px}
+.race-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.race-controls button{height:56px}
+.race-controls #lasso{color:var(--gold)}
+.race-controls #fall{color:#ffbd9c}
+.race-controls #fastFinish{color:var(--mint)}
+#rankList{margin:20px 0;display:grid;gap:6px}
+.place{display:flex;align-items:center;padding:10px;gap:12px;background:#201831;border-radius:7px;font-size:14px}
+.place:first-child{background:#563a45;color:#ffdb7c}
+.place span{overflow-wrap:anywhere;font-weight:700}
+.place .position{color:var(--gold);font-size:17px;min-width:24px}
+.place strong{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+#seconds{width:110px}
+@media(min-width:1100px) and (max-width:1230px){
+  .modes button{padding-inline:10px}
+  .brand{gap:10px}
+}
+@media(min-width:961px) and (max-width:1099px){
+  .modes button{padding-inline:9px;font-size:13px}
+  .brand{gap:8px}
+  h1{max-width:96px;font-size:17px}
+}
+@media(max-width:960px) and (min-height:591px){
+  .top{height:auto;display:grid;padding-block:8px 10px;grid-template-columns:1fr auto;row-gap:10px}
+  .modes{grid-row:2;grid-column:1/-1;justify-self:stretch}
+  main{height:auto}
+  .brand .logo{width:49px;height:49px}
+}
+@media(min-width:881px) and (max-width:960px) and (min-height:591px){
+  main{height:max(497px,calc(100svh - 164px))}
+}
+@media(max-width:760px){
+  .modes button{padding-inline:5px;gap:5px}
+  .modes svg{width:14px;height:14px}
+  .race-controls{gap:8px}
+  .race-controls button{height:53px}
+  .machine[data-mode=race][data-phase=picked] .sign{top:max(16cqh,66px)}
+}
+@media(max-width:530px){
+  .modes button{flex:1 0 0;padding:4px 0;flex-direction:column;font-size:11px;gap:4px}
+  .modes{gap:2px;padding:3px}
+  .machine:is([data-mode=revolver],[data-mode=quick]) .disc{top:12%;bottom:26%}
+  .machine:is([data-mode=revolver],[data-mode=quick]) #wheel{width:min(100cqw,102cqh)}
+  @container (max-height:360px){
+    .machine:is([data-mode=revolver],[data-mode=quick]) .disc{top:4%;bottom:calc(5.5% + 90px)}
+    .machine:is([data-mode=revolver],[data-mode=quick]) #wheel{width:min(100cqw,102cqh,calc(160cqh - 164px))}
+  }
+  .machine[data-mode=race] .controls{grid-template-columns:1fr 1.65fr 1fr}
+  .machine[data-mode=race] .controls .primary svg{display:none}
+  .machine[data-mode=race] .sign strong{font-size:17px}
+  #resultTitle{font-size:18px}
+  .brand .logo{width:43px;height:43px}
+}
+@media(max-width:360px){
+  .brand .logo{width:36px;height:36px}
+  .modes button{font-size:10px}
+}
+@media(max-height:590px) and (min-width:650px){
+  .logo{width:40px;height:40px}
+  .modes button{padding-inline:7px;font-size:11px;gap:4px}
+  .modes svg{width:13px;height:13px}
+  .race-controls button{height:40px;flex-direction:row}
+  .machine[data-mode=race][data-phase=picked] .sign-label{display:none}
+  .machine[data-mode=race][data-phase=picked] .sign{top:17%;padding-block:1px}
+}
+@media(max-height:590px) and (min-width:650px) and (max-width:800px){
+  h1{display:none}
+  .controls[data-layout=ranked] svg,.controls[data-layout=answer] svg{display:none}
+  .modes button{flex:1 0 auto}
+}

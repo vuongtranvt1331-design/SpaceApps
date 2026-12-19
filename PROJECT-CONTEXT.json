@@ -19,7 +19,7 @@
     "recent_space_game": "docs/architecture-delta-44.43.0.md",
     "checks": "package.json",
     "build": "tools/build-suite.py",
-    "recent_suite_update": "docs/architecture-delta-44.82.0.md"
+    "recent_suite_update": "docs/architecture-delta-44.83.0.md"
   },
   "routes": {
     "LexicalSpace | học từ, thư viện, hồ sơ": [
@@ -44,7 +44,7 @@
       "apps/arcade/assets/logo/companion.svg",
       "apps/arcade/assets/logo/lexicalspace.svg",
       "suite/js/core.js",
-      "apps/arcade/assets/logo/tools.svg"
+      "apps/arcade/assets/logo/tools.webp"
     ],
     "Word Battles | từ vựng và cờ vua": [
       "apps/quick-drawn/index.html",
@@ -198,9 +198,14 @@
       "apps/tools/tools.css",
       "apps/tools/picker.js",
       "apps/tools/stage.js",
+      "apps/tools/revolver.js",
+      "apps/tools/race.js",
+      "apps/tools/effects.js",
+      "apps/tools/assets/western.wav",
+      "apps/tools/assets/credits.md",
       "apps/tools/tools.js",
       "apps/tools/assets/west.webp",
-      "apps/arcade/assets/logo/tools.svg",
+      "apps/arcade/assets/logo/tools.webp",
       "tools/export-tools.mjs",
       "tests/tools-picker.test.js"
     ]
@@ -213,13 +218,19 @@
     "SPACE-APP mở trực tiếp từ chín thẻ, bỏ hàng nút lặp. Biểu trưng 8-bit mới cho LexicalSpace và Companion. Phiếu trả lời Listening thu gọn trên điện thoại."
   ],
   "checkpoint": {
-    "version": "44.82.0",
+    "version": "44.83.0",
     "release_date": "2026-12-20",
-    "cache": "2984324064845d",
-    "validation": "296/296 kiểm thử đạt. Đã kiểm tra Chromium tại 11 kích thước, điều hướng từ hub, âm vào và ra, bộ chọn từ khi mở Tools, lần mở đầu tiên ngoại tuyến sau khi cài xong bộ nhớ đệm, danh sách theo lớp, lưu lượt chờ xác nhận, lịch sử, tùy chọn vòng quay và bản HTML độc lập.",
+    "cache": "9ede872664b43b",
+    "validation": "299/299 kiểm thử đạt. Đã kiểm tra bản HTML ngoại tuyến ở 13 kích thước, điều hướng qua SPACE-APP, bộ nhớ đệm, âm lượng, giảm chuyển động, thao tác bốn chế độ với lớp 15 bạn, lưu thứ hạng khi tải lại và phục hồi kết quả trên di động.",
     "deployment": "GitHub Pages · SpaceApps · main"
   },
   "recent_changes": [
+    {
+      "version": "44.83.0",
+      "scope": "Tools · Cao bồi và đua ngựa",
+      "note": "Tools có thêm chế độ Cò súng nhìn chính diện, Đua ngựa 1.000 m, logo pixel art mới và âm thanh ngoại tuyến. Cả bốn chế độ dùng chung danh sách và lịch sử của từng lớp.",
+      "source": "docs/architecture-delta-44.83.0.md"
+    },
     {
       "version": "44.82.0",
       "scope": "Tools · Gọi tên học sinh",
@@ -243,12 +254,6 @@
       "scope": "Test · đề IELTS và đồng bộ kết quả",
       "note": "Test nhận đề IELTS Reading và Listening trong một tệp cho mỗi đề. Học viên điền trực tiếp, xem lại từng lần nộp và đồng bộ kết quả của hồ sơ có tên lên Firestore.",
       "source": "docs/architecture-delta-44.79.0.md"
-    },
-    {
-      "version": "44.78.0",
-      "scope": "Test · thời lượng và kết quả",
-      "note": "Test dùng thời lượng theo tệp đề, lưu từng lần nộp trên thiết bị và đếm lượt rời bài, quay lại. Companion vẫn cho chọn thời gian.",
-      "source": "docs/architecture-delta-44.78.0.md"
     }
   ]
 }

@@ -29,6 +29,7 @@ def build():
         'apps/vocabulary-test/js/test-tools.js', 'apps/vocabulary-test/js/test-records.js', 'apps/vocabulary-test/js/result-sync.js', 'apps/vocabulary-test/js/exam.js', 'apps/vocabulary-test/css/exam.css',
         'apps/vocabulary-test/js/homework.js', 'apps/vocabulary-test/css/homework.css', 'teacher/listening.js',
         'apps/tools/tools.css', 'apps/tools/picker.js', 'apps/tools/stage.js', 'apps/tools/tools.js',
+        'apps/tools/revolver.js', 'apps/tools/race.js', 'apps/tools/effects.js',
         'apps/quick-ears/history.js', 'apps/quick-ears/practice.js', 'apps/arcade/js/arcade-2.js', 'apps/arcade/js/space-chase.js', 'apps/arcade/css/arcade-1.css', 'apps/arcade/css/action-frames.css',
         'apps/space-dominators/studio-intro.css', 'apps/space-dominators/station.css', 'apps/space-dominators/station.js', 'apps/space-dominators/flight-ranks.js',
         'apps/space-dominators/art.js', 'apps/space-dominators/inspecting-dock.js', 'apps/space-dominators/capital-art.js', 'apps/space-dominators/background.js', 'apps/space-dominators/game.js', 'apps/space-dominators/coop-room.js',
@@ -74,7 +75,7 @@ def build():
     core = ['./', './apps/arcade/assets/audio/game-open.mp3', './apps/arcade/assets/audio/menu-exit.mp3',
             './apps/arcade/assets/ui_spritesheet.png', './apps/arcade/assets/system-controls.png',
             './apps/arcade/assets/action-buttons.png', './apps/grammar/assets/matcha-logo.png',
-            './apps/tools/assets/west.webp']
+            './apps/tools/assets/west.webp', './apps/tools/assets/western.wav', './apps/arcade/assets/logo/tools.webp']
     on_demand = ('apps/quick-drawn/', 'apps/poker/', 'apps/sky-dominators/', 'apps/space-dominators/',
                  'apps/quick-ears/', 'apps/vocabulary-test/assets/', 'teacher/', 'docs/', 'tools/')
     excluded = {'tests', '.git', 'node_modules', 'firestore', '__pycache__'}
