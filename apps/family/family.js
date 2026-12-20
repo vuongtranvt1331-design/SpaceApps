@@ -6,7 +6,7 @@ import { demoReport } from './demo.js';
 const skills = { listening: 'Nghe', speaking: 'Nói', reading: 'Đọc', writing: 'Viết' };
 const support = { independent: 'Tự làm', hint: 'Có gợi ý', guided: 'Có hướng dẫn', unknown: 'Chưa rõ mức hỗ trợ' };
 const attendance = {
-  on_time: 'Đúng giờ', cancelled: 'Nghỉ buổi', present: 'Có mặt', late: 'Đi muộn', absent: 'Vắng', excused: 'Nghỉ có phép',
+  on_time: 'Đúng giờ', cancelled: 'Nghỉ buổi', late: 'Muộn giờ', absent: 'Vắng', excused: 'Nghỉ có phép',
   makeup: 'Học bù', unknown: 'Chưa có điểm danh'
 };
 const focus = ['', 'Thường xuyên cần hỗ trợ', 'Đôi lúc cần nhắc', 'Ổn định', 'Chủ động'];
@@ -30,6 +30,14 @@ const lessonName = s => s.attendance === 'cancelled' ? 'Nghỉ học'
 const stamp = s => join(lessonName(s), fullDate(s.date), s.slot);
 let report, sessions, selected, skill, seriesKey, page, month;
 const attended = s => ['present', 'on_time', 'late', 'makeup'].includes(s.attendance);
+function arrivals(rows) {
+  const totals = {on_time:0,late:0};
+  for (const row of rows) {
+    if (Object.hasOwn(totals, row.attendance) && wasTaught(row)) totals[row.attendance]++;
+  }
+  if (!totals.on_time && !totals.late) return [];
+  return Object.entries(totals).map(([key,n]) => ({key,label:attendance[key],n}));
+}
 function wasTaught(s) {
   if (s.attendance === 'cancelled') return false;
   return typeof s.taught === 'boolean' ? s.taught : attended(s);
@@ -181,7 +189,7 @@ function lesson() {
     sessions: [...prior.sort(byStart), ...sessions], selected, month,
     chooseMonth: value => { month = value; selected = null; render(); },
     onSelect: s => { selected = s; },
-    renderBody, attended, wasTaught, attendance, lessonName, stamp, el, div, span, p,
+    renderBody, attended, wasTaught, attendance, arrivals, lessonName, stamp, el, div, span, p,
     icon, button, card, fmt, fullDate, shortDate, empty
   });
 }
@@ -360,7 +368,7 @@ function openSkill(key, groupKey = '') {
 
 function progress() {
   const summary = progressOverview({
-    student: report.student, sessions, skills, seriesFor, openSkill, goToSession,
+    student: report.student, sessions, skills, seriesFor, openSkill, goToSession, attendance, arrivals,
     attended, wasTaught, el, div, span, p, icon, button, card, fmt, shortDate, stamp, lessonName
   });
   return div('progress-content', summary, skillDetails());
@@ -441,9 +449,10 @@ function roadmap() {
   const line = (label, value) => tally.append(div('', span('',label),el('strong','',value)));
   line('Buổi lớp gần nhất', lastNumber ? 'Buổi ' + lastNumber : 'Chưa ghi số');
   line('Ca đã dạy có ngày', taught.length);
-  line('Có mặt trong các ca này', taught.filter(attended).length);
+  line('Đã học trong các ca này', taught.filter(attended).length);
   if (prior) line('Đã học trước bàn giao', prior);
-  for (const key of ['late','makeup','excused','absent','cancelled','unknown']) {
+  for (const {label,n} of arrivals(taught.concat(report.student.priorRecords || []))) line(label,n);
+  for (const key of ['makeup','excused','absent','cancelled','unknown']) {
     const n = sessions.filter(s => s.attendance === key).length;
     if (n) line(attendance[key], n);
   }

@@ -12,7 +12,12 @@
 .lesson-filter,.lesson-metric { justify-content:space-between }
 .lesson-filter .picker { flex:none; gap:10px }
 .lesson-count,.lesson-undated,.lesson-date { color:var(--muted); font-size:.95rem; font-weight:700 }
-.lesson-count { display:flex; gap:14px; text-align:right; color:var(--primary) }
+.lesson-filter { flex-wrap:wrap }
+.lesson-count { display:flex; align-items:center; flex-wrap:wrap; gap:6px 14px; color:var(--primary); font-size:.89rem }
+.lesson-count span { display:inline-flex; align-items:center; gap:5px; white-space:nowrap }
+.lesson-count strong { padding:2px 6px; border-radius:6px; background:var(--soft) }
+.lesson-count .arrival-late { color:var(--warning) }
+.lesson-count .arrival-late strong { background:var(--warm) }
 .lesson-away { color:var(--muted); border-left:1px solid var(--border); padding-left:14px }
 .lesson-undated { padding-top:8px }
 .lesson-entry {
@@ -102,7 +107,7 @@
   .lesson-head .attendance { grid-area:1/2; justify-self:end }
   .lesson-head .time { justify-self:end; font-size:.83rem }
   .lesson-date,.lesson-count { font-size:.85rem }
-  .lesson-count { display:grid; gap:2px }
+  .lesson-count { gap:6px 12px; font-size:.8rem }
   .lesson-away { padding-left:0; border:0; color:var(--muted); font-size:.8rem }
   .lesson-topic { align-items:baseline; font-size:1.02rem }
   .lesson-foot { flex-direction:column; gap:4px; align-items:stretch }

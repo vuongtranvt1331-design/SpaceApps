@@ -75,7 +75,7 @@ class FamilyImportTest(unittest.TestCase):
         self.assertNotEqual(first['id'], second['id'])
         self.assertEqual([first['date'], second['date']], ['2026-12-03'] * 2)
         self.assertEqual([first['slot'], second['slot']], ['Ca 1 · 09:15', 'Ca 2 · 16:00'])
-        self.assertEqual([first['attendance'], second['attendance']], ['on_time', 'present'])
+        self.assertEqual([first['attendance'], second['attendance']], ['on_time', 'on_time'])
         self.assertEqual(first['unit'], 'Unit 4')
         self.assertEqual(first['previousHomework'], 'Thiếu\nĐúng 7/10')
         self.assertEqual(second['previousHomework'], 'Chưa nộp')
@@ -87,9 +87,21 @@ class FamilyImportTest(unittest.TestCase):
         self.assertIsNone(first['focus'])
         self.assertIsNone(second['number'])
 
+    def test_arrival_policy_uses_attendance_and_explicit_lateness_not_late_work(self):
+        self.lesson(6, G='Có mặt', N='Con nộp bài muộn.')
+        self.lesson(7, D=2, G='Có mặt', N='Học viên vào muộn 5 phút.')
+        self.lesson(8, D=3, G='Có mặt', S='Đi muộn 15 phút. STAFF-ONLY')
+        self.lesson(9, D=4, G='Có mặt', N='Hôm nay con không đi muộn.')
+        reports, issues = self.read()
+        self.assertEqual(issues, [])
+        self.assertEqual([s['attendance'] for s in reports[0]['sessions']],
+                         ['on_time', 'late', 'late', 'on_time'])
+        self.assertNotIn('STAFF-ONLY', json.dumps(reports))
+
     def test_sessions_taught_and_attendance_are_distinct(self):
         cases = [
-            ('Đã dạy', 'Đi muộn', 'late', True), ('Đã dạy', 'Vắng', 'absent', True),
+            ('Đã dạy', 'Đi muộn', 'late', True), ('Đã dạy', 'Muộn giờ', 'late', True),
+            ('Đã dạy', 'Vắng', 'absent', True),
             ('Đã dạy', 'Chưa rõ', 'unknown', True), ('Đã dạy', None, 'unknown', True),
             ('Nghỉ', None, 'cancelled', False), ('Nghỉ', 'Có phép', 'excused', False),
             ('Nghỉ', 'Vắng', 'absent', False)]
@@ -114,7 +126,7 @@ class FamilyImportTest(unittest.TestCase):
         self.assertEqual(report['student']['priorRecords'], [
             {'number': 1, 'attendance': 'on_time', 'homeworkStatus': 'complete'},
             {'number': 2, 'attendance': 'late', 'homeworkStatus': 'missing'},
-            {'number': 3, 'attendance': 'present', 'homeworkStatus': 'not_assigned'},
+            {'number': 3, 'attendance': 'on_time', 'homeworkStatus': 'not_assigned'},
         ])
         self.assertEqual([s['number'] for s in report['sessions']], [4])
         self.assertEqual([issue['row'] for issue in issues], [9, 10, 12])

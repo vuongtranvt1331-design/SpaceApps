@@ -2,10 +2,6 @@ const homework = {
   complete: 'Hoàn thành', partial: 'Làm một phần', incomplete: 'Chưa hoàn thành',
   missing: 'Thiếu bài', not_submitted: 'Chưa nộp'
 };
-const attendance = {
-  present: 'Có mặt', on_time: 'Đúng giờ', late: 'Đi muộn', makeup: 'Học bù',
-  absent: 'Vắng', excused: 'Nghỉ có phép'
-};
 const focusLabels = ['', 'Thường xuyên cần hỗ trợ', 'Đôi lúc cần nhắc', 'Ổn định', 'Chủ động'];
 const unrecorded = 'Chưa ghi nhận';
 const day = 86400000;
@@ -29,7 +25,7 @@ function weeklyRecords(lessons) {
 }
 
 export function progressOverview({
-  student, sessions, skills, seriesFor, openSkill, goToSession, attended, wasTaught,
+  student, sessions, skills, seriesFor, openSkill, goToSession, attended, wasTaught, attendance, arrivals,
   el, div, span, p, icon, button, card, fmt, shortDate, stamp, lessonName
 }) {
   const lessons = sessions.filter(s => wasTaught(s) && !['absent', 'excused', 'cancelled'].includes(s.attendance));
@@ -124,8 +120,9 @@ export function progressOverview({
     () => div('fo-list', p('Chỉ tính buổi có kết quả bài đã giao. Bài làm một phần chưa tính là hoàn thành.', 'muted'),
       ...assigned.slice().reverse().map(s => sessionLink(s, homework[s.homeworkStatus]))));
   metric('calendar', 'Chuyên cần', present, checked.length,
-    checked.length ? fraction(present, checked.length) + ' buổi có mặt' : 'Chưa có điểm danh',
-    () => div('fo-list', p('Chỉ tính các buổi đã điểm danh, gồm cả vắng và nghỉ có phép.', 'muted'),
+    checked.length ? fraction(present, checked.length) + ' buổi tham gia' : 'Chưa có điểm danh',
+    () => div('fo-list', p(arrivals(checked).map(({label,n})=>label + ' ' + fmt(n) + ' buổi').join(' · '), 'group-name'),
+      p('Chuyên cần tính theo số buổi tham gia. Buổi đã học được tính đúng giờ trừ khi có ghi nhận muộn giờ.', 'muted'),
       ...checked.slice().reverse().map(s => sessionLink(s, attendance[s.attendance]))));
   metric('book', 'Từ vựng', learned, target,
     target ? fraction(learned, target) + ' lượt từ đã học · ' + words.length + ' buổi' : 'Chưa có số từ đã học và được giao',

@@ -3,7 +3,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const packet = window.FamilyPacket;
-  const attendance = {unknown:'Chưa ghi nhận',present:'Có mặt',on_time:'Đúng giờ',late:'Đi muộn',absent:'Vắng',excused:'Nghỉ có phép',makeup:'Học bù',cancelled:'Nghỉ buổi'};
+  const attendance = {on_time:'Đúng giờ',late:'Muộn giờ',unknown:'Chưa ghi nhận',absent:'Vắng',excused:'Nghỉ có phép',makeup:'Học bù',cancelled:'Nghỉ buổi'};
   const taught = {true:'Đã dạy',false:'Chưa dạy'};
   const wasTaught = s => s.taught ?? !['absent','excused','cancelled'].includes(s.attendance);
   const skills = {listening:'Nghe',speaking:'Nói',reading:'Đọc',writing:'Viết'};

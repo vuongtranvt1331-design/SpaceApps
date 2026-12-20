@@ -22,7 +22,7 @@ const missed = s => ['cancelled', 'excused', 'absent'].includes(s.attendance);
 
 export function lessonTimeline({
   sessions, selected = null, month = '', chooseMonth, onSelect, renderBody,
-  attended, wasTaught, attendance, lessonName, stamp, el, div, span, p, icon, button, fmt, fullDate, empty
+  wasTaught, attendance, arrivals, lessonName, stamp, el, div, span, p, icon, button, fmt, fullDate, empty
 }) {
   if (!sessions.length) return empty('Chưa có buổi học nào.');
   const newestFirst = sessions.slice().reverse();
@@ -43,13 +43,13 @@ export function lessonTimeline({
     document.getElementById('monthPicker')?.focus({ preventScroll: true });
   });
   const visible = dated.concat(undated);
-  const present = visible.filter(attended).length;
+  const times = arrivals(visible);
   const away = visible.filter(missed).length;
   const result = div('lesson-list',
     div('lesson-filter',
       div('picker', icon('calendar'), span('', monthName(month)), icon('down'), select),
       div('lesson-count',
-        span('', 'Có mặt ' + fmt(present) + ' buổi'),
+        ...times.map(({key,label,n})=>span('arrival-'+key, label, el('strong','',fmt(n)))),
         away > 0 && span('lesson-away', 'Nghỉ ' + fmt(away) + ' buổi'))));
   if (!visible.length) result.append(empty('Không có buổi học trong tháng này.'));
 

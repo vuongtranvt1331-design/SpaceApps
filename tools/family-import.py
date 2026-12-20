@@ -22,7 +22,7 @@ HEADERS = (
     'Từ mới', 'Nhận xét và lý do', 'Bài tập giao về nhà', 'Hạn nộp',
     'Kết quả bài cũ', 'Nguồn đối chiếu', 'Ghi chú và tài liệu'
 )
-ATTENDANCE = {'Đúng giờ':'on_time', 'Có mặt':'present', 'Đi muộn':'late',
+ATTENDANCE = {'Đúng giờ':'on_time', 'Có mặt':'on_time', 'Đi muộn':'late', 'Muộn giờ':'late',
               'Vắng':'absent', 'Có phép':'excused', 'Chưa rõ':'unknown', '':'unknown'}
 PUBLIC_TEXT = ('topic', 'vocabulary', 'comment', 'homework', 'due', 'previousHomework')
 HOMEWORK = {
@@ -73,11 +73,24 @@ def safe_text(value):
                   '[đã ẩn]', s)
 
 
+def arrival(row):
+    raw=clean(row[5])
+    if raw=='Có mặt':
+        # Use direct arrival observations, never a late homework submission,
+        # a speculative reminder, or the class schedule. Keep staff notes local.
+        pattern=(r'(?i)(?:^|[.!?\n;])\s*(?:(?:hôm nay|buổi này)[, ]+)?'
+                 r'(?:(?:học viên|học sinh|con|em|bạn)\s+)?'
+                 r'(?:đi(?: học)?|vào(?: lớp)?|đến(?: lớp)?|tới(?: lớp)?)\s+(?:muộn|trễ)(?=$|[\s,.!;:])')
+        if any(re.search(pattern,clean(row[i])) for i in (12,17) if i<len(row)):
+            return 'late'
+    return ATTENDANCE.get(raw,'unknown')
+
+
 def make_session(row, when):
     (_, seq, shift, start, status, present, old, topic, first, second, third, vocab,
      feedback, homework, due, result) = row[:16]
     taught = clean(status) == 'Đã dạy'
-    attendance = ATTENDANCE.get(clean(present),'unknown')
+    attendance = arrival(row)
     if not taught and not clean(present) in ('Vắng','Có phép'):
         attendance = 'cancelled'
     topic = safe_text(topic)
@@ -135,7 +148,7 @@ def read_book(path):
                 state=clean(row[4])
                 if state=='Trước bàn giao':
                     seq=number(row[1])
-                    attendance=ATTENDANCE.get(clean(row[5]))
+                    attendance=arrival(row)
                     if seq and attendance in ('present','late','on_time','makeup'):
                         if any(s['number']==seq for s in student['priorRecords']):
                             raise ValueError(f'Tab {len(students)+1}, hàng {index} trùng buổi trước bàn giao.')

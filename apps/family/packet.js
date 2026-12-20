@@ -45,6 +45,13 @@
   function homeworkStatus(value){
     return pick(value,['complete','partial','incomplete','not_submitted','missing','not_assigned','unknown'],'unknown');
   }
+  // In older reports 'present' records attendance without a separate time flag.
+  // The agreed classroom convention is on time unless a late arrival is noted.
+  function arrival(value, comment){
+    if(value!=='present')return value;
+    const late=/(?:^|[.!?\n;])\s*(?:(?:hôm nay|buổi này)[, ]+)?(?:(?:học viên|học sinh|con|em|bạn)\s+)?(?:đi(?: học)?|vào(?: lớp)?|đến(?: lớp)?|tới(?: lớp)?)\s+(?:muộn|trễ)(?=$|[\s,.!;:])/iu;
+    return typeof comment==='string' && late.test(comment.normalize('NFC'))?'late':'on_time';
+  }
   function dateOf(x){
     const s=must(x,'ngày',10);
     requireValue(/^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) &&
@@ -75,7 +82,7 @@
     const priorNumbers=new Set();
     student.priorRecords=list(s.priorRecords,1000).map(record=>{
       const entry=object(record), number=positive(entry.number);
-      const attendance=pick(entry.attendance,['on_time','present','late','makeup']);
+      const attendance=arrival(pick(entry.attendance,['on_time','present','late','makeup']));
       requireValue(number && attendance && !priorNumbers.has(number),'Cần số buổi riêng và điểm danh cho từng buổi trước bàn giao.');
       priorNumbers.add(number);
       return {number,attendance,homeworkStatus:homeworkStatus(entry.homeworkStatus)};
@@ -86,7 +93,7 @@
       try{
         const row=object(item),id=must(row.id,'mã ca');
         requireValue(!ids.has(id),'Trùng mã ca học.');ids.add(id);
-        const attendance=pick(row.attendance,['present','on_time','late','absent','excused','makeup','cancelled','unknown'],'unknown');
+        const attendance=arrival(pick(row.attendance,['present','on_time','late','absent','excused','makeup','cancelled','unknown'],'unknown'),row.comment);
         const taught=row.taught??!['absent','excused','cancelled'].includes(attendance);
         requireValue(typeof taught==='boolean'&&!(taught&&attendance==='cancelled'),'Trạng thái ca học chưa phù hợp.');
         const wordsAssigned=positive(row.wordsAssigned),wordsLearned=count(row.wordsLearned);

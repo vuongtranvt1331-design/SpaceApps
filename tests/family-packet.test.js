@@ -48,7 +48,7 @@ test('Family keeps undated attendance separate and distinguishes zero words from
   assert.equal(student.priorSessions,3);
   assert.equal(student.dailyWordGoal,20);
   assert.deepEqual(student.priorRecords,[
-    {number:1,attendance:'present',homeworkStatus:'complete'},
+    {number:1,attendance:'on_time',homeworkStatus:'complete'},
     {number:2,attendance:'late',homeworkStatus:'partial'},
     {number:3,attendance:'on_time',homeworkStatus:'not_assigned'}
   ]);
@@ -88,7 +88,7 @@ test('Family keeps distinct lesson slots, multiple marks and pending or missing 
   const [am,pm,off] = report.sessions;
   assert.equal(am.date, pm.date);
   assert.deepEqual(report.sessions.map(s=>[s.slot,s.attendance,s.taught]), [
-    ['09:00','on_time',true], ['16:00','present',true], ['','cancelled',false]
+    ['09:00','on_time',true], ['16:00','on_time',true], ['','cancelled',false]
   ]);
   assert.equal(am.previousHomework,'Thiếu');
   assert.equal(pm.previousHomework,'Chưa nộp');
@@ -100,6 +100,17 @@ test('Family keeps distinct lesson slots, multiple marks and pending or missing 
     ['listening','graded',0,3], ['listening','graded',4,5],
     ['writing','pending',null,4], ['reading','missing',0,10]
   ]);
+});
+
+test('Family maps legacy presence to punctuality without conflating late homework or absence', () => {
+  const src=draft();
+  for(const [comment,expected] of [['Học sinh vào muộn 10 phút.','late'],['Đi học trễ.','late'],
+    ['Con nộp bài muộn.','on_time'],['Con không đi muộn.','on_time'],['','on_time']]){
+    src.sessions[1].comment=comment;
+    assert.equal(normalize(src).sessions[1].attendance,expected);
+  }
+  src.sessions[1].attendance='unknown';
+  assert.equal(normalize(src).sessions[1].attendance,'unknown');
 });
 
 test('Family rejects malformed learner and lesson fields without implicit type coercion', () => {

@@ -38,7 +38,7 @@ function session(number, day, topic, extra) {
   const [homeworkStatus, wordsLearned, wordsAssigned, focus] = reviews[number - 1];
   return {
     id: 'sample-' + number, number, date: '2026-' + day, slot: '18:00–19:30',
-    attendance: 'present', unit: 'Unit ' + Math.ceil(number / 4), topic,
+    attendance: 'on_time', unit: 'Unit ' + Math.ceil(number / 4), topic,
     homeworkStatus, wordsLearned, wordsAssigned, focus, focusNote: '',
     previousHomework: '', vocabulary: '', blocks: [], comment: '',
     homework: '', due: '', next: '', assessments: [], ...extra
@@ -51,7 +51,7 @@ export function demoReport() {
     const [date, title, skill, label, result, note] = production[i];
     const last = i === 5;
     sessions.push(session(2 * i + 1, date, title, {
-      slot: last ? '15:00–16:30' : '18:00–19:30', attendance: i === 1 ? 'late' : 'present',
+      slot: last ? '15:00–16:30' : '18:00–19:30', attendance: i === 1 ? 'late' : 'on_time',
       previousHomework: ['', 'Con mới hoàn thành dàn ý.', 'Con chưa nộp thư mời.',
         'Con đã nộp bản ghi âm kể chuyện.', 'Con mới viết được một đoạn so sánh.',
         'Con đã nộp bản ghi âm giới thiệu quê hương.'][i],
