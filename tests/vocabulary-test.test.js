@@ -422,6 +422,35 @@ function uploadQuiz({w,d},draftKey='fixture-draft') {
   const quiz={testTitle:'Unit 4',durationMinutes:2,questions:[vocab.questions[0]]};
   d.dispatchEvent(new w.CustomEvent('test:quiz-file',{detail:{quiz,name:'q.json',draftKey}}));
 }
+
+test('Test keeps the question row with the clock and a single submission action',async t=>{
+  const ui=await open(t,{student:true});
+  const {d,el}=ui;
+  for (const id of ['hwClose','hwTitle','hwTracks','hwMarks','hwPalette','listenTimer','hwSubmit'])
+    assert.ok(el('listenActions').contains(el(id)),id);
+  assert.equal(d.querySelector('#hwInfo,#typeGuide,#hwNext,#homework .palette-box'),null);
+  for (const id of ['hwMarks','qMarks']) {
+    const controls=el(id).querySelectorAll('button');
+    assert.equal(controls.length,3);
+    for (const control of controls) {
+      assert.equal(control.textContent.trim(),'');
+      assert.ok(control.querySelector('svg use'));
+      assert.ok(control.title && control.title===control.getAttribute('aria-label'));
+    }
+  }
+  uploadQuiz(ui);
+  el('btnStart').click();
+  assert.ok(el('examActions').contains(el('paletteGrid')));
+  assert.ok(el('btnNextQ').hidden);
+  assert.ok(!el('btnOpenSubmitModal').hidden);
+  el('btnFlagQuestion').click();
+  el('quizOpenMap').click();
+  assert.ok(el('hwMapDialog').open);
+  assert.ok(el('mapChoices').firstChild.classList.contains('flagged'));
+  el('mapChoices').firstChild.click();
+  assert.ok(!el('hwMapDialog').open);
+  assert.equal(d.activeElement,el('qPromptText'));
+});
 test('Test records time once, locks the submission and reopens the answer review',async t=>{
   const ui=await open(t,{student:true});
   const {el,d,w}=ui;
@@ -492,10 +521,19 @@ test('Listening shows ten questions per Part, supports jumping across 40 answers
   await settle();
   assert.equal(d.querySelectorAll('.hw-question input').length,10,el('assignmentMessage').textContent);
   assert.equal(el('hwPalette').children.length,40);
+  assert.ok(d.body.classList.contains('taking-paper'));
+  assert.equal(el('hwTracks').options.length,4);
+  el('hwTracks').selectedIndex=3;
+  el('hwTracks').dispatchEvent(new w.Event('change'));
+  assert.equal(d.querySelector('.hw-num').textContent,'31');
+  el('hwTracks').selectedIndex=0;
+  el('hwTracks').dispatchEvent(new w.Event('change'));
   el('hwPen').click();
   tapWord(d,el('hwSheet'),'.hw-question .token');
   el('hwPen').click();
   el('hwPalette').children[22].click();
+  assert.equal(el('hwTracks').selectedIndex,2);
+  assert.equal(el('hwTitle').textContent,'Part 3');
   assert.equal(d.querySelectorAll('.hw-question input').length,10);
   assert.equal(d.querySelector('.hw-num').textContent,'21');
   el('hwPalette').children[0].click();
@@ -503,12 +541,14 @@ test('Listening shows ten questions per Part, supports jumping across 40 answers
   assert.equal(el('listenTime').textContent,'06:00');
   const answer=d.querySelector('.hw-question input');
   answer.value='123'; answer.dispatchEvent(new w.Event('input'));
+  assert.equal(el('partCount').textContent,'1/10');
   visibility(w,d,true); now+=70000; visibility(w,d,false);
   el('hwSubmit').click();el('hwConfirm').click();
   assert.match(el('hwScore').textContent,/Rời bài 1 lần/);
   assert.deepEqual(history(w).map(r=>[r.correct,r.keyed,r.leaves,r.returns,r.elapsed]),[[1,40,1,1,70]]);
   assert.equal(el('hwRetry'),null);
   assert.equal(el('hwSubmit').hidden,true);
+  assert.ok(!d.body.classList.contains('taking-paper'));
   el('hwConfirm').click();
   assert.equal(d.querySelector('.hw-question input').readOnly,true);
   assert.deepEqual(history(w).map(r=>r.elapsed),[70]);

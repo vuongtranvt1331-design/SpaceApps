@@ -2,13 +2,41 @@ import { readPackage, fileLimit, letter, score, renderPaper, assignments, create
 
 const $ = id => document.getElementById(id);
 const audio = $('hwAudio'), sheet = $('hwSheet'), zone = $('assignmentDrop'), message = $('assignmentMessage');
-const mapDialog = $('hwMapDialog'), map = $('hwMap'), mapHome = map.parentElement;
+const mapDialog = $('hwMapDialog');
 const profile = window.SpaceSuite?.profile() || '';
 let lesson, key, state, result, current = 0, audioUrl, clipEnd = Infinity, serial = 0;
 let clock, entries = [], active = 0;
 const tools = window.TestTools;
 const records = window.TestRecords;
 const reading = () => lesson?.skill === 'reading';
+function partTitle(track,index){
+  const prefix=(reading()?'Passage ':'Part ')+(lesson.partNumber || index+1);
+  const title=track.title.replace(/^(?:(?:reading|listening)\s+)?(?:passage|part)\s+\d+\b[\s:·.\-–—]*/i,'').trim();
+  return title ? prefix+' – '+title : prefix;
+}
+// Mobile keyboards can resize the visual viewport without resizing the page.
+// Keep the focused answer inside its own scroll pane without moving the text.
+function fitPaper() {
+  if (!state || result) return;
+  const viewport=window.visualViewport;
+  const keyboard=viewport && viewport.scale===1 && viewport.height<window.innerHeight-1;
+  if (keyboard) document.body.style.setProperty('--paper-height',viewport.height+'px');
+  else document.body.style.removeProperty('--paper-height');
+  const heading=sheet.querySelector('.paper-text h2');
+  const title=$('hwTitle');
+  if (heading) heading.hidden=heading.textContent===title.textContent &&
+    title.clientWidth>1 && title.scrollWidth<=title.clientWidth;
+  const field=document.activeElement;
+  if (sheet.contains(field) && field.matches('input') && field.getClientRects().length)
+    field.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+window.addEventListener('resize',fitPaper);
+window.visualViewport?.addEventListener('resize',fitPaper);
+// A diagram in an earlier group may finish loading after a jump to a later
+// question. Recheck only the field that still has focus in this paper.
+sheet.addEventListener('load',event=>{
+  if (event.target.matches('img') && sheet.contains(document.activeElement)) fitPaper();
+},true);
 function readingTab(passage) {
   sheet.classList.toggle('show-passage',passage);
   $('showPassage').setAttribute('aria-pressed',String(passage));
@@ -131,7 +159,7 @@ function capturePosition() {
   if (!state || result || !key || state.submitted)return;
   const previous=state.position?.track===current?state.position:{};
   const text=sheet.querySelector('.paper-text'), questions=sheet.querySelector('.paper-questions');
-  state.position={track:current, y:window.scrollY,
+  state.position={track:current, y:reading()?window.scrollY:sheet.scrollTop,
     passage:sheet.classList.contains('show-passage'),left:text?.clientHeight?text.scrollTop:previous.left,
     right:questions?.clientHeight?questions.scrollTop:previous.right,
     audio:audio.readyState?audio.currentTime:previous.audio, speed:$('hwSpeed').value};
@@ -163,7 +191,7 @@ function restorePosition(){
     const text=sheet.querySelector('.paper-text'),questions=sheet.querySelector('.paper-questions');
     if(text)text.scrollTop=pos.left||0;
     if(questions)questions.scrollTop=pos.right||0;
-    window.scrollTo(0,pos.y||0);
+    if(!reading())sheet.scrollTop=pos.y||0;
     const input=sheet.querySelector('[data-order="'+active+'"] input');
     if(input && input.getClientRects().length)input.focus({preventScroll:true});
   };
@@ -182,10 +210,8 @@ function save() {
     records.checkpoint(state,{title:lesson.title,kind:reading()?'Reading':'Listening',paperId:lesson.id||'',
       keyed:lesson.keyed,correct,filled,grade,answers:entries.map(entry=>state.answers[entry.id]||'')});
   }
-  if (storeDraft(key,state)) {
-    $('hwSaved').textContent = state.submitted ? 'Đã lưu bài làm trên máy' :
-      'Đã lưu · Đồng hồ vẫn chạy khi rời bài.';
-  } else $('hwSaved').textContent='Chỉ lưu trong phiên này. Hãy tải bài làm trước khi thoát.';
+  const saved=storeDraft(key,state);
+  $('hwSaved').textContent=saved?'':'Chỉ lưu trong phiên này. Hãy tải bài làm trước khi thoát.';
   if(isItem() && !state.submitted)shelf.changed(key,state.away);
 }
 function report(text) {
@@ -193,33 +219,28 @@ function report(text) {
   message.textContent=text;
 }
 const shelf=createShelf({win:window,profile,records,launch,finalize,identify,activeKey:()=>key,draft:draftFor,report});
-const closeText=$('hwClose').lastChild;
 function launch(data,id) {
     document.dispatchEvent(new Event('test:reset'));
     if (expired(data) && !draftFor(id)?.submitted && !records.submission(id)) { shelf.render();return; }
     key=id;
     lesson=data;
-    closeText.textContent=isItem()?'Danh sách bài':'Đổi bài';
+    $('hwClose').title=isItem()?'Đổi bài · Về danh sách bài':'Đổi bài';
     $('hwDue').hidden=data.dueAt==null;
     $('hwDue').textContent=data.dueAt==null?'':'Hạn nộp · '+records.displayDue(data.dueAt);
     $('homework').classList.toggle('reading',reading());
     $('homework').classList.toggle('paper',!!lesson.format);
-    $('typeGuide').hidden=!lesson.format;
     $('readingTabs').hidden=!reading();
     $('hwSpeed').parentElement.hidden=audio.hidden=reading();
-    $('hwTracks').hidden=!!lesson.partNumber;
+    $('hwTracks').disabled=lesson.tracks.length===1;
     $('hwTracks').setAttribute('aria-label',reading()?'Các bài đọc':'Các phần nghe');
     entries = lesson.tracks.flatMap((t,part) => t.questions.map((q,j)=>({part,j,id:part+'-'+j})));
     $('hwPalette').replaceChildren();
     state = resume();
-    $('hwTitle').textContent = lesson.partNumber ? 'Bài '+lesson.partNumber+' · '+lesson.tracks[0].title : lesson.title;
-    $('hwInfo').textContent = (lesson.partNumber?'':lesson.tracks.length + ' phần · ') + lesson.total + ' câu · ' + lesson.durationMinutes + ' phút · ' +
-      (lesson.keyed === lesson.total ? 'Tự chấm' : lesson.keyed ? lesson.keyed+' câu tự chấm' : 'Chưa có đáp án');
     $('hwProgress').max = lesson.total;
     $('hwTracks').replaceChildren(...lesson.tracks.map((t, i) => {
-      const item = button('', () => loadTrack(i));
-      item.title = t.title;
-      item.append(create('span',(reading()?'Passage ':'Part ')+(i+1)),create('small'));
+      const item = create('option');
+      item.value = i;
+      item.textContent = partTitle(t,i);
       return item;
     }));
     message.textContent = '';
@@ -340,13 +361,14 @@ $('hwClose').onclick = () => {
   releaseSound();
   clearInterval(clock);
   $('homework').hidden = $('listenActions').hidden = true;
+  document.body.classList.remove('taking-paper');
+  document.body.style.removeProperty('--paper-height');
   $('setup').hidden = false;
   lesson = state = result = key = null;
   sheet.replaceChildren();
   $('hwTracks').replaceChildren();
   $('hwClips').replaceChildren();
   $('hwTitle').textContent = $('hwTrack').textContent = $('hwScore').textContent = '';
-  $('hwNext').onclick = null;
   entries = [];
   $('hwPalette').replaceChildren();
   $('assignmentMessage').textContent = '';
@@ -368,17 +390,6 @@ function setActive(i) {
   for (const el of sheet.querySelectorAll('.hw-question')) el.classList.toggle('active',Number(el.dataset.order)===i);
   refreshMap();
 }
-// Keep one set of numbered buttons for the desktop sidebar and mobile sheet.
-$('hwOpenMap').onclick = () => {
-  mapDialog.append(map);
-  mapDialog.showModal();
-  $('hwPalette').querySelector('[aria-current]')?.scrollIntoView({block:'nearest'});
-};
-$('hwCloseMap').onclick = () => mapDialog.close();
-mapDialog.onclose = () => mapHome.append(map);
-window.matchMedia?.('(max-width:760px)').addEventListener('change', e => {
-  if (!e.matches && mapDialog.open) mapDialog.close();
-});
 function jump(i) {
   if (mapDialog.open) mapDialog.close();
   const {part} = entries[i];
@@ -386,23 +397,19 @@ function jump(i) {
   setActive(i);
   if (reading()) readingTab(false);
   const target=sheet.querySelector('[data-order="'+i+'"]');
-  const player=$('hwTrack').closest('.hw-player');
-  const offset = document.querySelector('.top').offsetHeight + (getComputedStyle(player).position==='sticky' ? player.offsetHeight : 0) + 22;
-  sheet.style.setProperty('--question-offset',offset+'px');
-  target.scrollIntoView({block:reading()?'nearest':'start'});
+  target.scrollIntoView({block:'nearest',inline:'nearest'});
   (target.querySelector('input') || target).focus({preventScroll:true});
   save();
 }
 function progress() {
-  let count = 0;
-  lesson.tracks.forEach((t, i) => {
-    const n = t.questions.filter((_, j) => state.answers[i+'-'+j]?.trim()).length;
-    $('hwTracks').children[i].lastChild.textContent = n + '/' + t.questions.length;
-    count += n;
+  let count=0;
+  lesson.tracks.forEach((t,i)=>{
+    const done=t.questions.filter((_,j)=>state.answers[i+'-'+j]?.trim()).length;
+    if(i===current) $('partCount').textContent=done+'/'+t.questions.length;
+    count+=done;
   });
   $('hwProgress').value = count;
-  $('hwMapCount').textContent = $('hwCount').textContent = count + '/' + lesson.total;
-  $('hwOpenMap').setAttribute('aria-label','Mở phiếu trả lời, đã làm '+count+' trên '+lesson.total+' câu');
+  $('hwCount').textContent = count + '/' + lesson.total;
   refreshMap();
   return count;
 }
@@ -415,6 +422,8 @@ function renderSession() {
   $('listenTimer').hidden = state.submitted;
   $('listenTimer').setAttribute('aria-label','Thời gian còn lại');
   result = state.submitted ? score(lesson, state.answers) : null;
+  document.body.classList.toggle('taking-paper',!result);
+  if (result) document.body.style.removeProperty('--paper-height');
   $('hwSubmit').hidden = !!result;
   $('hwDownload').hidden = !result;
   $('hwDownload').textContent=isItem()?'Tải cả bộ':'Tải bài làm';
@@ -447,31 +456,29 @@ function renderSession() {
     if(isItem())shelf.render();
   }
 }
+$('hwTracks').onchange=()=>loadTrack($('hwTracks').selectedIndex);
 function loadTrack(i, scroll = true) {
   releaseSound();
   if(state.track!==i)state.position=null;
   current = state.track = i;
   active = state.active = !scroll && entries[state.active]?.part===i ? state.active : entries.findIndex(e=>e.part===i);
   const t = lesson.tracks[i];
-  [...$('hwTracks').children].forEach((b,n) => b.setAttribute('aria-pressed',String(i===n)));
-  $('hwTrack').textContent = reading() || lesson.partNumber ? t.title : /^Part\s+\d+/i.test(t.title) ? t.title : 'Part '+(i+1)+' · '+t.title;
-  const tab = $('hwTracks').children[i];
-  $('hwTracks').scrollLeft = tab.offsetLeft-$('hwTracks').children[0].offsetLeft;
-  $('hwPrevious').hidden = i === 0;
-  const last = i === lesson.tracks.length - 1;
-  $('hwNext').textContent = !last ? 'Phần sau →' : result ? (isItem()?'Tải kết quả cả bộ':'Tải bài làm') : 'Nộp bài';
-  $('hwNext').onclick = !last ? () => loadTrack(i+1) : result ? download : confirmAction;
+  $('hwTracks').selectedIndex=i;
+  const heading=partTitle(t,i);
+  $('hwTitle').textContent=heading;
+  $('hwTracks').title=heading;
+  $('hwTrack').textContent = lesson.title===t.title?'':lesson.title;
   $('hwAudioError').textContent = '';
   if (!reading()) loadAudio(t);
   else { $('hwClips').replaceChildren(); readingTab(true); }
   renderSheet(t);
+  if (reading()) sheet.querySelector('.paper-text h2').textContent=heading;
+  sheet.scrollTop=0;
   setActive(active);
   progress();
+  fitPaper();
   save();
-  if (scroll) {
-    (reading() ? tab : $('hwTrack')).focus({preventScroll:true});
-    if (!$('hwTracks').hidden) $('hwTracks').scrollIntoView({block:'start'});
-  }
+  if (scroll) $('hwTracks').focus({preventScroll:true});
 }
 function loadAudio(t) {
   audioUrl = URL.createObjectURL(soundBlob(window,t));
@@ -498,7 +505,6 @@ audio.onerror = () => {
   if (audioUrl) $('hwAudioError').textContent = 'Không phát được audio. Hãy thử trình duyệt khác hoặc nhờ giáo viên xuất lại bằng MP3.';
 };
 $('hwSpeed').onchange = e => { audio.playbackRate = Number(e.target.value); };
-$('hwPrevious').onclick = () => loadTrack(current - 1);
 
 function withWords(el,text) {
   el.textContent = text;

@@ -67,6 +67,8 @@ function readGroup(g,offset) {
     must(Number.isInteger(limit)&&limit>=0&&limit<=100,'Giới hạn từ hoặc số không hợp lệ.');
   const unordered=type==='multi'||g.unordered===true;
   const group={type,title,instruction,codes,options,maxWords,maxNumbers,unordered,reuse:g.reuse!==false};
+  // The permissive default for old files is not an instruction from the setter.
+  if(g.reuse===true) group.explicitReuse=true;
   if (g.image) group.image=media(g.image,'image');
   if (['map','plan','diagram'].includes(type)) must(group.image,'Thiếu ảnh bản đồ hoặc sơ đồ.');
   const table=type==='table';

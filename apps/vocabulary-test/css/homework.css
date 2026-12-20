@@ -10,21 +10,14 @@
 #assignmentMessage {overflow-wrap:anywhere;text-align:center;margin:0}
 #assignmentMessage:empty,#hwAudioError:empty,#status:empty {display:none}
 #homework {margin:24px auto 60px;overflow-wrap:anywhere}
-.hw-heading,.hw-nav,.hw-actions,#hwClips,#hwTracks {display:flex;gap:10px;align-items:center}
-.hw-heading {flex-wrap:wrap;margin-bottom:20px}
-.hw-heading button {padding:7px 11px}
-.hw-heading h1 {flex:1;margin:0}
+#hwClips {display:flex;gap:10px;align-items:center}
 #hwSaved {font-size:.86rem;color:var(--muted)}
 .hw-main {min-width:0}
-#homework .panel:not(.palette-box) {padding:20px 24px;border-radius:16px;box-shadow:none}
+#homework .panel {padding:20px 24px;border-radius:16px;box-shadow:none}
 .hw-grade:has(#hwScore:not([hidden])) {display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--soft);border:1px solid var(--line);border-radius:16px;margin-bottom:18px;padding:18px 22px}
 #hwScore {scroll-margin-top:95px}
 #hwScore:focus {outline:none}
 #hwScore h2 {font-size:1.45rem;margin-bottom:6px}
-#hwTracks {overflow:auto;padding:3px 2px 10px}
-#hwTracks button {gap:9px;flex:none;padding:8px 14px}
-#hwTracks small {opacity:.9}
-#hwTracks button[aria-pressed=true] {background:var(--cover);color:white}
 .hw-player {position:sticky;top:82px;z-index:1;scroll-margin-top:88px}
 #hwTrack {flex:1;font-size:1.18rem;max-height:3.9em;overflow:auto}
 #hwSpeed {font-size:.89rem;padding:6px 10px}
@@ -45,76 +38,41 @@
 .hw-flag {margin-left:auto;min-height:34px;padding:6px 8px;align-self:flex-start;flex:none}
 .hw-flag[aria-pressed=true] svg {fill:#ffc652;stroke:#ffc652}
 .hw-flag svg {width:17px;height:17px}
-#hwCount {color:var(--primary)}
-#hwInfo {margin:-7px 0 14px}
-#hwOpenMap {display:none}
 #hwMapDialog {width:min(94vw,580px);max-height:90dvh;padding:0 16px 16px;overscroll-behavior:contain}
 #hwMapDialog > .bar {position:sticky;top:0;background:var(--paper);padding:12px 0;z-index:1}
 #hwMapDialog h2 {font-size:1.2rem}
 #hwCloseMap {min-width:44px;padding:6px}
-#hwMapDialog .palette-box {position:static;padding:0;border:0;box-shadow:none}
-#hwPalette .wrong {border-color:var(--bad);background:var(--paper);color:var(--bad)}
-#hwNext {margin-left:auto}
 #hwSheet .short {grid-template-columns:minmax(0,1fr) minmax(110px,32%);align-items:center}
 .short p {grid-column:1/-1}
 @media(max-width:760px) {
  .assignment-drop {padding:16px;gap:10px}
  .headphones {width:48px}
  #homework {margin-top:14px}
- .hw-heading {gap:6px;margin-bottom:12px}
- #hwSaved {font-size:.78rem;flex-basis:100%}
+ #hwSaved {font-size:.78rem}
  .hw-grade:has(#hwScore:not([hidden])) {padding:14px}
- #homework .panel:not(.palette-box) {padding:12px}
+ #homework .panel {padding:12px}
  .hw-player {top:64px}
  .hw-track-heading {gap:8px;flex-wrap:nowrap}
  #hwTrack {font-size:.98rem;min-width:0}
  #hwSpeed {padding:5px 6px;min-height:40px}
  #hwAudio {margin-top:8px}
- #hwOpenMap {display:flex;gap:6px;min-height:40px;padding:6px 9px;background:var(--soft);color:var(--primary);font-size:.88rem;font-variant-numeric:tabular-nums}
- #hwOpenMap .icon {width:17px;height:17px}
- #hwTracks {gap:5px}
- #hwTracks button {padding:7px 10px;font-size:.83rem}
- .hw-heading h1 {font-size:1.03rem}
  #hwSheet .short {grid-template-columns:minmax(0,1fr)}
- #homework .layout > .palette-box {display:none}
- #hwPalette {gap:8px}
- #hwPalette button {min-height:40px}
- #hwProgress {margin:7px 0 12px}
- #hwInfo {margin-bottom:6px;font-size:.8rem}
- #homework .legend {margin-top:10px}
-}
-@media(max-width:470px) {
- #homework .nav button {font-size:.84rem;padding:9px 10px}
-}
-@media(min-width:761px) and (max-width:900px) {
- #hwTracks {gap:6px}
- #hwTracks button {padding-inline:10px;gap:6px}
 }
 @media(max-height:480px) { .hw-player {position:static} }
-#hwTracks {scroll-margin-top:84px}
 #hwSheet:has(.short) {gap:5px;margin-top:6px}
 #hwSheet .short h3 {font-weight:550;align-items:center;font-size:1rem}
 #homework #hwSheet .short {padding:5px 12px;border-radius:10px}
 #hwSheet .short input {padding:6px 12px;height:36px;border-radius:8px}
-#hwMarks {margin:8px 0 5px}
 @media(min-width:980px) {
  #homework {margin-top:12px}
- .hw-heading {margin-bottom:8px}
- #hwTracks {padding-bottom:7px}
  #homework .panel.hw-player {display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,49%);align-items:center;padding:8px 14px;column-gap:14px}
  #hwTrack {font-size:1.02rem}
  #hwAudio {margin:0}
- #hwClips,#hwAudioError {grid-column:1/-1}
 }
 @media(max-width:760px) {
  #homework #hwSheet .short {padding:10px 12px;gap:6px}
  #hwSheet .short input {height:42px;font-size:16px}
 }
-@media(max-width:470px) {
- #hwTracks button {min-width:0;flex:1;flex-direction:column;gap:1px;padding:6px}
- #hwTracks:has(button:nth-child(5)) button {flex:none;min-width:72px}
-}
-
 /* Results are scoped to this browser and the selected SPACE-APP profile. */
 #testHistory {margin:20px 0 36px; padding:clamp(16px,3vw,28px); overflow-wrap:anywhere}
 #testHistory h2 {font-size:1.25rem}
@@ -138,16 +96,18 @@
 }
 
 /* AI packages: answer fields live in the original forms, tables and reading passages. */
-.paper .paper-guide {margin:8px 0;font-size:.84rem}
 .paper .paper-group {min-width:0;overflow-wrap:anywhere}
 .paper-questions {display:grid;align-content:start;min-width:0;gap:16px}
-.paper .group-heading {display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:.87rem;font-weight:650;color:var(--muted)}
-.group-heading strong {color:var(--primary);background:var(--soft);padding:4px 10px;border-radius:8px}
-.group-instruction {white-space:pre-line;font-weight:650;margin:14px 0}
+.paper .group-heading h3 {font-size:1.04rem;font-weight:750;margin:0;color:var(--primary);line-height:1.35}
+.group-instruction {white-space:pre-line;font-weight:450;line-height:1.5;margin:10px 0}
+.group-instruction .constraint,.statement-key dt {font-weight:750}
+.statement-key {display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0 14px;font-size:.92rem;line-height:1.45}
+.statement-key dt {color:var(--primary);font-size:inherit}
+.statement-key dd {margin:0;font:inherit}
 .paper-options {margin:12px 0;padding:14px;background:var(--bg);border-radius:12px;display:grid;gap:8px}
 .paper-options>div {display:grid;grid-template-columns:minmax(2ch,auto) 1fr;gap:12px}
-.paper-options b,.paper-hint {color:var(--primary)}
-.paper-hint {font-size:.85rem;font-weight:600}
+.paper-options b {color:var(--primary)}
+.paper-options>strong {text-align:center}
 .paper-lines {margin:12px 0 0;line-height:1.95;white-space:pre-line}
 .paper-lines>*+* {margin-top:12px}
 .type-notes ul {padding-left:20px}
@@ -179,44 +139,14 @@
 #figureViewer {width:96vw;max-width:96vw;max-height:95dvh;overflow:auto;padding:12px}
 #figureViewer img {max-width:none;width:max(1100px,100%)}
 #figureViewer form {position:sticky;top:0;left:0;width:fit-content}
-#readingTabs {display:none}
-main.wrap:has(.reading:not([hidden])) {width:min(1510px,96%)}
-#homework.reading .layout {grid-template-columns:minmax(0,1fr);gap:12px}
-#homework.reading .hw-player {padding:8px 14px;position:static}
-#homework.reading .hw-heading {margin-bottom:10px}
-.reading .markbar {margin:8px 0}
-.reading #hwSheet {grid-template-columns:1fr 1fr;align-items:start;gap:16px}
-.reading .paper-text,.reading .paper-questions {height:clamp(340px,calc(100dvh - 345px),820px);overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain}
+body:not(.taking-paper) main.wrap:has(.reading:not([hidden])) {width:min(1510px,96%)}
 .reading .paper-text {line-height:1.88;white-space:pre-line}
 .reading .paper-text p {margin-top:16px}
 .reading .paper-text h2 {font-size:1.3rem}
-.reading .paper-questions {padding-right:4px}
 .reading .answer-slot,.reading .answer-slot input {scroll-margin-block:24px}
-@media(min-width:761px) {
-  #homework.reading .hw-player {display:none}
-  .reading #hwMap {position:static;max-height:none;padding:14px}
-  .reading #hwPalette {grid-template-columns:repeat(auto-fit,minmax(36px,1fr));gap:7px}
-  .reading #hwInfo {margin:0}
-  .reading .hw-main {display:contents}
-  .reading .layout {display:flex;flex-direction:column;align-items:stretch}
-  .reading .hw-nav,.reading .nav {order:2}
-  .reading #hwSheet,.reading .paper-guide,.reading .markbar {margin:0}
-  .reading #hwTracks {padding-bottom:0}
-  .reading #hwMap .legend,.reading #hwMap progress {display:none}
-}
-@media(max-width:760px){
-  main.wrap:has(.reading:not([hidden])) {width:94%}
-  .reading #hwSheet {grid-template-columns:minmax(0,1fr)}
+@media(max-width:760px) {
   .reading #hwSheet.show-passage .paper-questions,.reading #hwSheet:not(.show-passage) .paper-text {display:none}
-  #readingTabs:not([hidden]) {display:flex;gap:6px;padding-top:6px}
-  #readingTabs button {flex:1;min-height:36px;padding:6px}
-  #homework.reading .hw-player {position:sticky;top:62px}
-  .reading .paper-text h2 {display:none}
   .reading .paper-text p:first-of-type {margin-top:0}
-  .reading .paper-questions,.reading .paper-text {overscroll-behavior:auto;height:max(345px,calc(100dvh - 265px))}
-  .reading .paper-questions {padding:0}
-  .paper .paper-guide {font-size:.8rem}
-  .paper .answer-slot input {font-size:16px}
 }
 #historyList .attempt-detail {grid-column:1/-1;box-shadow:none;border-radius:10px;padding:0;overflow:hidden}
 .attempt-detail summary {padding:8px 12px;font-size:.9rem;color:var(--primary);font-weight:650}
@@ -272,4 +202,191 @@ main.wrap:has(.reading:not([hidden])) {width:min(1510px,96%)}
   .pack-summary {align-items:stretch;flex-direction:column;padding:14px;gap:10px}
   .pack-state {overflow-wrap:anywhere}
   .pack-row {grid-template-columns:auto minmax(0,1fr) auto}
+}
+
+/* Keep the paper, audio and answer controls inside a single viewport. */
+.assistive,.taking-paper #hwDue,#exam .subject {
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
+  margin:0;padding:0;white-space:nowrap
+}
+.top:has(.test-bar:not([hidden])) {background:var(--paper)}
+.top-inner:has(.test-bar:not([hidden])) {width:100%;min-height:0;gap:8px;padding:4px 14px}
+.top-inner:has(.test-bar:not([hidden])) .brand,
+.top-inner:has(#listenActions:not([hidden])) .back {display:none}
+.top-inner:has(#examActions:not([hidden])) .back {font-size:0;gap:0;width:36px;flex:none}
+.test-bar {
+  flex:1;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;
+  gap:4px 12px;align-items:center
+}
+.paper-tools {display:flex;align-items:center;gap:12px;min-width:0}
+.test-bar .exit-paper {white-space:nowrap;font-size:.87rem}
+.part-heading {position:relative;display:flex;align-items:center;gap:4px;min-width:0;max-width:min(31vw,540px);min-height:38px}
+#hwTitle {font-size:1.16rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.part-heading .icon {color:var(--primary);width:17px}
+.part-heading:has(select:disabled) .icon {display:none}
+.part-heading:focus-within {outline:2px solid var(--primary);outline-offset:2px;border-radius:5px}
+.part-heading:has(#hwTitle:focus) {outline:none}
+.part-heading:has(select:enabled:hover) {color:var(--primary)}
+#hwTracks {position:absolute;inset:0;opacity:0;width:100%;height:100%;min-height:0;padding:0}
+#hwTracks:disabled {cursor:default}
+#partCount {font-size:.82rem;font-weight:650;color:var(--primary);background:var(--soft);border-radius:8px;padding:4px 8px;font-variant-numeric:tabular-nums}
+.test-bar .primary {min-height:38px;padding:7px 15px;border-radius:9px;white-space:nowrap}
+.test-bar [role=timer] {font-size:1.12rem;gap:6px;white-space:nowrap}
+.test-bar .markbar {margin:0;flex-wrap:nowrap;gap:2px}
+.test-bar :is(.exit-paper,.markbar button,.open-map) {
+  min-height:36px;min-width:36px;padding:7px;gap:6px;line-height:1;
+  border-radius:8px;background:transparent;border-color:transparent
+}
+.test-bar .markbar button[aria-pressed=true] {background:var(--primary);color:var(--on)}
+.test-bar .markbar .icon {height:18px;width:18px}
+.test-bar .markbar button:disabled {opacity:.35}
+.test-bar .markbar {border-left:1px solid var(--line);padding-left:10px}
+.answer-strip {display:flex;align-items:center;gap:6px;min-width:0}
+.answer-strip .question-grid {
+  --chip:35px;
+  display:flex;align-items:center;overflow:auto hidden;scrollbar-width:none;
+  flex:1;min-width:0;padding:5px;gap:6px;overscroll-behavior-x:contain
+}
+.answer-strip .question-grid::-webkit-scrollbar {display:none}
+.answer-strip .question-grid button {
+  flex:0 0 var(--cell,var(--chip));min-height:35px;font-size:.88rem;line-height:1;font-variant-numeric:tabular-nums
+}
+.answer-strip .question-grid button:first-child {margin-left:auto}
+.answer-strip .question-grid button:last-child {margin-right:auto}
+.answer-strip .question-grid button:focus-visible {outline-offset:1px}
+.answer-strip .question-grid .flagged::after {height:8px;width:8px;right:-3px;top:-3px}
+.test-bar .open-map {color:var(--primary);background:var(--soft)}
+#mapChoices {grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:10px}
+:is(#hwPalette,#mapChoices) .wrong {border-color:var(--bad);background:var(--paper);color:var(--bad)}
+#readingTabs button {flex:none;padding:5px 14px;font-size:.85rem;min-height:34px;border-radius:8px;white-space:nowrap}
+#readingTabs {display:none}
+
+.taking-paper {height:100vh;height:var(--paper-height,100dvh);display:flex;flex-direction:column;overflow:hidden}
+.taking-paper .top {flex:none}
+.taking-paper main.wrap,.taking-paper #homework,.taking-paper #homework .layout,
+.taking-paper #homework .hw-main {
+  display:flex;flex:1;min-width:0;min-height:0;width:100%;flex-direction:column;
+  align-items:stretch;margin:0;padding:0;gap:0
+}
+#hwSaved:empty {display:none}
+#hwSaved:not(:empty),#draftWarning {color:var(--bad);margin:0;padding:5px 12px;text-align:center}
+.taking-paper #homework #hwSheet {
+  flex:1;min-height:0;min-width:0;margin:0;align-content:start;
+  overflow:auto;overscroll-behavior:contain;scroll-padding:12px;
+  padding:12px clamp(10px,1.5vw,24px) max(14px,env(safe-area-inset-bottom))
+}
+#homework .layout {grid-template-columns:minmax(0,1fr)}
+#homework.reading .hw-player {display:none}
+#homework.reading #hwSheet {grid-template-columns:repeat(2,minmax(0,1fr))}
+#homework.reading .paper-text,#homework.reading .paper-questions {
+  min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;
+  scrollbar-width:thin;scroll-padding-block:12px
+}
+.taking-paper #homework.reading #hwSheet {
+  overflow:hidden;padding:0;gap:0;grid-template-rows:minmax(0,1fr);
+  align-items:stretch;align-content:stretch;background:var(--paper)
+}
+.taking-paper #homework.reading :is(.paper-text,.paper-questions) {
+  padding:clamp(16px,1.4vw,26px) clamp(18px,2vw,44px) max(24px,env(safe-area-inset-bottom));
+  height:auto;border:0;border-radius:0
+}
+.taking-paper #homework.reading .paper-questions {border-left:1px solid var(--line);gap:22px}
+.taking-paper #homework.reading .paper-group {border:0;padding:0;border-radius:0}
+.taking-paper #homework.reading .paper-group+.paper-group {border-top:1px solid var(--line);padding-top:20px}
+.taking-paper .paper .group-instruction {margin:6px 0 8px}
+.taking-paper .type-headings .paper-lines>p+p {margin-top:5px}
+.taking-paper .paper-options {padding:12px 14px;gap:6px}
+.taking-paper #hwSheet :is(.hw-question,.hw-question input) {scroll-margin-block:8px}
+.taking-paper .paper-text h2[hidden]+p {margin-top:0}
+.taking-paper .type-form .paper-lines>p {max-width:44rem}
+@media(min-width:1060px) {
+  .taking-paper #homework:not(.reading) .paper-questions:has(.paper-group:nth-child(2)) {
+    grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px
+  }
+  .taking-paper #homework:not(.reading) .paper-group:first-child:nth-last-child(3) {grid-row:span 2}
+  .taking-paper #homework:not(.reading) .paper-group {padding:14px 18px}
+  .taking-paper #homework:not(.reading) .paper-lines {margin-top:6px;line-height:1.65}
+  .taking-paper #homework:not(.reading) .paper-lines>*+* {margin-top:6px}
+  .taking-paper #homework:not(.reading) .type-flow .paper-lines>p+p {margin-top:30px}
+  .taking-paper #homework:not(.reading) :is(th,td) {padding:5px 9px}
+}
+.taking-paper #homework .panel.hw-player {
+  position:static;padding:4px 14px;border:0;border-bottom:1px solid var(--line);border-radius:0;
+  grid-template-columns:minmax(0,1fr) minmax(230px,50%);gap:0 12px;align-items:center
+}
+.taking-paper #homework:not(.reading) .hw-player {display:grid}
+.taking-paper .hw-track-heading {flex-wrap:nowrap;min-width:0}
+.taking-paper #hwTrack {white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:1rem}
+.taking-paper #hwAudio {margin:0;min-width:0}
+.taking-paper #hwSpeed {min-height:36px}
+.taking-paper #hwClips:not(:empty) {margin:4px 0 0;padding-bottom:1px}
+#hwClips,#hwAudioError {grid-column:1/-1}
+#hwAudioError:not(:empty) {margin:4px 0}
+#homework.reading:not(:has(#hwScore[hidden])) :is(.paper-questions,.paper-text) {max-height:72dvh}
+main.wrap:has(#exam:not([hidden])) {width:100%}
+#exam {padding:0}
+#exam .layout {display:block}
+#exam #questionCard {border:0;border-radius:0;box-shadow:none;min-height:calc(100dvh - 54px);padding:clamp(14px,2vw,32px) clamp(16px,5vw,100px)}
+#exam #qPromptText {margin:16px 0}
+#exam .nav {margin-top:18px}
+#exam .nav:has(#btnNextQ[hidden]) #btnPrevQ:disabled {display:none}
+@media(max-width:1280px) {
+  .paper-tools {gap:8px}
+}
+@media(max-width:1040px) {
+  .test-bar .exit-paper span {display:none}
+  .test-bar {column-gap:7px}
+  .test-bar .markbar {padding-left:4px}
+}
+@media(min-width:761px) and (max-width:920px) {
+  .part-heading {max-width:23vw}
+  #hwTitle {font-size:1rem}
+}
+@media(max-width:760px) {
+  .top-inner:has(.test-bar:not([hidden])) {padding:3px 7px;gap:4px}
+  .test-bar {column-gap:5px;row-gap:2px}
+  .test-bar [role=timer] {font-size:1rem;gap:4px}
+  .test-bar .primary,.test-bar #btnOpenSubmitModal {font-size:.85rem;padding:6px 10px}
+  .test-bar .markbar {border:0;padding:0}
+  .test-bar .question-grid {--chip:34px;gap:5px}
+  .test-bar .question-grid button {min-height:36px}
+  #listenActions {grid-template-columns:minmax(0,1fr) auto auto}
+  .paper-tools {grid-row:2;grid-column:1/-1;gap:5px}
+  .part-heading {max-width:none;flex:0 1 auto}
+  #hwTitle {font-size:.94rem}
+  #partCount {font-size:.76rem;padding:4px 6px}
+  #hwMarks {margin-left:auto}
+  #readingTabs:not([hidden]) {display:flex;gap:4px}
+  #readingTabs button {flex:1;padding-inline:4px}
+  .taking-paper #homework .panel.hw-player {padding:4px 8px;grid-template-columns:auto minmax(0,1fr);column-gap:6px}
+  .taking-paper #hwTrack {display:none}
+  .taking-paper #hwSpeed {font-size:.86rem;padding-inline:5px}
+  #homework.reading #hwSheet {grid-template-columns:minmax(0,1fr)}
+  .taking-paper #homework.reading :is(.paper-text,.paper-questions) {padding:14px 16px max(18px,env(safe-area-inset-bottom));border:0}
+  #homework.reading .paper-text h2 {display:block;font-size:1.12rem;margin-bottom:12px}
+  .paper .answer-slot input {font-size:16px}
+}
+@media(max-width:440px) {
+  #partCount {display:none}
+}
+@media(max-width:590px){
+  .test-bar [role=timer] .icon {display:none}
+  .answer-strip {gap:2px}
+  #examActions {grid-template-columns:minmax(0,1fr) auto auto}
+  #qMarks {grid-column:1/-1;grid-row:2;justify-self:start}
+  .top-inner:has(#examActions:not([hidden])) .back {align-self:flex-start}
+  #readingTabs button[aria-pressed=true] {display:none}
+  #readingTabs button {padding-inline:7px;color:var(--primary);border-color:var(--primary)}
+  .paper-tools {gap:3px}
+  .paper-tools .markbar button {min-width:32px;padding-inline:5px}
+  #hwClose {min-width:32px;padding:5px}
+}
+@media(max-width:360px){
+  .top-inner:has(.test-bar:not([hidden])) {padding-inline:4px}
+  .test-bar {column-gap:3px}
+  .test-bar .primary {padding-inline:7px}
+  .test-bar .question-grid {--chip:30px;gap:4px}
+  .test-bar .open-map {min-width:32px;padding:5px}
+  #readingTabs button {font-size:.8rem}
+  .paper-tools .markbar {gap:0}
 }

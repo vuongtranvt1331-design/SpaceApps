@@ -392,6 +392,7 @@
     }));
     renderMarks(attempt.marks[index]);
     $('btnPrevQ').disabled = index === 0;
+    if (student) $('btnNextQ').hidden = index + 1 === questions.length;
     $('nextText').textContent = index + 1 === questions.length ? 'Nộp bài' : 'Câu tiếp';
     updateSheet();
   }
@@ -451,6 +452,7 @@
     if (!attempt) return;
     clearInterval(clock);
     if ($('submitModal').open) $('submitModal').close();
+    if (student && $('hwMapDialog').open) $('hwMapDialog').close();
     if (internet) {
       try { sessionStorage.removeItem(storageKey); } catch {}
     }
@@ -527,7 +529,7 @@
     $('allCorrect').hidden = !e.target.checked || Boolean(list.querySelector('.missed'));
   };
   window.addEventListener('keydown', e => {
-    if (!attempt || $('submitModal').open || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+    if (!attempt || $('submitModal').open || (student && $('hwMapDialog').open) || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
     const key = e.key.toUpperCase();
     if (/^[ABCD]$/.test(key)) select(key);
     else if (/^[1-4]$/.test(key)) select(letters[Number(key)-1]);
