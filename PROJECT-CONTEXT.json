@@ -19,7 +19,7 @@
     "recent_space_game": "docs/architecture-delta-44.43.0.md",
     "checks": "package.json",
     "build": "tools/build-suite.py",
-    "recent_suite_update": "docs/architecture-delta-44.85.0.md"
+    "recent_suite_update": "docs/architecture-delta-44.86.0.md"
   },
   "routes": {
     "LexicalSpace | học từ, thư viện, hồ sơ": [
@@ -44,7 +44,8 @@
       "apps/arcade/assets/logo/companion.svg",
       "apps/arcade/assets/logo/lexicalspace.svg",
       "suite/js/core.js",
-      "apps/arcade/assets/logo/tools.webp"
+      "apps/arcade/assets/logo/tools.webp",
+      "apps/arcade/assets/logo/family.svg"
     ],
     "Word Battles | từ vựng và cờ vua": [
       "apps/quick-drawn/index.html",
@@ -208,6 +209,19 @@
       "apps/arcade/assets/logo/tools.webp",
       "tools/export-tools.mjs",
       "tests/tools-picker.test.js"
+    ],
+    "Family | buổi học, điểm kỹ năng, lộ trình và duyệt báo cáo": [
+      "apps/family/index.html",
+      "apps/family/family.js",
+      "apps/family/family.css",
+      "apps/family/access.js",
+      "apps/family/packet.js",
+      "apps/family/demo.js",
+      "tools/family-review.html",
+      "tools/family-review.js",
+      "tools/family-import.py",
+      "tests/family-packet.test.js",
+      "tests/family_import_test.py"
     ]
   },
   "contracts": [
@@ -218,13 +232,19 @@
     "SPACE-APP mở trực tiếp từ chín thẻ, bỏ hàng nút lặp. Biểu trưng 8-bit mới cho LexicalSpace và Companion. Phiếu trả lời Listening thu gọn trên điện thoại."
   ],
   "checkpoint": {
-    "version": "44.85.0",
+    "version": "44.86.0",
     "release_date": "2026-12-20",
-    "cache": "f2352ddcf9adeb",
-    "validation": "311/311 kiểm thử đạt. Đã thử 5 kịch bản đua với 3 và 10 làn, 6, 13 và 20 giây, bẫy tự động và thủ công, đổi kích thước khi đang đua, về đích sớm và khôi phục thứ hạng. Đã kiểm tra thao tác trên máy tính và thiết bị di động mô phỏng bằng Chromium.",
+    "cache": "6d7a36d64f4e1d",
+    "validation": "318/318 kiểm thử Node đạt. Kiểm thử nhập liệu Python đạt. Chromium kiểm tra đường vào từ SPACE-APP, ba tab, biểu đồ, trở về Hub, duyệt bản nháp, mở bằng mã, khóa và xóa bản lưu trên máy.",
     "deployment": "GitHub Pages · SpaceApps · main"
   },
   "recent_changes": [
+    {
+      "version": "44.86.0",
+      "scope": "Family · Báo cáo phụ huynh",
+      "note": "Family nằm sau Tools trong SPACE-APP. Phụ huynh có thể xem từng buổi, mở chi tiết mỗi điểm, theo dõi bốn kỹ năng và các mục tiêu trong khóa học.",
+      "source": "docs/architecture-delta-44.86.0.md"
+    },
     {
       "version": "44.85.0",
       "scope": "Tools · Đua ngựa",
@@ -248,12 +268,6 @@
       "scope": "Tools · Cao bồi và đua ngựa",
       "note": "Tools có thêm chế độ Cò súng nhìn chính diện, Đua ngựa 1.000 m, logo pixel art mới và âm thanh ngoại tuyến. Cả bốn chế độ dùng chung danh sách và lịch sử của từng lớp.",
       "source": "docs/architecture-delta-44.83.0.md"
-    },
-    {
-      "version": "44.82.0",
-      "scope": "Tools · Gọi tên học sinh",
-      "note": "Thêm Tools ở vị trí thứ tư trên SPACE-APP. Giáo viên có thể mở từng nấc hoặc gọi nhanh, lưu nhiều lớp trên máy và tải lịch sử trả lời. Có bản HTML độc lập.",
-      "source": "docs/architecture-delta-44.82.0.md"
     }
   ]
 }

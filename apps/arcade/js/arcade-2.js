@@ -444,7 +444,7 @@
 
         function updateGameLinks(mode, topic) {
           const destinations = {
-            btnPlayLexical:'lexical', btnPlayCompanion:'companion', btnPlayVocabTest:'vocabulary-test', btnPlayTools:'tools',
+            btnPlayLexical:'lexical', btnPlayCompanion:'companion', btnPlayVocabTest:'vocabulary-test', btnPlayTools:'tools', btnPlayFamily:'family',
             btnPlayGrammar:'grammar', btnPlayQuickDrawn:'quick-drawn', btnPlayPoker:'poker',
             btnPlayAirStrike:'sky-dominators', btnPlaySpace:'space-dominators'
           };

@@ -56,6 +56,7 @@ test('The deck selector stays visible and remembers the topic across all apps', 
   const count=d.querySelectorAll('[data-game-tile]').length;
   assert.equal(find('[data-library-count]').textContent,'Ứng dụng 1 / '+count);
   assert.equal(find('#btnPlayTools').href,'https://example.test/SpaceApps/apps/tools/?user=Guest');
+  assert.equal(find('#btnPlayFamily').href,'https://example.test/SpaceApps/apps/family/?user=Guest');
   assert.equal(find('[data-game-launch][aria-current="true"]').id,'btnPlayLexical');
   assert.equal(find('[data-hub-play]').getAttribute('aria-label'),'Mở LexicalSpace');
   for (let i=0;i<count;i++) {
@@ -120,12 +121,21 @@ test('Hub offers exactly one carousel entry per app without duplicate shortcut b
   assert.equal(d.querySelectorAll('.hub-study-links').length,0);
   const cards=[...d.querySelectorAll('[data-game-tile]')];
   assert.equal(new Set(cards.map(card=>card.dataset.gameName)).size,cards.length);
-  for(const name of ['LexicalSpace','Test','Companion','Tools']){
+  for(const name of ['LexicalSpace','Test','Companion','Tools','Family']){
     const link=d.querySelector('[data-game-name="'+name+'"] [data-game-launch]');
     assert.ok(link?.querySelector('img'));
     assert.ok(link.getAttribute('href'));
   }
   w.close();
+});
+
+test('Family is available offline from the Hub with its own report viewer and icon', async()=>{
+  const {modules}=JSON.parse(await read('suite/release.json'));
+  assert.ok(modules.includes('family'));
+  assert.ok(cached.has('./apps/arcade/assets/logo/family.svg'));
+  for(const file of ['index.html','family.css','family.js','access.js','demo.js']){
+    assert.ok(cached.has('./apps/family/'+file),file);
+  }
 });
 
 test('Tools includes its stage and cover on first offline launch without caching development tools', async()=>{
@@ -169,7 +179,7 @@ test('Every app uses the shared launch cue once and has a return cue', async t=>
     assert.ok(doc.querySelector('script[src*="effects-volume.js"]'),pages[index]);
     const audio=doc.querySelectorAll('script[src*="game-menu-audio.js"]');
     assert.equal(audio.length,1,pages[index]);
-    if(['lexicalspace','companion','vocab-test','grammar','tools'].includes(link.dataset.loaderGame)){
+    if(['lexicalspace','companion','vocab-test','grammar','tools','family'].includes(link.dataset.loaderGame)){
       assert.ok(audio[0].hasAttribute('data-exit-only'),pages[index]);
     }
     page.close();

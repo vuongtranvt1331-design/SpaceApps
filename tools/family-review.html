@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+  <title>Family · Duyệt báo cáo</title>
+  <style>
+    :root{--ink:#1a322e;--sub:#52675e;--accent:#096758;--pale:#e6f4ed;--border:#d4e0d8;--warn:#983524;--paper:#fffefa;color:var(--ink);background:#f5f5ef;font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+    *{box-sizing:border-box}
+    body{margin:0}
+    [hidden]{display:none!important}
+    h1,h2,h3,p,dl,dd{margin:0}
+    h1{font-size:1.45rem;line-height:1.25;letter-spacing:-.03em}
+    h2{font-size:1.13rem}h3{font-size:1rem}
+    small,.note{font-size:.88rem;color:var(--sub)}
+    .eyebrow{display:block;letter-spacing:.1em;text-transform:uppercase;font-size:.74rem;font-weight:750;color:var(--accent)}
+    .shell{width:min(1100px,94%);margin:auto}
+    header{background:var(--paper);border-bottom:1px solid var(--border)}
+    header .shell{padding:16px 0}
+    main{padding:20px 0 40px}
+    .row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+    .between{justify-content:space-between}
+    .stack{display:grid;gap:14px;min-width:0}
+    .panel{padding:20px;border-radius:16px;background:var(--paper);border:1px solid var(--border);min-width:0}
+    #intro{margin:8vh auto;max-width:610px;padding:clamp(22px,5vw,46px)}
+    #intro h2{font-size:1.65rem;letter-spacing:-.025em;line-height:1.28}
+    #intro ol{padding-left:22px;margin:0;display:grid;gap:10px}
+    #intro li::marker{font-weight:700;color:var(--accent)}
+    .tip{background:var(--pale);padding:12px 14px;border-radius:10px}
+    button,.pick{display:inline-flex;align-items:center;justify-content:center;min-height:42px;max-width:100%;padding:9px 14px;cursor:pointer;font:inherit;font-size:.94rem;font-weight:620;line-height:1.25;color:var(--accent);background:var(--paper);border:1px solid var(--border);border-radius:10px}
+    .pick{position:relative;overflow:hidden}
+    .pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+    button:enabled:hover,.pick:hover{border-color:var(--accent)}
+    button[aria-pressed=true]{background:var(--pale);border-color:var(--accent)}
+    button.primary,.pick{background:var(--accent);color:white;border-color:var(--accent)}
+    button.primary:hover,.pick:hover{background:#075146}
+    .remove{color:var(--warn);background:none;border-color:transparent;padding-inline:6px;font-size:.9rem}
+    button:disabled,.pick:has(:disabled){opacity:.5;cursor:default}
+    :focus-visible,.pick:focus-within{outline:3px solid #b77011;outline-offset:3px}
+    .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+    .wide{grid-column:1/-1}
+    .field{display:grid;gap:5px;align-content:start;font-weight:600;font-size:.89rem;min-width:0}
+    input,textarea,select{font:inherit;font-size:1rem;font-weight:400;color:inherit;background:#fff;border:1px solid #bdcec4;padding:9px 11px;border-radius:9px;min-width:0;width:100%;min-height:42px}
+    textarea{display:block;resize:vertical;line-height:1.45;min-height:74px}
+    .check{display:flex;align-items:flex-start;gap:9px;padding:6px 0}
+    input[type=checkbox]{accent-color:var(--accent);flex:none;width:19px;height:19px;min-height:0;margin:2px 0}
+    .sub{border-top:1px solid var(--border);padding-top:14px}
+    .entry{background:#f6f8f4;border-radius:12px;padding:14px}
+    .aside{align-self:start;position:sticky;top:14px}
+    .workspace{display:grid;grid-template-columns:minmax(220px,29%) minmax(0,1fr);gap:16px}
+    .switch{display:flex;gap:4px}
+    .switch button{flex:1;padding-inline:6px}
+    #sessionChooser{display:grid;gap:5px;max-height:50vh;overflow:auto;padding:5px;margin:-5px}
+    #sessionChooser button{display:block;width:100%;text-align:left;overflow-wrap:anywhere}
+    #sessionChooser small{display:block;margin-top:4px;font-weight:400}
+    .actions{position:sticky;bottom:0;border-top:1px solid var(--border);background:var(--paper);padding:12px 3%;z-index:1}
+    #status:empty{display:none}
+    #status{padding:8px 12px;border-left:3px solid var(--accent);background:var(--pale);overflow-wrap:anywhere}
+    #status.error,#issueStatus{color:var(--warn)}
+    #status.error{border-color:var(--warn);background:#fff1e8}
+    dialog{width:min(810px,96vw);max-height:94dvh;overflow:auto;color:inherit;background:var(--paper);padding:0;border:1px solid var(--border);border-radius:17px}
+    dialog::backdrop{background:#11251fc4}
+    body:has(dialog[open]){overflow:hidden}
+    dialog>div{padding:20px}
+    .modalHead{position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--border);padding-block:12px}
+    #previewContent{overflow-wrap:anywhere}
+    #previewContent h2{color:var(--accent)}
+    #previewContent dl{display:grid;grid-template-columns:minmax(105px,26%) minmax(0,1fr);gap:6px 14px}
+    #previewContent dt{color:var(--sub);font-weight:600;font-size:.9rem}
+    #previewContent dd{white-space:pre-wrap}
+    .approval{background:var(--pale)}
+    #reportCode{font:600 1.16rem/1.6 ui-monospace,monospace;letter-spacing:.04em;width:100%;display:block;background:var(--paper);border-radius:9px;padding:10px;overflow-wrap:anywhere;user-select:all}
+    @media(max-width:730px){
+      .panel,dialog>div{padding:14px}
+      .workspace{grid-template-columns:1fr}
+      .aside{position:static}
+      #sessionChooser{max-height:154px}
+      .actions{position:static;padding:14px}
+      .actions .row{width:100%}
+      .actions button{flex:1}
+      input,textarea,select{font-size:16px}
+    }
+    @media(max-width:500px){
+      .fields,#previewContent dl{grid-template-columns:minmax(0,1fr)}
+      #previewContent dt:not(:first-child){margin-top:5px}
+      .entry{padding:10px}
+      #intro{margin:4vh auto}
+      .modalHead{position:static}
+    }
+  </style>
+  <script defer src="../apps/family/packet.js"></script>
+  <script defer src="./family-review.js"></script>
+</head>
+<body spellcheck="false">
+  <header>
+    <div class="shell row between">
+      <div><span class="eyebrow">Space-app · Family</span><h1>Duyệt báo cáo học tập</h1></div>
+      <div class="row">
+        <button disabled id="newDraft">Tạo hồ sơ</button>
+        <label class="pick">Mở bản nháp<input disabled type="file" id="openDraft" accept=".json,application/json" aria-label="Mở bản nháp của một học sinh"></label>
+      </div>
+    </div>
+  </header>
+  <main class="shell stack">
+    <div id="status" role="status" aria-live="polite"></div>
+    <noscript>Cần bật JavaScript để duyệt báo cáo trên máy.</noscript>
+    <section id="intro" class="panel stack">
+      <span class="eyebrow">Dành cho giáo viên · Ngoại tuyến</span>
+      <h2>Mỗi học sinh một báo cáo</h2>
+      <ol>
+        <li>Mở tệp <b>.draft.json</b> hoặc tạo hồ sơ học sinh.</li>
+        <li>Kiểm tra từng ca học, đầu điểm và nhận xét. Lưu bản nháp để cập nhật ở buổi sau.</li>
+        <li>Xem trước toàn bộ nội dung, xác nhận đúng học sinh rồi tải tệp <b>.family.json</b> đã mã hóa.</li>
+      </ol>
+      <p class="tip">Dữ liệu chỉ được xử lý trên máy. Chỉ gửi cho phụ huynh tệp đã mã hóa. Gửi mã mở qua kênh riêng sau khi kiểm tra người nhận.</p>
+    </section>
+    <form id="editor" autocomplete="off" class="stack" hidden>
+      <section class="panel stack">
+        <div class="row between"><h2>Hồ sơ học sinh</h2><small>* Bắt buộc</small></div>
+        <div id="studentFields" class="fields"></div>
+      </section>
+      <div class="workspace">
+        <aside class="panel stack aside">
+          <div class="switch">
+            <button type="button" id="bySession" aria-pressed="true">Buổi học</button>
+            <button type="button" id="byGoal" aria-pressed="false">Lộ trình</button>
+          </div>
+          <div class="stack" id="lessonList">
+            <button type="button" id="addSession">+ Thêm ca học</button>
+            <div id="sessionChooser"></div>
+          </div>
+          <div id="goalList" hidden>
+            <button type="button" id="addMilestone">+ Thêm mục tiêu</button>
+          </div>
+          <small>Chỉ ghi nội dung gia đình được phép xem. Bỏ trống khi chưa có dữ liệu.</small>
+        </aside>
+        <section class="panel stack" id="detail" aria-label="Nội dung báo cáo"></section>
+      </div>
+    </form>
+  </main>
+  <footer hidden class="actions row between" id="actions">
+    <small id="saveState" aria-live="polite"></small>
+    <div class="row">
+      <button id="saveDraft">Lưu bản nháp</button>
+      <button id="preview" class="primary">Xem trước và duyệt</button>
+    </div>
+  </footer>
+  <dialog id="review" aria-labelledby="previewTitle">
+    <div class="modalHead row between">
+      <div><span class="eyebrow">Kiểm tra trước khi gửi</span><h2 id="previewTitle">Nội dung dành cho gia đình</h2></div>
+      <button id="closePreview" autofocus>Trở lại</button>
+    </div>
+    <div id="previewContent" class="stack"></div>
+    <div class="approval stack">
+      <div><h3>Mã mở báo cáo</h3><p>Mỗi lần duyệt tạo một mã mới. Lưu lại mã này và gửi riêng cho đúng phụ huynh.</p></div>
+      <code id="reportCode" aria-label="Mã mở báo cáo"></code>
+      <div>
+        <label class="check"><input type="checkbox" id="approve" autocomplete="off"><span id="approvalLabel"></span></label>
+        <label class="check"><input type="checkbox" id="codeSaved" autocomplete="off">Tôi đã lưu mã mở của lần xuất này.</label>
+      </div>
+      <p role="alert" id="issueStatus"></p>
+      <div class="row between"><small>Không tự động gửi cho phụ huynh.</small><button id="issue" class="primary" disabled>Tải báo cáo mã hóa</button></div>
+    </div>
+  </dialog>
+</body>
+</html>

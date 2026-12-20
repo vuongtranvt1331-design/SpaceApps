@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="vi" data-suite-module="family" data-lexical-theme="ivory">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F5F1E8">
+  <title>Family · SPACE-APP</title>
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../../assets/icons/icon-192.png">
+  <link rel="icon" href="../arcade/assets/logo/family.svg">
+  <link rel="preload" as="image" href="../../suite/wave/space-app.webp" fetchpriority="high">
+  <link rel="preload" as="script" href="../../suite/js/app-wave.js?v=44.86.0-3e15ff0bf9">
+  <link rel="stylesheet" href="../../suite/css/loader.css?v=44.86.0-43e5f2c566">
+  <link rel="stylesheet" href="../../suite/css/app-wave.css?v=44.86.0-7af552ceea">
+  <script defer src="../../js/features/loading.js?v=44.86.0-b12f63757e"></script>
+</head>
+<body>
+  <section id="space-loader" class="startup-loader space-launch" role="status" aria-label="Đang mở Family">
+    <div class="arcade-splash" aria-hidden="true">
+      <img src="../../suite/wave/space-app.webp" width="800" height="400" fetchpriority="high" alt="">
+      <div class="app-wave" data-app-wave></div>
+    </div>
+  </section>
+  <script src="../../suite/js/app-wave.js?v=44.86.0-3e15ff0bf9"></script>
+  <script src="../../suite/js/core.js?v=44.86.0-660b493cbc"></script>
+  <script src="../../js/features/appearance.js?v=44.86.0-600e490765"></script>
+  <script defer src="../../suite/js/effects-volume.js?v=44.86.0-ddd24e7a19"></script>
+  <script defer src="../../suite/js/game-menu-audio.js?v=44.86.0-fbd486e1e5" data-exit-only></script>
+  <link rel="stylesheet" href="./family.css?v=44.86.0-9aa61df0dc">
+  <script defer src="../../js/core/offline.js?v=44.86.0-263cb2c273"></script>
+  <script type="module" src="./family.js?v=44.86.0-8264d52563"></script>
+
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15l3 3 5-5"/></symbol>
+    <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 4v16h18M7 14l4-5 4 3 6-8m-5 0h5v5"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.6"/><path d="M8 18h10a3 3 0 0 0 0-6H6a3 3 0 0 1 0-6h3M14 9V2l7 2.5L14 7"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V9h18v8h-3m-1-5h1M6 14h12v7H6z"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3h12q3 0 3 3v9q0 3-3 3h-7l-6 4v-4q-2 0-2-3V6q0-3 3-3ZM8 9h8m-8 4h5"/></symbol>
+    <symbol id="i-tasks" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="5" rx="2"/><path d="M8 5H5v16h14V5h-3m-7 9 2 2 4-5"/></symbol>
+    <symbol id="i-listening" viewBox="0 0 24 24"><path d="M3 16v-4a9 9 0 0 1 18 0v4"/><rect x="3" y="12" width="5" height="9" rx="2"/><rect x="16" y="12" width="5" height="9" rx="2"/></symbol>
+    <symbol id="i-speaking" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-3 0h6"/></symbol>
+    <symbol id="i-writing" viewBox="0 0 24 24"><path d="m4 15 12-12 5 5L9 20l-6 1 1-6Zm9-9 5 5m-4 10h7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .9-5 5 1.2 7L12 18l-6.2 3.4L7 14.4l-5-5 7-.9Z"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 22V4q4-3 8 0t8-1v11q-4 4-8 1t-8 0"/></symbol>
+  </svg>
+  <header class="family-top">
+    <div class="wrap toolbar">
+      <div class="brand">
+        <a href="../arcade/" data-suite-return aria-label="Về SPACE-APP"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg> SPACE-APP</a>
+        <span><img src="../arcade/assets/logo/family.svg" alt="" width="38" height="38"> Family</span>
+      </div>
+      <div id="familyAccess"></div>
+    </div>
+  </header>
+  <main class="wrap" id="family">
+    <section class="cover" aria-labelledby="studentName">
+      <svg class="landscape" aria-hidden="true" viewBox="0 0 540 160" preserveAspectRatio="xMaxYMax meet">
+        <defs>
+          <radialGradient id="sunlight">
+            <stop stop-color="#ffdd98" stop-opacity=".82"/>
+            <stop offset="1" stop-color="#ffdb94" stop-opacity="0"/>
+          </radialGradient>
+          <g id="fir"><path d="m0 0-6 13h3l-6 10h4l-7 12h10v5h4v-5h10L5 23h4L3 13h3Z"/></g>
+          <g id="shine"><path d="M0-5 1-1 5 0 1 1 0 5-1 1-5 0-1-1Z"/></g>
+        </defs>
+        <circle cx="380" cy="84" r="147" fill="url(#sunlight)"/>
+        <circle cx="380" cy="84" r="46" fill="#ffe39c"/>
+        <path fill="#fff1c2" opacity=".55" d="M283 70h91l-6-3h-16l-3-5h-16l-6-9h-14l-8 12h-15ZM432 35h78l-5-3h-13l-6-8h-17l-7 6h-23Z"/>
+        <g fill="#fff1b9">
+          <use href="#shine" x="174" y="51"/><use href="#shine" x="411" y="21"/><use href="#shine" x="96" y="88"/>
+          <circle cx="229" cy="27" r="1.5"/><circle cx="143" cy="80" r="1.5"/><circle cx="275" cy="73" r="1.4"/>
+        </g>
+        <path d="m224 66q7-3 12 3 3-7 9-7m10-14q5-2 9 3 3-6 9-6" fill="none" stroke="#fdedbc" stroke-width="2" stroke-linecap="round"/>
+        <path fill="#79ac92" d="m155 160 59-39 70-24 32-20 65 32 78-50 29 16 52-31v116Z"/>
+        <path fill="#448c7f" d="m93 160 98-65 27 9 32-9 102 45 91-41 42-10 55-34v105Z"/>
+        <path fill="#236960" d="M0 160q91-10 158-38t134 9q72-23 116-23 58-6 132-34v86Z"/>
+        <g fill="#17534d"><use href="#fir" x="180" y="89"/><use href="#fir" x="198" y="98"/><use href="#fir" transform="translate(437 53)scale(1.4)"/><use href="#fir" x="461" y="70"/></g>
+        <path fill="#ffc27e" d="M320 83h59v38h-59z"/><path fill="#eb9061" d="m364 84 20-26 20 26v39h-40Z"/>
+        <path fill="#a73e32" d="M333 65V49h9v15"/><path fill="#d85835" d="m311 86 23-31h51l-21 31Z"/>
+        <path fill="none" stroke="#672f2f" stroke-width="4" d="m361 87 23-31 25 31"/>
+        <path fill="#7a4235" d="M376 121V95h15v26Zm-47-29h22v18h-22Z"/><path fill="#fff3af" d="M331 94h8v14h-8zm10 0h8v14h-8zm37-16h11v11h-11z"/>
+        <path fill="#88b367" d="M171 160q96-52 219-44t150-7v51Z"/>
+        <path fill="#ffdc92" d="M377 116q-85 11-22 24t-26 20h66q29-16-30-25t25-19Z"/>
+        <g fill="#0d423e">
+          <path d="M0 160q172-43 305 0m86 0q61-40 149-39v39Z"/>
+          <use href="#fir" transform="translate(473 63)scale(2)"/><use href="#fir" transform="translate(516 15)scale(3.2)"/>
+          <use href="#fir" transform="translate(231 72)scale(2)"/><use href="#fir" transform="translate(260 98)scale(1.4)"/>
+        </g>
+      </svg>
+      <div class="identity">
+        <span id="sampleTag" hidden></span>
+        <h1 id="studentName">Family</h1>
+        <p id="course"></p>
+      </div>
+    </section>
+    <div class="switcher">
+      <nav aria-label="Xem báo cáo">
+        <button type="button" data-view="lesson"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>Buổi học</button>
+        <button type="button" data-view="progress"><svg class="icon" aria-hidden="true"><use href="#i-trend"/></svg>Tiến bộ</button>
+        <button type="button" data-view="roadmap"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg>Lộ trình</button>
+      </nav>
+      <button type="button" id="printReport" title="In phần đang xem" aria-label="In phần đang xem"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg><span>In báo cáo</span></button>
+    </div>
+    <div id="view"></div>
+    <p id="announcement" class="sr-only" role="status"></p>
+    <noscript>Vui lòng bật JavaScript để xem báo cáo Family.</noscript>
+  </main>
+  <dialog id="assessmentDetail" aria-labelledby="detailTitle"></dialog>
+</body>
+</html>
