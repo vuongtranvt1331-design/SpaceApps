@@ -301,7 +301,7 @@ function particles(id,num){
 async function animatePick(before,after,kind){
   const draw=kind==='draw', quick=before.mode==='quick';
   if(before.mode==='race'){
-    $('guide').textContent='Thòng lọng và bẫy ngã chỉ tạo hiệu ứng trên đường đua.';
+    $('guide').textContent='Thòng lọng ghìm ngựa dẫn đầu. Bẫy ngã có thể làm ngã cả ngựa chạy sát bên.';
     await track.play(runners(before),after.queue[0],{
       duration:before.seconds,tricks:before.tricks,
       onRanking:ranking=>{after.ranking=ranking;save();}

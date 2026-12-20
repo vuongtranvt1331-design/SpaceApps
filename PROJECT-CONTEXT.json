@@ -19,7 +19,7 @@
     "recent_space_game": "docs/architecture-delta-44.43.0.md",
     "checks": "package.json",
     "build": "tools/build-suite.py",
-    "recent_suite_update": "docs/architecture-delta-44.84.0.md"
+    "recent_suite_update": "docs/architecture-delta-44.85.0.md"
   },
   "routes": {
     "LexicalSpace | học từ, thư viện, hồ sơ": [
@@ -218,13 +218,19 @@
     "SPACE-APP mở trực tiếp từ chín thẻ, bỏ hàng nút lặp. Biểu trưng 8-bit mới cho LexicalSpace và Companion. Phiếu trả lời Listening thu gọn trên điện thoại."
   ],
   "checkpoint": {
-    "version": "44.84.0",
+    "version": "44.85.0",
     "release_date": "2026-12-20",
-    "cache": "4e69185e9472bc",
-    "validation": "307/307 kiểm thử đạt. Đã kiểm tra bằng Chromium trên 7 kích thước với Reading 4 và 40 câu, Listening 40 câu, cùng bài trắc nghiệm. Đã kiểm tra lưu vị trí, chọn phần, bàn phím, gạch chân, đánh dấu, nộp và xem lại. Bộ kiểm thử hướng dẫn bao gồm cả 19 dạng câu hỏi, các dãy mã rời, giới hạn từ và số, quy tắc dùng lại mã và vị trí nét gạch chân.",
+    "cache": "f2352ddcf9adeb",
+    "validation": "311/311 kiểm thử đạt. Đã thử 5 kịch bản đua với 3 và 10 làn, 6, 13 và 20 giây, bẫy tự động và thủ công, đổi kích thước khi đang đua, về đích sớm và khôi phục thứ hạng. Đã kiểm tra thao tác trên máy tính và thiết bị di động mô phỏng bằng Chromium.",
     "deployment": "GitHub Pages · SpaceApps · main"
   },
   "recent_changes": [
+    {
+      "version": "44.85.0",
+      "scope": "Tools · Đua ngựa",
+      "note": "Ngựa có nhịp tăng giảm tốc riêng. Bẫy ngã làm ngựa dừng hẳn và chỉ lan sang ngựa chạy sát ở làn liền kề. Thòng lọng khóa ngựa dẫn đầu lúc ném và ghìm gần đứng yên.",
+      "source": "docs/architecture-delta-44.85.0.md"
+    },
     {
       "version": "44.84.0",
       "scope": "Test · Màn hình làm bài",
@@ -248,12 +254,6 @@
       "scope": "Tools · Gọi tên học sinh",
       "note": "Thêm Tools ở vị trí thứ tư trên SPACE-APP. Giáo viên có thể mở từng nấc hoặc gọi nhanh, lưu nhiều lớp trên máy và tải lịch sử trả lời. Có bản HTML độc lập.",
       "source": "docs/architecture-delta-44.82.0.md"
-    },
-    {
-      "version": "44.81.0",
-      "scope": "Test · báo cáo cả bộ và khóa nộp",
-      "note": "Test gom kết quả theo bộ đề và hồ sơ, tính 0 cho bài chưa làm khi đến hạn, khóa bài đã nộp kể cả khi nhận lại tệp và cho xem đáp án. Thời gian Reading theo số câu, Listening theo audio.",
-      "source": "docs/architecture-delta-44.81.0.md"
     }
   ]
 }

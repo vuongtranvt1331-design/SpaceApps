@@ -4,6 +4,7 @@ import {Script} from 'node:vm';
 import {JSDOM} from 'jsdom';
 import {standalone} from '../tools/export-tools.mjs';
 import {advance, createRound, parseNames} from '../apps/tools/picker.js';
+import {racePace, runnerPosition, setRaceTrap} from '../apps/tools/race.js';
 import {revolverReload} from '../apps/tools/revolver.js';
 
 const first = () => 0;
@@ -80,6 +81,90 @@ test('A race invitation and a lane win give all students the same chance', () =>
     }
   }
   assert.deepEqual(counts,[96,96,96,96,96]);
+});
+
+// Sample normalized race time directly so the checks do not depend on a canvas or frame rate.
+function seeded(seed) {
+  return ()=>(seed=seed*16807%2147483647)/2147483647;
+}
+const pack = (...positions)=>positions.map((p,lane)=>({lane,p,pace:t=>p+(t-.2),trick:null}));
+
+test('Race pace varies by lane and time without reversing or changing the finish',()=>{
+  for(const seconds of [6,13,20]){
+    const paths=[];
+    for(const seed of [7,101,4129,65537]){
+      const pace=racePace(seconds,.04,seeded(seed));
+      const replay=racePace(seconds,.04,seeded(seed));
+      const samples=Array.from({length:1001},(_,i)=>pace(i/1000));
+      assert.equal(samples[0],0);
+      assert.ok(samples.every((p,i)=>p===replay(i/1000) && (!i || p>=samples[i-1]-1e-12)));
+      for(let i=930;i<=1000;i++)assert.ok(Math.abs(samples[i]-(i/1000+.04))<1e-10);
+      paths.push(samples.slice(1,800).map((p,i)=>p-samples[i]));
+    }
+    assert.notDeepEqual(paths[0],paths[1]);
+    assert.ok(paths.some(speeds=>Math.max(...speeds)>.001 && Math.min(...speeds)<.001));
+  }
+});
+
+test('A lasso holds only the leader and a repeated throw cannot catch a different horse',()=>{
+  const runners=pack(.18,.22,.21);
+  assert.equal(setRaceTrap(runners,'lasso',.2,13,.02,first),true);
+  const leader=runners[1], trap=leader.trick;
+  assert.equal(trap.kind,'lasso');
+  assert.equal(setRaceTrap(runners,'lasso',.2,13,.02,last),false);
+  assert.deepEqual(runners.map(r=>r.trick),[null,trap,null]);
+  const {start,impact,release,end}=trap;
+  assert.ok(start<=impact && impact<release && release<end);
+  const speed=(runnerPosition(leader,release)-runnerPosition(leader,impact))/(release-impact);
+  assert.ok(speed>=0 && speed<.05);
+  assert.equal(runnerPosition(runners[2],release),runners[2].pace(release));
+});
+
+test('A fall stops only the target and immediate neighbours within reach in either direction',()=>{
+  for(const [positions,lanes] of [
+    [[.2,.195,.2,.205,.2],[1,2,3]],
+    [[.2,.18,.2,.205,.2],[2,3]],
+    [[.2,.18,.2,.22,.2],[2]]
+  ]){
+    const runners=pack(...positions);
+    assert.equal(setRaceTrap(runners,'fall',.2,13,.01,()=>.5),true);
+    assert.deepEqual(runners.filter(r=>r.trick).map(r=>r.lane),lanes);
+    for(const r of runners.filter(r=>r.trick)){
+      const {kind,impact,release}=r.trick;
+      assert.equal(kind,'fall');
+      assert.ok(release>impact);
+      assert.equal(runnerPosition(r,release),runnerPosition(r,impact));
+    }
+  }
+  for(let i=0;i<4;i++){
+    const isolated=pack(.14,.18,.22,.26);
+    setRaceTrap(isolated,'fall',.2,13,.01,()=>(i+.5)/4);
+    assert.deepEqual(isolated.filter(r=>r.trick).map(r=>r.lane),[i]);
+  }
+});
+
+test('Traps recover without rewinding and leave the scheduled finish intact even late in the race',()=>{
+  for(const seconds of [6,13,20])for(const kind of ['fall','lasso'])for(const margin of [0,.063]){
+    const pace=racePace(seconds,margin,seeded(8191));
+    for(const t of [.2,.86]){
+      const runner={lane:0,p:pace(t),pace,trick:null};
+      assert.equal(setRaceTrap([runner],kind,t,seconds,.01,first),true);
+      Object.freeze(runner.trick);
+      Object.freeze(runner);
+      let previous=runner.p;
+      for(let i=1;i<=1000;i++){
+        const p=runnerPosition(runner,t+i*(1-t)/1000);
+        assert.ok(p>=previous-1e-12);
+        previous=p;
+      }
+      assert.ok(runnerPosition(runner,1-margin-.001)<1);
+      assert.ok(Math.abs(runnerPosition(runner,1-margin)-1)<1e-10);
+      assert.ok(Math.abs(runnerPosition(runner,1)-(1+margin))<1e-10);
+    }
+    const late={lane:0,p:pace(.88),pace,trick:null};
+    assert.equal(setRaceTrap([late],kind,.88,seconds,.01,first),false);
+    assert.equal(late.trick,null);
+  }
 });
 
 test('Tools offline export includes the wheel, fonts, artwork and one runnable script', t => {

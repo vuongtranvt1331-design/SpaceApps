@@ -77,14 +77,19 @@ const fore = [
   [42,36,43,43,36,46], [44,36,47,43,48,51], [45,42,52,49,46,50]
 ];
 
+function horsePose(id,frame) {
+  const beat=frame<10?tau*frame/10:0, down=frame===11;
+  const tilt=down?3:round(Math.sin(beat));
+  return {beat,tilt, bounce:down?5:frame===10?0:round(1.55*Math.cos(beat)),
+    nod:down?9:frame===10?-3+id%4:tilt};
+}
+
 function horse(doc,id,frame) {
   const g=layer(doc,74,55);
   const [deep,mid,coat,light,shine]=coats[id%coats.length];
   const [dark,silk,trim]=cloth[id];
   const idle=frame===10, down=frame===11, running=frame<10;
-  const beat=running?tau*frame/10:0;
-  const bounce=down?5:running?round(1.55*Math.cos(beat)):0;
-  const tilt=down?3:round(Math.sin(beat));
+  const {beat,bounce,tilt,nod}=horsePose(id,frame);
   // Articulate each leg behind its own body plane.
   function leg(back,far) {
     const f=running?(frame+(far?2:0))%10:frame;
@@ -134,7 +139,6 @@ function horse(doc,id,frame) {
   line(g,light,50,27,47,32,2);
   line(g,mid,28,30,26,34);
   // Neck, mane, ears and cheek move together as the head nods.
-  const nod=down?9:idle?-3+id%4:tilt;
   poly(g,ink,[40,24,48,17+nod,54,13+nod,59,12+nod,63,15+nod,57,23+nod,52,34,46,33]);
   poly(g,coat,[41,25,50,18+nod,55,14+nod,60,14+nod,58,21+nod,51,31,47,32]);
   poly(g,light,[45,25,54,15+nod,58,15+nod,55,21+nod,51,27]);
@@ -316,6 +320,61 @@ function dirt(doc,w,h,number) {
   return g.canvas;
 }
 
+// Normalized time and distance stay independent of screen size and frame rate.
+// Slopes in this cubic are displacements over one complete interval.
+function raceCurve(a,b,m0,m1,u) {
+  const v=1-u;
+  return a+(b-a)*u*u*(1+2*v)+u*v*(m0*v-m1*u);
+}
+export function racePace(seconds,margin,random=Math.random) {
+  // Each horse gets its own surges. Use monotone tangents so a change of
+  // speed never sends it backwards or makes it stop between checkpoints.
+  const n=clamp(round(seconds/1.45),6,10), step=.875/n;
+  const points=[0];
+  for(let j=1;j<n;j++)points.push(Math.max(points[j-1]+step*.32, j*step+(random()-.5)*.108));
+  points.push(.875+margin);
+  const delta=points.slice(1).map((v,i)=>v-points[i]);
+  const tangent=delta.map((d,i)=>i ? 2*d*delta[i-1]/(d+delta[i-1]) : d);
+  tangent.push(step);
+  return t=>{
+    if(t>=.875)return t+margin;
+    const i=Math.min(n-1,Math.floor(t/step));
+    return raceCurve(points[i],points[i+1],tangent[i],tangent[i+1],t/step-i);
+  };
+}
+
+// Slow the lane's clock itself. After release, rejoin its original path
+// progressively, before any of the saved finish times can be reached.
+export function runnerPosition(r,t) {
+  const event=r.trick;
+  if(!event || t<=event.impact || t>=event.end)return r.pace(t);
+  const {impact,release,end,kind}=event;
+  const rate=kind==='lasso' ? .012 : 0;
+  const held=impact+(Math.min(t,release)-impact)*rate;
+  if(t<=release)return r.pace(held);
+  const duration=end-release;
+  return r.pace(raceCurve(held,end,rate*duration,duration,(t-release)/duration));
+}
+export function setRaceTrap(runners,kind,t,seconds,reach,random=Math.random) {
+  if(t>.87 || !runners.length || (kind!=='fall' && kind!=='lasso'))return false;
+  const free=r=>!r.trick || t>=r.trick.end;
+  const rope=kind==='lasso';
+  const candidates=runners.filter(free);
+  if(!candidates.length)return false;
+  // Lock the actual leader at the instant of the throw, even if overtaken.
+  const chosen=rope ? runners.reduce((a,b)=>b.p>a.p?b:a) :
+    candidates[Math.floor(random()*candidates.length)];
+  if(!free(chosen))return false;
+  const impact=t+(rope?Math.min(.019,.16/seconds):0);
+  const hold=Math.min(rope ? .09 : .08,(rope?1.55:1.25)/seconds,(.925-impact)/3);
+  const release=impact+hold;
+  for(const r of candidates) {
+    if(r!==chosen && (rope || Math.abs(r.lane-chosen.lane)!==1 || Math.abs(r.p-chosen.p)>reach))continue;
+    r.trick={kind,start:t,impact,release,end:Math.min(.925,release+hold*2.05)};
+  }
+  return true;
+}
+
 export function createRace(canvas,onCue=()=>{}) {
   const doc=canvas.ownerDocument, win=doc.defaultView;
   const ctx=canvas.getContext('2d');
@@ -486,56 +545,74 @@ export function createRace(canvas,onCue=()=>{}) {
     }
   }
 
+  // The back half of the loop and the tether pass behind the sprite. The
+  // visible half closes on the same moving point as the bridle in horse().
+  function lasso(i,frame,left,base,scale,event,front) {
+    const {nod,bounce}=horsePose(i,frame);
+    const open=progress<event.impact ? (event.impact-progress)/(event.impact-event.start) :
+      clamp((progress-event.release)*playState.seconds/.16,0,1);
+    const cx=left+(53-open*27)*scale;
+    const rx=Math.max(3,(8+open*12)*scale), ry=Math.max(3,(6+open*5)*scale);
+    const cy=base+Math.max(ry*1.1+2,(22+nod+bounce-open*9)*scale);
+    const sx=cx-rx,sy=cy-ry*.42;
+    for(const c of [coffee,gold]){
+      const z=c===coffee?Math.max(3,round(3.3*scale)):Math.max(1,round(1.65*scale));
+      if(!front){
+        let prevX=sx,prevY=sy;
+        for(let j=1;j<=18;j++){
+          const v=j/18, x=mix(sx,board,v);
+          const y=sy+size*(.13*v+open*.1*Math.sin(v*tau));
+          line(ctx,c,prevX,prevY,x,y,z);
+          prevX=x;prevY=y;
+        }
+      }
+      let ax=cx+rx,ay=cy+ry*.42;
+      for(let j=1;j<=16;j++){
+        const a=Math.PI*j/16;
+        const x=cx+rx*Math.cos(a),y=cy+ry*((front?1:-1)*Math.sin(a)+.42*Math.cos(a));
+        line(ctx,c,ax,ay,x,y,z);
+        ax=x;ay=y;
+      }
+    }
+    if(front){
+      const knot=clamp(round(scale*3),2,5);
+      box(ctx,coffee,sx-knot,sy-knot,knot*2,knot*2);
+      box(ctx,cream,sx-knot/2,sy-knot/2,knot,knot);
+    }
+  }
   function paintHorse(r,i,x,y) {
     const running=!!playState && !reduced?.matches;
-    const t=progress*7;
-    const event=r.trick;
-    const f=event?(progress-event.start)/event.length:2;
-    const blend=f>=0&&f<=1?Math.sin(Math.PI*f):0;
-    const fall=event?.kind==='fall'?blend:0;
-    const rope=event?.kind==='lasso'?blend:0;
+    const event=running && r.trick;
+    const held=event && progress>=event.impact && progress<event.release;
+    const fall=held && event.kind==='fall';
+    const rope=event && event.kind==='lasso' && (progress-event.release)*playState.seconds<.16;
     const angle=round((r.p*track/size*.69)*10)+i*2;
-    const frame=running?(fall>.55?11:angle%10):10;
-    // Tracking point is the horse's nose, not the rider or the shadow.
+    const frame=fall?11:!running||held?10:angle%10;
     const scale=size/55;
-    const bottom=y+size*.47, left=x-71*scale;
+    const bottom=y+size*.47, left=x-71*scale,base=bottom-size+scale;
     oval(ctx,'#642c3477',round(left+35*scale),round(bottom-2*scale),round(24*scale),Math.max(1,round(2*scale)));
-    if(running){
+    const impactDust=fall ? clamp(1-(progress-event.impact)*playState.seconds/.32,0,1) : 0;
+    if((running&&!held)||impactDust>0){
       for(let j=0;j<13;j++){
-        const dust=(j*.39+t*2+i*.31)%1;
-        const dx=left+21*scale-dust*size*(.65+fall*.52);
-        const dy=bottom-3*scale-(j%4+2)*dust*scale*(1+fall*3);
+        const dust=fall?1-impactDust:(j*.39+progress*14+i*.31)%1;
+        const dx=left+(fall?(12+4*j)*scale+(j-6)*dust*scale*4:21*scale-dust*size*.65);
+        const dy=bottom-3*scale-(j%4+2)*dust*scale*(fall?4:1);
         const z=Math.max(1,scale*(1+(j%4))*(1-dust));
         box(ctx,j%3?'#ffd787bf':'#ffad59',dx,dy,z*2,z);
       }
     }
-    ctx.drawImage(sprite(i,frame),round(left),round(bottom-size+scale),round(74*scale),round(size));
-    if(rope>0) {
-      // A looping rope settles around the harness and uncoils again.
-      const cx=left+52*scale+size*.28*(1-rope), cy=bottom-26*scale-size*.20*(1-rope);
-      const cone=scale*(15+10*(1-rope));
-      const radius=Math.max(6,cone);
-      for(const c of [coffee,gold]){
-        const z=c===coffee?Math.max(3,round(3.5*scale)):Math.max(1,round(1.7*scale));
-        let ax=cx+radius, ay=cy;
-        for(let j=1;j<=24;j++){
-          const a=j*tau/24;
-          const u=cx+radius*Math.cos(a), v=cy+radius*Math.sin(a)*.75;
-          line(ctx,c,ax,ay,u,v,z);ax=u;ay=v;
-        }
-        const stop=W+2;
-        for(let x=cx+radius;x<stop;x+=4){
-          const wave=v=>cy+Math.sin((v-cx)*.05-f*tau)*size*.05-(v-cx-radius)*.14;
-          line(ctx,c,x,wave(x),x+4,wave(x+4),z);
-        }
-      }
-      box(ctx,cream,cx+radius-2,cy-2,4,4);
-    }
-    if(fall>0){
+    if(rope)lasso(i,frame,left,base,scale,event,false);
+    ctx.drawImage(sprite(i,frame),round(left),round(base),round(74*scale),round(size));
+    if(rope)lasso(i,frame,left,base,scale,event,true);
+    if(fall){
+      const f=(progress-event.impact)/(event.release-event.impact);
       for(let j=0;j<3;j++){
-        const cx=left+size*(.71+j*.23),cy=y-size*(.30+Math.sin(j*2+f*7)*.09);
-        const z=Math.max(1,round(scale*3*fall));
-        box(ctx,cream,cx-z,cy,z*2+1,1);box(ctx,gold,cx,cy-z,1,z*2+1);
+        const cx=left+size*(.71+j*.23),cy=y-size*(.29+Math.sin(j*2+f*7)*.075);
+        const z=Math.max(1,round(scale*(2.6+.6*Math.cos(j+f*9))));
+        box(ctx,coffee,cx-z-1,cy-1,z*2+3,3);
+        box(ctx,coffee,cx-1,cy-z-1,3,z*2+3);
+        box(ctx,gold,cx,cy-z,1,z*2+1);
+        box(ctx,cream,cx-z,cy,z*2+1,1);
       }
     }
     if(progress===1 && r.index===ranking[0]?.index){
@@ -549,11 +626,20 @@ export function createRace(canvas,onCue=()=>{}) {
       }));
     }
   }
-  function paint() {
-    if(!W || !H || !runners.length || destroyed)return;
+  function raceView() {
     const leader=runners.reduce((a,b)=>b.p>a.p?b:a);
     const start=board+Math.max(size*1.42,span*.24);
     const cam=Math.max(0, start+leader.p*track-(board+span*.82));
+    // Widen the field of view when a stopped horse drops off the pack.
+    // Markers and noses share this projection, even if the window is resized.
+    const leadX=start+leader.p*track-cam;
+    const gap=leader.p-runners.reduce((min,r)=>Math.min(min,r.p),leader.p);
+    const course=gap ? Math.min(track,(leadX-board-size*1.34)/gap) : track;
+    return {leader,cam,course,origin:leadX-leader.p*course};
+  }
+  function paint() {
+    if(!W || !H || !runners.length || destroyed)return;
+    const {leader,cam,course,origin}=raceView();
     ctx.drawImage(scene[0],0,0,W,top);
     tile(scene[1],0,0,W,top,cam*.034);
     tile(scene[2],0,0,W,top,cam*.14);
@@ -562,9 +648,9 @@ export function createRace(canvas,onCue=()=>{}) {
     tile(terrain,board,top,span,H-top-foot,cam);
     ctx.restore();
     fence(top-pixel*4,cam,.8);
-    for(let i=0;i<=5;i++)marker(start+i*track/5-cam,i*200);
+    for(let i=0;i<=5;i++)marker(origin+i*course/5,i*200);
     ctx.save();ctx.beginPath();ctx.rect(board,top,span,H-top);ctx.clip();
-    runners.forEach((r,i)=>paintHorse(r,i,start+r.p*track-cam,top+lane*(i+.5)));
+    runners.forEach((r,i)=>paintHorse(r,i,origin+r.p*course,top+lane*(i+.5)));
     ctx.restore();
     runners.forEach((r,i)=>nameBoard(r,i,leader));
     box(ctx,coffee,0,H-foot,W,foot);
@@ -607,34 +693,13 @@ export function createRace(canvas,onCue=()=>{}) {
     layout();
   }
 
-  // Time is monotonic for each lane. Early changes of pace are independent of
-  // the picked index. On the home stretch all paths join their own finish times.
-  function updateRunner(r) {
-    const u=progress*8, j=Math.min(7,Math.floor(u)), f=u-j;
-    const step=f+.12*f*(1-f)*(2*f-1);
-    let p=progress+mix(r.pace[j],r.pace[j+1],step);
-    if(r.trick) {
-      const f=(progress-r.trick.start)/r.trick.length;
-      if(f>=0 && f<=1)p-=Math.sin(f*Math.PI)*r.trick.length*.21;
-      if(f>1)r.trick=null;
-    }
-    r.p=Math.max(r.p,p);
-  }
   function effect(kind) {
     if(!playState)return;
     if(kind==='finish'){stop(true);return;}
-    if((kind!=='fall' && kind!=='lasso') || progress>.87 || reduced?.matches)return;
-    const candidates=runners.filter(r=>!r.trick);
-    if(!candidates.length)return;
-    const chosen=kind==='lasso'?candidates.reduce((a,b)=>a.p>b.p?a:b):
-      candidates[Math.floor(Math.random()*candidates.length)];
-    const affected=kind==='lasso'?[chosen]:[chosen,...candidates.filter(r=>r!==chosen)
-      .sort((a,b)=>Math.abs(a.lane-chosen.lane)-Math.abs(b.lane-chosen.lane)).slice(0,2)];
-    affected.forEach((runner,j)=>{
-      const start=progress+j*.017;
-      runner.trick={kind,start,length:Math.min(.105,.925-start)};
-    });
-    onCue(kind);
+    if(reduced?.matches || !track)return;
+    // Adjacent lanes only, and the horses' bodies must still overlap.
+    const reach=size*1.04/raceView().course;
+    if(setRaceTrap(runners,kind,progress,playState.seconds,reach))onCue(kind);
   }
   function tick(now) {
     const s=playState;
@@ -644,12 +709,18 @@ export function createRace(canvas,onCue=()=>{}) {
     elapsed=progress*s.seconds;
     if(progress>=1){stop(true);return;}
     if(!reduced?.matches){
-      if(actual>=s.nextBeat){onCue('gallop');s.nextBeat=actual+.23;}
+      for(const r of runners){
+        r.p=runnerPosition(r,progress);
+        if(r.trick && progress>=r.trick.end)r.trick=null;
+      }
       while(s.events.length && s.events[0].at<=progress){
         const e=s.events.shift();
         if(progress-e.at<.09)effect(e.kind);
       }
-      runners.forEach(updateRunner);
+      if(actual>=s.nextBeat){
+        if(runners.some(r=>!r.trick || progress<r.trick.impact || progress>=r.trick.release))onCue('gallop');
+        s.nextBeat=actual+.23;
+      }
       paint();
     }
     if(playState===s)frameHandle=win.requestAnimationFrame(tick);
@@ -676,7 +747,7 @@ export function createRace(canvas,onCue=()=>{}) {
       const centiseconds=order.length-i-1+(weight?round(spare*remaining/weight):0);
       const time=(round(seconds*100)-centiseconds)/100;
       r.margin=1-time/seconds;
-      r.pace=[0,...Array.from({length:6},()=>Math.random()*.064-.032),r.margin,r.margin];
+      r.pace=racePace(seconds,r.margin);
       return {index:r.index,time};
     });
     options.onRanking?.(ranking);
