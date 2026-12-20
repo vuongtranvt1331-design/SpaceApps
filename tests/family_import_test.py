@@ -13,7 +13,8 @@ import openpyxl
 
 
 TOOL = Path(__file__).resolve().parents[1] / 'tools' / 'family-import.py'
-read_book = runpy.run_path(str(TOOL))['read_book']
+importer = runpy.run_path(str(TOOL))
+read_book = importer['read_book']
 HEADERS = (
     'Ngày học', 'Buổi lớp', 'Ca', 'Giờ học', 'Trạng thái', 'Điểm danh',
     'BTVN cũ', 'Nội dung buổi học', 'Block 1', 'Block 2', 'Block 3',
@@ -98,6 +99,96 @@ class FamilyImportTest(unittest.TestCase):
         self.assertEqual(issues, [])
         self.assertEqual([(s['attendance'], s['taught']) for s in reports[0]['sessions']],
                          [(a, b) for _, _, a, b in cases])
+
+    def test_prior_attendance_keeps_only_confirmed_records_and_excludes_plans(self):
+        self.lesson(6, B=None, C=1.0, F='Trước bàn giao', H='Đủ', N='STAFF-ONLY-PRIOR')
+        self.lesson(7, B=None, C=2, F='Trước bàn giao', G='Đi muộn', H='Thiếu')
+        self.lesson(8, B=None, C=3, F='Trước bàn giao', G='Có mặt', H='Chưa giao')
+        self.lesson(9, B=None, C=4, F='Trước bàn giao', G='Vắng')
+        self.lesson(10, B=None, C=5, F='Trước bàn giao', G=None)
+        self.lesson(11, C=4.0, F='Đã dạy')
+        self.lesson(12, C=5, F='Kế hoạch', I='PLAN-ONLY', M='5/5 từ')
+        reports, issues = self.read()
+        report, = reports
+        self.assertEqual(report['student']['priorSessions'], 3)
+        self.assertEqual(report['student']['priorRecords'], [
+            {'number': 1, 'attendance': 'on_time', 'homeworkStatus': 'complete'},
+            {'number': 2, 'attendance': 'late', 'homeworkStatus': 'missing'},
+            {'number': 3, 'attendance': 'present', 'homeworkStatus': 'not_assigned'},
+        ])
+        self.assertEqual([s['number'] for s in report['sessions']], [4])
+        self.assertEqual([issue['row'] for issue in issues], [9, 10, 12])
+        self.assertNotIn('STAFF-ONLY-PRIOR', json.dumps(report))
+        self.assertNotIn('PLAN-ONLY', json.dumps(report))
+
+    def test_duplicate_prior_numbers_fail_within_and_across_handover(self):
+        self.lesson(6, B=None, C=1, F='Trước bàn giao')
+        self.lesson(7, B=None, C=1, F='Trước bàn giao')
+        with self.assertRaisesRegex(ValueError, 'trùng buổi trước bàn giao'):
+            self.read()
+        self.lesson(7, C=1)
+        with self.assertRaisesRegex(ValueError, 'trùng hai giai đoạn'):
+            self.read()
+
+    def test_integral_excel_floats_are_valid_lesson_numbers_but_fractions_are_flagged(self):
+        # openpyxl can serialize 4.0 as 4. Exercise the float path directly too.
+        self.assertEqual(importer['number'](4.0), 4)
+        self.assertIsNone(importer['number'](4.5))
+        self.lesson(6, C=4.0)
+        self.lesson(7, C=4.5, D=2)
+        reports, issues = self.read()
+        self.assertEqual([s['number'] for s in reports[0]['sessions']], [4, None])
+        self.assertEqual([issue['row'] for issue in issues], [7])
+
+    def test_homework_status_comes_only_from_the_explicit_old_homework_column(self):
+        cases = [(' HOÀN THÀNH ', 'complete'), ('Đủ', 'complete'), ('Một phần', 'partial'),
+                 ('Thiếu', 'missing'), ('Chưa nộp', 'not_submitted'),
+                 ('Chưa hoàn thành', 'incomplete'), ('Không giao', 'not_assigned'),
+                 ('Chưa giao', 'not_assigned'), ('Xem ghi chú', 'unknown'), (None, 'unknown')]
+        for i, (old, _) in enumerate(cases, 1):
+            self.lesson(5 + i, D=i, H=old, O='Chưa nộp', Q='Đủ')
+        reports, issues = self.read()
+        self.assertEqual(issues, [])
+        self.assertEqual([s['homeworkStatus'] for s in reports[0]['sessions']],
+                         [status for _, status in cases])
+
+    def test_vocabulary_counts_require_explicit_learned_words_and_preserve_zero(self):
+        cases = [('Đã học: 16 / 20 từ mới.', (16, 20)), ('0/20 từ', (0, 20)),
+                 ('20/20 từ', (20, 20)), ('21/20 từ', (None, None)), ('0/0 từ', (None, None)),
+                 ('Nhớ 8/10 từ', (None, None)), ('Giao 12/20 từ', (None, None)),
+                 ('15/12', (None, None)), ('8/10', (None, None)), (None, (None, None))]
+        for i, (vocab, _) in enumerate(cases, 1):
+            self.lesson(5 + i, D=i, M=vocab, N='Đã học 4/5 từ', O='10/15 từ', Q='8/10')
+        reports, issues = self.read()
+        self.assertEqual(issues, [])
+        sessions = reports[0]['sessions']
+        self.assertEqual([(s['wordsLearned'], s['wordsAssigned']) for s in sessions],
+                         [counts for _, counts in cases])
+        self.assertTrue(all(s['assessments'] == [] for s in sessions))
+
+    def test_previous_legacy_draft_receives_only_missing_progress_fields(self):
+        self.lesson(6, B=None, C=1, F='Trước bàn giao', H='Đủ')
+        self.lesson(7, C=2, H='Thiếu', M='12/15 từ')
+        self.lesson(8, C=3, D=2, H='Đủ', M='10/10 từ')
+        original = self.root / 'legacy'
+        self.run_import(original)
+        path = original / 'HV01.draft.json'
+        old = json.loads(path.read_text(encoding='utf8'))
+        for key in ('priorSessions', 'priorRecords', 'dailyWordGoal'):
+            del old['student'][key]
+        for key in ('homeworkStatus', 'wordsAssigned', 'wordsLearned'):
+            del old['sessions'][0][key]
+        old['sessions'][1].update(wordsAssigned=20, wordsLearned=0, homeworkStatus='partial')
+        path.write_text(json.dumps(old), encoding='utf8')
+        target = self.root / 'updated'
+        self.run_import(target, '--previous', original)
+        new = json.loads((target / path.name).read_text(encoding='utf8'))
+        self.assertEqual(new['student']['priorSessions'], 1)
+        self.assertEqual(new['student']['priorRecords'][0]['number'], 1)
+        self.assertIsNone(new['student']['dailyWordGoal'])
+        self.assertEqual(new['sessions'][0], dict(old['sessions'][0], homeworkStatus='missing',
+                                                 wordsAssigned=15, wordsLearned=12))
+        self.assertEqual(new['sessions'][1], old['sessions'][1])
 
     def test_invalid_dates_unconfirmed_states_and_out_of_range_rows_are_flagged(self):
         self.lesson(6, B='2026-12-04')

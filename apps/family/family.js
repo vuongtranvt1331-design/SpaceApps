@@ -1,4 +1,6 @@
 import { mountAccess } from './access.js';
+import { lessonTimeline } from './timeline.js';
+import { progressOverview } from './progress.js';
 import { demoReport } from './demo.js';
 
 const skills = { listening: 'Nghe', speaking: 'Nói', reading: 'Đọc', writing: 'Viết' };
@@ -23,9 +25,41 @@ const join = (...items) => items.filter(Boolean).join(' · ');
 const numeric = Number.isFinite;
 const shortDate = date => date?.split('-').reverse().slice(0, 2).join('/');
 const fullDate = date => date?.split('-').reverse().join('/');
-const lessonName = s => numeric(s.number) ? 'Buổi ' + s.number : 'Buổi học';
+const lessonName = s => s.attendance === 'cancelled' ? 'Nghỉ học'
+  : numeric(s.number) ? 'Buổi ' + s.number : 'Ca học';
 const stamp = s => join(lessonName(s), fullDate(s.date), s.slot);
-let report, sessions, selected, skill, seriesKey, page;
+let report, sessions, selected, skill, seriesKey, page, month;
+const attended = s => ['present', 'on_time', 'late', 'makeup'].includes(s.attendance);
+function wasTaught(s) {
+  if (s.attendance === 'cancelled') return false;
+  return typeof s.taught === 'boolean' ? s.taught : attended(s);
+}
+function totals() {
+  const taught = sessions.filter(wasTaught);
+  const prior = report.student.priorSessions || 0;
+  const count = taught.filter(attended).length + prior;
+  const lastNumber = taught.filter(s => numeric(s.number)).at(-1)?.number;
+  const total = report.student.totalSessions;
+  return { taught, prior, count, lastNumber, total };
+}
+function updateCover() {
+  const { count, prior, total, lastNumber } = totals();
+  const header = get('courseStats');
+  const showBar = total && total >= count;
+  const amount = showBar ? count + ' / ' + total : count;
+  const pct = showBar ? Math.round(100 * count / total) + '%' : '';
+  header.replaceChildren(div('course-count', el('strong', '', amount + ' buổi đã học'), span('', pct)));
+  if (showBar) {
+    const bar = el('progress');
+    bar.value=count; bar.max=total;
+    bar.setAttribute('aria-label', 'Số buổi tham gia đã xác nhận');
+    header.append(bar);
+  }
+  const qualifier = join(prior && ('Gồm ' + prior + ' buổi trước bàn giao'),
+    lastNumber && lastNumber !== count && ('Lớp đã tới buổi ' + lastNumber),
+    !lastNumber && count > 0 && 'Theo các ca đã điểm danh');
+  if (qualifier) header.append(p(qualifier, 'course-caption'));
+}
 
 // Only static markup lives in index.html. Every value from the report is plain text.
 function el(tag, cls, ...parts) {
@@ -88,14 +122,27 @@ function byStart(a, b) {
   if (first && second && first !== second) return first.localeCompare(second);
   return (a.number ?? 0) - (b.number ?? 0);
 }
-function showReport(value) {
+function showReport(value, locked = false) {
   clearDetail();
   view.replaceChildren();
   get('announcement').textContent = '';
+  selected = null;
+  month = '';
+  seriesKey = '';
+  get('family').hidden = locked;
+  get('privateCover').hidden = !locked;
+  if (locked) {
+    report = null;
+    sessions = [];
+    get('sampleTag').hidden = true;
+    for (const id of ['studentName', 'course', 'courseStats', 'sampleTag']) get(id).replaceChildren();
+    window.scrollTo(0, 0);
+    return;
+  }
   const demo = value == null;
   report = demo ? demoReport() : value;
   sessions = [...report.sessions].sort(byStart);
-  selected = sessions.at(-1);
+  updateCover();
   page = 'lesson';
   skill = Object.keys(skills).find(k => sessions.some(s => s.assessments.some(a => a.skill === k))) || 'listening';
   seriesKey = '';
@@ -112,50 +159,34 @@ function render() {
     else tab.removeAttribute('aria-current');
   }
   view.replaceChildren(page === 'lesson' ? lesson() : page === 'progress' ? progress() : roadmap());
-  get('announcement').textContent = page === 'lesson' && selected ? stamp(selected)
+  get('announcement').textContent = page === 'lesson' ? (selected ? stamp(selected) : 'Danh sách buổi học')
     : page === 'progress' ? 'Tiến bộ · ' + skills[skill] : page === 'roadmap' ? 'Lộ trình' : 'Chưa có buổi học';
 }
 function goToSession(s) {
   clearDetail();
   selected = s;
+  month = '';
   page = 'lesson';
   render();
-  document.querySelector('.switcher').scrollIntoView({ block: 'start' });
-  get('sessionPicker')?.focus({ preventScroll: true });
-}
-
-function sessionBar(s) {
-  const i = sessions.indexOf(s);
-  const change = (index, target) => {
-    selected = sessions[index];
-    render();
-    const control = view.querySelector(target);
-    (control?.disabled ? get('sessionPicker') : control)?.focus({ preventScroll: true });
-  };
-  const prev = iconButton('prev', 'Buổi trước', () => change(i - 1, '.prev'));
-  const next = iconButton('next', 'Buổi sau', () => change(i + 1, '.next'));
-  prev.disabled = i === 0;
-  next.disabled = i === sessions.length - 1;
-  const select = el('select');
-  select.id = 'sessionPicker';
-  select.setAttribute('aria-label', 'Chọn buổi học');
-  for (let n = sessions.length - 1; n >= 0; n--) {
-    const other = sessions[n];
-    const option = el('option', '', join(stamp(other), other.topic || other.unit));
-    option.value = n;
-    option.selected = other === s;
-    select.append(option);
-  }
-  select.addEventListener('change', () => change(Number(select.value), '#sessionPicker'));
-  const picker = div('picker', span('', join(lessonName(s), fullDate(s.date))), icon('down'), select);
-  const meta = div('attendance', s.slot && span('time', icon('time'), s.slot),
-    s.attendance && span('badge ' + s.attendance, attendance[s.attendance]));
-  return div('session-bar', div('session-nav', prev, picker, next), meta);
+  const article = view.querySelector('.lesson-entry.is-open');
+  (article || view).scrollIntoView({ block: 'start' });
+  article?.querySelector('.lesson-toggle')?.focus({ preventScroll: true });
 }
 
 function lesson() {
-  const s = selected;
-  if (!s) return empty('Chưa có báo cáo buổi học nào được công bố.');
+  const prior = (report.student.priorRecords || []).map(row => ({
+    ...row, date: '', slot: 'Trước bàn giao', beforeHandover: true, taught: true
+  }));
+  return lessonTimeline({
+    sessions: [...prior.sort(byStart), ...sessions], selected, month,
+    chooseMonth: value => { month = value; selected = null; render(); },
+    onSelect: s => { selected = s; },
+    renderBody, attended, wasTaught, attendance, lessonName, stamp, el, div, span, p,
+    icon, button, card, fmt, fullDate, shortDate, empty
+  });
+}
+
+function renderBody(s) {
   const focusText = join(focus[s.focus], s.focusNote) || 'Chưa ghi nhận';
   const notes = (s.comment || s.focus || s.focusNote || s.next) && card('note', 'Nhận xét của giáo viên',
     s.comment && p(s.comment, 'lead copy'), field('Tập trung', focusText), field('Buổi tới', s.next));
@@ -173,9 +204,7 @@ function lesson() {
   const body = div('lesson-grid', main.length && side.length
     ? div('column left', ...main) : div('column full', ...main, ...side),
     !!(side.length && main.length) && div('column right', ...side));
-  return div('lesson', sessionBar(s),
-    (s.unit || s.topic) && el('h2', 'topic', s.unit && span('unit', s.unit), s.topic),
-    main.length || side.length ? body : !s.unit && !s.topic && empty('Buổi này mới có thông tin về ca học.'));
+  return main.length || side.length ? body : empty('Chưa có ghi chú chi tiết cho buổi này.');
 }
 
 function score(a) {
@@ -321,16 +350,27 @@ function trend(groups) {
   return area;
 }
 
+function openSkill(key, groupKey = '') {
+  skill = key;
+  seriesKey = groupKey;
+  render();
+  view.querySelector('.skills')?.scrollIntoView({ block: 'start' });
+  view.querySelector('.skill[aria-pressed="true"]')?.focus({ preventScroll: true });
+}
+
 function progress() {
+  const summary = progressOverview({
+    student: report.student, sessions, skills, seriesFor, openSkill, goToSession,
+    attended, wasTaught, el, div, span, p, icon, button, card, fmt, shortDate, stamp, lessonName
+  });
+  return div('progress-content', summary, skillDetails());
+}
+
+function skillDetails() {
   const entries = sessions.slice().reverse().flatMap(s => s.assessments.map(a => ({ s, a })));
   const filters = div('skills');
   for (const [key, name] of Object.entries(skills)) {
-    const b = button('skill ' + key, () => {
-      skill = key;
-      seriesKey = '';
-      render();
-      view.querySelector('.skill[aria-pressed="true"]').focus({ preventScroll: true });
-    }, icon(key), name);
+    const b = button('skill ' + key, () => openSkill(key), icon(key), name);
     b.setAttribute('aria-pressed', String(key === skill));
     filters.append(b);
   }
@@ -360,54 +400,68 @@ function milestone(item) {
       div('mile-meta', span('badge', milestones[item.status]), item.date && span('sub', fullDate(item.date))),
       el('h3', '', item.title), item.detail && p(item.detail, 'copy'), refs.length > 0 && links));
 }
-const attended = s => ['present', 'on_time', 'late', 'makeup'].includes(s.attendance);
-function wasTaught(s) {
-  if (s.attendance === 'cancelled') return false;
-  return typeof s.taught === 'boolean' ? s.taught : attended(s);
-}
-function roadmap() {
-  const { totalSessions, goal, course, level } = report.student;
-  const taught = sessions.filter(wasTaught);
-  const count = sessions.filter(attended).length;
-  const hasAttendance = sessions.some(s => attended(s) || ['absent', 'excused'].includes(s.attendance));
-  const latest = taught.filter(s => s.unit || s.topic).at(-1);
-  const total = numeric(totalSessions) && totalSessions > 0;
-  const overview = card('map', 'Tiến độ khóa học', field('Khóa học', join(course, level)), field('Mục tiêu', goal));
-  if (sessions.length) {
-    overview.append(div('tally', el('strong', 'big', String(taught.length)),
-      span('', total ? '/ ' + totalSessions + ' buổi đã dạy' : 'buổi đã dạy')));
-    if (total) {
-      const bar = el('progress');
-      bar.max = totalSessions;
-      bar.value = taught.length;
-      bar.setAttribute('aria-label', 'Số buổi đã dạy');
-      overview.append(bar);
-      overview.append(p('Số buổi trong báo cáo có thể chưa bao gồm các buổi đã học trước đó.', 'hint'));
-    }
-    if (latest) overview.append(field('Nội dung gần nhất', join(latest.unit, latest.topic)));
-    const summary = join(hasAttendance && 'Có mặt ' + count + ' buổi',
-        ...['on_time', 'late', 'makeup', 'excused', 'absent', 'cancelled', 'unknown'].map(key => {
-          const n = sessions.filter(s => s.attendance === key).length;
-          return n ? attendance[key] + ' ' + n + ' buổi' : '';
-        }));
-    overview.append(field('Chuyên cần', summary || 'Chưa có điểm danh'),
-      p('Dựa trên các ca đã công bố. Số buổi đã dạy và số buổi con có mặt được tính riêng.', 'hint'));
-  } else {
-    if (total) overview.append(field('Thời lượng', totalSessions + ' buổi'));
-    overview.append(p('Chưa có thông tin buổi học.', 'hint'));
+function studyPath(taught) {
+  const studied = taught.filter(s => attended(s) && (s.unit || s.topic));
+  if (!studied.length) return null;
+  const chapters = [];
+  for (const s of studied) {
+    const label = s.unit || s.topic;
+    if (chapters.at(-1)?.label !== label) chapters.push({label, rows: []});
+    chapters.at(-1).rows.push(s);
   }
+  const list = el('ol', 'timeline path-list');
+  chapters.forEach(({label,rows},i) => {
+    const latest = i === chapters.length - 1;
+    const topics = [...new Set(rows.map(s=>s.topic).filter(t=>t && t!==label))];
+    const links = div('references');
+    for (const s of rows) links.append(button('jump', () => goToSession(s),
+      join(lessonName(s), shortDate(s.date), !s.number && s.slot), icon('next')));
+    list.append(el('li','milestone ' + (latest ? 'learning' : 'studied'),
+      span('marker', icon('book')), div('mile-content',
+        span('badge', latest ? 'Gần nhất' : 'Đã học'), el('h3', '', label),
+        topics.length > 0 && p(topics.join(' · '), 'copy'), links)));
+  });
+  return card('book', 'Nội dung theo chặng', list);
+}
+
+function roadmap() {
+  const { goal, course, level } = report.student;
+  const { count, total, taught, prior, lastNumber } = totals();
+  const overview = card('map', 'Tiến độ khóa học', field('Khóa học', join(course, level)), field('Mục tiêu', goal));
+  const panel = div('column', overview);
+  overview.append(div('tally', el('strong', 'big', String(count)),
+    span('', total ? '/ ' + total + ' buổi đã học' : 'buổi đã học')));
+  if (total && total >= count) {
+    const bar = el('progress');
+    bar.max = total; bar.value = count;
+    bar.setAttribute('aria-label', 'Số buổi tham gia đã xác nhận');
+    overview.append(bar);
+  }
+  const tally = div('attendance-tally');
+  const line = (label, value) => tally.append(div('', span('',label),el('strong','',value)));
+  line('Buổi lớp gần nhất', lastNumber ? 'Buổi ' + lastNumber : 'Chưa ghi số');
+  line('Ca đã dạy có ngày', taught.length);
+  line('Có mặt trong các ca này', taught.filter(attended).length);
+  if (prior) line('Đã học trước bàn giao', prior);
+  for (const key of ['late','makeup','excused','absent','cancelled','unknown']) {
+    const n = sessions.filter(s => s.attendance === key).length;
+    if (n) line(attendance[key], n);
+  }
+  overview.append(tally,p('Chỉ cộng những buổi có xác nhận tham gia. Số thứ tự của lớp có thể khác số buổi con đã học.', 'hint'));
   const completed = report.milestones.filter(m => m.status === 'independent');
   const remaining = report.milestones.filter(m => m.status !== 'independent');
-  const goals = div('column');
-  if (completed.length) goals.append(card('star', 'Thành tựu', el('ul', 'timeline', ...completed.map(milestone))));
+  if (completed.length) panel.append(card('star', 'Thành tựu', el('ul', 'timeline', ...completed.map(milestone))));
+  const goals = div('column', studyPath(taught));
   if (remaining.length) goals.append(card('flag', 'Mục tiêu từng chặng', el('ul', 'timeline', ...remaining.map(milestone))));
-  if (!report.milestones.length) goals.append(empty('Chưa có mốc học tập nào được công bố.'));
-  return div('roadmap', overview, goals);
+  if (!goals.childElementCount) goals.append(empty('Chưa có nội dung cho từng chặng học.'));
+  return div('roadmap', panel, goals);
 }
 
 for (const tab of tabs) tab.addEventListener('click', () => {
+  const pinned = document.querySelector('.switcher').getBoundingClientRect().top <= 1;
   page = tab.dataset.view;
   render();
+  if (pinned) view.scrollIntoView({block:'start'});
 });
 get('printReport').addEventListener('click', () => window.print());
 dialog.addEventListener('click', event => {

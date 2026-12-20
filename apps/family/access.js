@@ -1,6 +1,6 @@
 import './packet.js';
 
-// Parent access is possession of a per-report file and a separately delivered
+// Parent access is possession of a per-report link or file and a separately delivered
 // code. No student directory, name lookup, uploads or automatic profile linkage.
 const cacheKey='space-family:locked:v1';
 const maxBytes=6*1024*1024;
@@ -22,14 +22,15 @@ export function mountAccess(host,render) {
     <form autocomplete="off">
       <div class="fg-title"><h2 id="familyGateTitle">Mở báo cáo của con</h2>
         <button type="button" aria-label="Đóng" id="fgClose">×</button></div>
-      <p>Chọn tệp <b>.family.json</b> thầy cô gửi và nhập mã đã nhận riêng. Báo cáo được mở trên thiết bị này.</p>
+      <p id="fgHelp">Chọn tệp <b>.family.json</b> thầy cô gửi và nhập mã đã nhận riêng. Báo cáo được mở trên thiết bị này.</p>
+      <p id="fgLink" hidden>Nhập mã thầy cô gửi riêng để xem báo cáo. Bạn không cần tài khoản LexicalSpace.</p>
       <div id="fgSaved" hidden><span>Đã lưu một tệp được mã hóa.</span> <button type="button" id="fgForget">Xóa tệp đã lưu</button></div>
       <label class="fg-file" id="fgDrop"><span id="fgPrompt">Chọn tệp hoặc thả tệp vào đây</span>
         <input id="fgFile" type="file" accept=".json,application/json" aria-label="Chọn tệp báo cáo">
       </label>
       <label for="fgCode">Mã mở báo cáo</label>
       <input id="fgCode" type="password" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Mã do thầy cô cung cấp" required>
-      <label class="fg-choice"><input type="checkbox" id="fgKeep"> Ghi nhớ tệp đã mã hóa trên máy riêng</label>
+      <label class="fg-choice" id="fgRemember"><input type="checkbox" id="fgKeep"> Ghi nhớ tệp đã mã hóa trên máy riêng</label>
       <div id="fgError" role="alert"></div>
       <button type="submit" id="fgSubmit">Mở báo cáo</button>
     </form>`;
@@ -68,12 +69,15 @@ export function mountAccess(host,render) {
   const find=id=>dialog.querySelector('#fg'+id);
   const input=find('File'),code=find('Code'),error=find('Error'),submit=find('Submit'),drop=find('Drop');
   const keep=find('Keep'),saved=find('Saved'),prompt=find('Prompt');
-  let active=false, file=null, revision=0, timer;
+  let active=false, file=null, revision=0, timer, linked=false, linkPacket=null, linkError='';
   function update(){
-    saved.hidden=!remembered();
+    saved.hidden=linked||!remembered();
+    drop.hidden=find('Help').hidden=find('Remember').hidden=linked;
+    find('Link').hidden=!linked;
+    code.disabled=submit.disabled=!!linkError;
     keep.checked=!saved.hidden;
     prompt.textContent=file ? file.name : saved.hidden?'Chọn tệp hoặc thả tệp vào đây':'Chọn tệp khác nếu có báo cáo mới';
-    error.textContent='';
+    error.textContent=linkError;
   }
   function clearDialog(){
     revision++;
@@ -98,13 +102,13 @@ export function mountAccess(host,render) {
     close();
     clearTimeout(timer);
     if(active){
-      active=false;lock.hidden=true;trigger.textContent='Mở báo cáo';render(null);
+      active=false;lock.hidden=true;trigger.hidden=false;trigger.textContent='Mở báo cáo';render(null,linked);
     }
   }
   trigger.onclick=()=>{
     clearDialog();update();
     dialog.showModal();
-    if(!saved.hidden)code.focus();
+    if(!saved.hidden||linked)code.focus();
   };
   lock.onclick=secure;
   find('Forget').onclick=()=>{
@@ -129,27 +133,42 @@ export function mountAccess(host,render) {
     error.textContent='';submit.disabled=true;
     try {
       if(file?.size>maxBytes)throw Error('Tệp vượt quá 6 MB.');
-      const raw=file?await file.text():remembered();
-      if(!raw)throw Error('Vui lòng chọn tệp báo cáo thầy cô đã gửi.');
-      let packet;
-      try {packet=JSON.parse(raw);}
-      catch{throw Error('Không đọc được tệp. Hãy chọn đúng báo cáo Family.');}
+      let packet=linkPacket;
+      if(!linked){
+        const raw=file?await file.text():remembered();
+        if(!raw)throw Error('Vui lòng chọn tệp báo cáo thầy cô đã gửi.');
+        try {packet=JSON.parse(raw);}
+        catch{throw Error('Không đọc được tệp. Hãy chọn đúng báo cáo Family.');}
+      }
       const report=await globalThis.FamilyPacket.open(packet,secret);
       if(id!==revision||!dialog.open)return;
-      if(keep.checked){
+      if(!linked && keep.checked){
         try{
           const {format,salt,iv,data}=packet;
           localStorage.setItem(cacheKey,JSON.stringify({format,salt,iv,data}));
         }catch{keep.checked=false;throw Error('Không thể ghi nhớ tệp. Hãy mở lại mà không chọn ghi nhớ.');}
-      }else{try{localStorage.removeItem(cacheKey);}catch{/* storage not enabled */}}
+      }else if(!linked){try{localStorage.removeItem(cacheKey);}catch{/* storage not enabled */}}
       render(report);
-      active=true;activity();lock.hidden=false;trigger.textContent='Đổi tệp';
+      active=true;activity();lock.hidden=false;trigger.hidden=linked;trigger.textContent='Đổi tệp';
       close();
     }catch(e){
       if(id===revision){error.textContent=e.message;code.value='';code.focus();}
     }finally{if(id===revision)submit.disabled=false;}
   };
+  function start(){
+    secure();
+    linkPacket=null;linkError='';
+    linked=location.hash.length>1;
+    if(linked){
+      try {linkPacket=globalThis.FamilyPacket.fromHash(location.hash);}
+      catch(e){linkError=e.message;}
+    }
+    render(null,linked);
+    if(linked)trigger.click();
+  }
+  window.addEventListener('hashchange',start);
   window.addEventListener('pagehide',secure);
+  window.addEventListener('pageshow',e=>{if(e.persisted)start();});
   for(const type of ['pointerdown','keydown','scroll'])window.addEventListener(type,activity,{passive:true,capture:true});
-  render(null);
+  start();
 }

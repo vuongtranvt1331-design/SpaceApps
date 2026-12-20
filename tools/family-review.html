@@ -61,6 +61,9 @@
     #status{padding:8px 12px;border-left:3px solid var(--accent);background:var(--pale);overflow-wrap:anywhere}
     #status.error,#issueStatus{color:var(--warn)}
     #status.error{border-color:var(--warn);background:#fff1e8}
+    #delivery{background:var(--pale);overflow-wrap:anywhere}
+    #reportLink{font-family:ui-monospace,monospace;min-width:0}
+    #copyStatus:empty{display:none}
     dialog{width:min(810px,96vw);max-height:94dvh;overflow:auto;color:inherit;background:var(--paper);padding:0;border:1px solid var(--border);border-radius:17px}
     dialog::backdrop{background:#11251fc4}
     body:has(dialog[open]){overflow:hidden}
@@ -106,6 +109,21 @@
   </header>
   <main class="shell stack">
     <div id="status" role="status" aria-live="polite"></div>
+    <section id="delivery" class="panel stack" aria-labelledby="deliveryTitle" hidden>
+      <div class="row between">
+        <h2 id="deliveryTitle"></h2>
+        <button id="dismissLink" type="button">Ẩn và xóa đường dẫn</button>
+      </div>
+      <label class="field">Đường dẫn của bản vừa duyệt
+        <input id="reportLink" type="text" readonly autocomplete="off" spellcheck="false">
+      </label>
+      <div class="row">
+        <button id="copyLink" type="button" class="primary">Sao chép đường dẫn</button>
+        <span role="status" id="copyStatus"></span>
+      </div>
+      <p>Gửi mã mở báo cáo qua kênh riêng. Nếu ứng dụng nhắn tin cắt ngắn đường dẫn, gửi tệp <b>.family.json</b> vừa tải và dùng cùng mã mở.</p>
+      <small>Đường dẫn chỉ chứa bản đã duyệt lần này. Sau khi cập nhật, hãy duyệt và gửi lại bản mới.</small>
+    </section>
     <noscript>Cần bật JavaScript để duyệt báo cáo trên máy.</noscript>
     <section id="intro" class="panel stack">
       <span class="eyebrow">Dành cho giáo viên · Ngoại tuyến</span>
@@ -113,9 +131,9 @@
       <ol>
         <li>Mở tệp <b>.draft.json</b> hoặc tạo hồ sơ học sinh.</li>
         <li>Kiểm tra từng ca học, đầu điểm và nhận xét. Lưu bản nháp để cập nhật ở buổi sau.</li>
-        <li>Xem trước toàn bộ nội dung, xác nhận đúng học sinh rồi tải tệp <b>.family.json</b> đã mã hóa.</li>
+        <li>Xem trước toàn bộ nội dung, xác nhận đúng học sinh rồi tải tệp <b>.family.json</b> và sao chép đường dẫn riêng.</li>
       </ol>
-      <p class="tip">Dữ liệu chỉ được xử lý trên máy. Chỉ gửi cho phụ huynh tệp đã mã hóa. Gửi mã mở qua kênh riêng sau khi kiểm tra người nhận.</p>
+      <p class="tip">Dữ liệu chỉ được xử lý trên máy. Gửi cho đúng phụ huynh đường dẫn hoặc tệp đã mã hóa. Gửi mã mở qua kênh riêng.</p>
     </section>
     <form id="editor" autocomplete="off" class="stack" hidden>
       <section class="panel stack">
@@ -162,7 +180,7 @@
         <label class="check"><input type="checkbox" id="codeSaved" autocomplete="off">Tôi đã lưu mã mở của lần xuất này.</label>
       </div>
       <p role="alert" id="issueStatus"></p>
-      <div class="row between"><small>Không tự động gửi cho phụ huynh.</small><button id="issue" class="primary" disabled>Tải báo cáo mã hóa</button></div>
+      <div class="row between"><small>Không tự động gửi cho phụ huynh.</small><button id="issue" class="primary" disabled>Tải báo cáo và tạo đường dẫn</button></div>
     </div>
   </dialog>
 </body>

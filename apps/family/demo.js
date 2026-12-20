@@ -24,11 +24,23 @@ const production = [
   ['12-18', 'Miêu tả một chuyến đi', 'writing', 'Viết đoạn văn', null, 'Con đã hoàn thành bản nháp và nộp bài.']
 ];
 
+// Values describe the review at the start of each session, not its new assignment.
+const reviews = [
+  ['not_assigned', 6, 10, 2], ['not_assigned', 8, 10, 3],
+  ['partial', 7, 10, 2], ['complete', 9, 12, 3],
+  ['not_submitted', 5, 10, 2], ['complete', 8, 12, 2],
+  ['complete', 9, 12, 3], ['complete', 10, 12, 3],
+  ['partial', 10, 12, 2], ['complete', 13, 15, 4],
+  ['complete', 11, 12, 4], ['complete', 12, 15, 3]
+];
+
 function session(number, day, topic, extra) {
+  const [homeworkStatus, wordsLearned, wordsAssigned, focus] = reviews[number - 1];
   return {
     id: 'sample-' + number, number, date: '2026-' + day, slot: '18:00–19:30',
     attendance: 'present', unit: 'Unit ' + Math.ceil(number / 4), topic,
-    previousHomework: '', vocabulary: '', blocks: [], comment: '', focus: null, focusNote: '',
+    homeworkStatus, wordsLearned, wordsAssigned, focus, focusNote: '',
+    previousHomework: '', vocabulary: '', blocks: [], comment: '',
     homework: '', due: '', next: '', assessments: [], ...extra
   };
 }
@@ -40,10 +52,17 @@ export function demoReport() {
     const last = i === 5;
     sessions.push(session(2 * i + 1, date, title, {
       slot: last ? '15:00–16:30' : '18:00–19:30', attendance: i === 1 ? 'late' : 'present',
+      previousHomework: ['', 'Con mới hoàn thành dàn ý.', 'Con chưa nộp thư mời.',
+        'Con đã nộp bản ghi âm kể chuyện.', 'Con mới viết được một đoạn so sánh.',
+        'Con đã nộp bản ghi âm giới thiệu quê hương.'][i],
+      homework: ['Lập dàn ý và thu âm bài tả một địa điểm.', 'Viết thư mời một người bạn đi chơi.',
+        'Thu âm câu chuyện về chuyến đi.', 'Viết hai đoạn so sánh các phương tiện.',
+        'Thu âm phần giới thiệu quê hương.', 'Hoàn thiện đoạn văn sau khi được chữa bài.'][i],
       blocks: [{ title: 'Viết', detail: 'Lập dàn ý và viết đoạn mở đầu.' },
         { title: 'Nói', detail: 'Trình bày ý chính và trả lời câu hỏi.' }],
       comment: note,
       assessments: [assessment(skill, label, result, 9, {
+        group: ['pronunciation', 'letter-structure', 'story', 'linking', 'pronunciation', 'paragraph'][i],
         status: last ? 'pending' : 'graded', support: i === 2 ? 'hint' : 'independent',
         observation: note, ...(i === 3 && {
           evidence: 'Con viết “The bus is cheap. It is slow.”',
@@ -60,7 +79,7 @@ export function demoReport() {
       previousHomework: i ? 'Đã nộp phiếu Nghe. Thầy và con đã chữa bài trong buổi này.' : '',
       vocabulary: last ? 'Con nhớ 12/15 từ về chuyến đi. Cần ôn thêm fare, departure và luggage.' : '',
       comment: last ? 'Con đã tự phân biệt được 13 và 30 trong hai bài mới. Khi đọc lịch trình, con còn bỏ sót chi tiết về giờ khởi hành.' : observation,
-      focus: last ? 3 : null, focusNote: last ? 'Con tự kiểm tra lại câu trả lời trước khi nộp.' : '',
+      focusNote: last ? 'Con tự kiểm tra lại câu trả lời trước khi nộp.' : '',
       homework: last ? 'Làm phiếu Nghe số 7 và gạch chân giờ khởi hành trong bài Đọc.' : 'Hoàn thành phiếu Nghe số ' + (i + 2) + '.',
       due: last ? '25/12/2026 · Trước buổi Nghe – Đọc' : 'Buổi Nghe – Đọc kế tiếp',
       next: last ? 'Thầy sẽ hướng dẫn con dò mốc thời gian trong lịch trình.' : '',
@@ -85,7 +104,7 @@ export function demoReport() {
   });
   return {
     format: 'space-family-v1',
-    student: { id: 'sample', name: 'Học viên mẫu', course: 'IELTS Foundation', level: 'A2', goal: 'IELTS 5.5', totalSessions: 24 },
+    student: { id: 'sample', name: 'Học viên mẫu', course: 'IELTS Foundation', level: 'A2', goal: 'IELTS 5.5', totalSessions: 24, dailyWordGoal: 3 },
     sessions,
     milestones: [
       { title: 'Phân biệt các số đuôi -teen và -ty', status: 'independent', date: '2026-12-18',

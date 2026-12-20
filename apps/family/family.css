@@ -69,6 +69,24 @@ body { margin:0; min-height:100svh }
 .switcher button[aria-current]::after { content:""; position:absolute; height:3px; bottom:-1px; inset-inline:0; background:currentColor; border-radius:3px }
 #printReport { font-size:.88rem; min-height:44px }
 #view { min-width:0 }
+#privateCover { text-align:center; padding-block:12vh; line-height:1.55 }
+#privateCover h1 { font-size:1.35rem; letter-spacing:-.025em; margin:6px 0 }
+#privateCover p { color:var(--muted); margin:0 0 16px }
+#privateCover a { color:var(--primary); font-weight:700 }
+.switcher { position:sticky; top:0; background:var(--bg); z-index:5 }
+#courseStats { margin-top:13px; max-width:336px; font-size:.87rem }
+#courseStats .course-count { display:flex; justify-content:space-between; align-items:center; gap:6px; line-height:1.4 }
+#courseStats .course-caption { font-size:.8rem; margin-top:7px; line-height:1.4 }
+#family #courseStats progress { height:7px; margin-top:6px; --border:#ffffff42; --primary:#ffda87 }
+.skills,.lesson-entry,#view { scroll-margin-top:70px }
+.attendance-tally { margin-top:20px; display:grid; gap:8px }
+.attendance-tally > div { display:flex; justify-content:space-between; gap:12px; border-top:1px solid var(--border); padding-top:9px }
+.attendance-tally strong { color:var(--primary); text-align:right }
+.path-list { padding-left:0 }
+.path-list .badge { margin-bottom:5px }
+.path-list .copy { margin-block:6px }
+.path-list .jump { white-space:normal; text-align:left }
+.progress-content { display:grid; gap:var(--gap); grid-template-columns:minmax(0,1fr) }
 .session-bar { flex-wrap:wrap; margin-bottom:16px }
 .session-nav { min-width:0; gap:8px }
 .square,.picker,.series,.skill { background:var(--paper); border:1px solid var(--border); border-radius:12px; min-height:44px }
@@ -227,6 +245,10 @@ body:has(#assessmentDetail[open]) { overflow:hidden }
   .chart { height:155px }
 }
 @media (max-width:530px) {
+  #courseStats { font-size:.8rem; margin-top:9px; max-width:190px }
+  #courseStats .course-caption { font-size:.73rem }
+  .identity { text-shadow:0 1px 3px #073735 }
+  .identity #sampleTag { text-shadow:none }
   .identity { padding:16px; width:72% }
   .identity h1 { font-size:1.36rem }
   .identity p:not(:empty) { font-size:.83rem }
@@ -268,6 +290,8 @@ body:has(#assessmentDetail[open]) { overflow:hidden }
   :where(#family,#assessmentDetail) button { transition:none }
 }
 @media print {
+  .switcher { position:static }
+  .identity { text-shadow:none }
   @page { margin:14mm }
   :root { color-scheme:light; --bg:white; --paper:white; --ink:#122420; --primary:#16443e; --muted:#354d45; --border:#ccc; --warm:#fff; --soft:#fff; --warning:#4a3407 }
   .wrap { width:100% }

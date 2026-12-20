@@ -9,10 +9,12 @@
   const skills = {listening:'Nghe',speaking:'Nói',reading:'Đọc',writing:'Viết'};
   const support = {unknown:'Chưa ghi nhận',independent:'Tự làm',hint:'Có gợi ý',guided:'Có hướng dẫn'};
   const result = {pending:'Chưa chấm',graded:'Đã chấm',practice:'Luyện tập',missing:'Thiếu bài'};
+  const homework = {unknown:'Chưa ghi nhận',not_assigned:'Chưa giao',complete:'Hoàn thành',partial:'Hoàn thành một phần',
+    incomplete:'Chưa hoàn thành',missing:'Thiếu',not_submitted:'Chưa nộp'};
   const stages = {planned:'Dự kiến',learning:'Đang luyện',supported:'Đạt khi có hỗ trợ',independent:'Đạt độc lập'};
   const focus = {'':'Chưa ghi nhận',1:'1 · Thường xuyên cần hỗ trợ',2:'2 · Đôi lúc cần nhắc',3:'3 · Tập trung ổn định',4:'4 · Chủ động thực hiện và tự kiểm tra'};
   const explicitTeaching = new WeakSet();
-  let draft, selected, snapshot, dirty = false, sealing = false;
+  let draft, selected, snapshot, dirty = false, sealing = false, revision = 0;
 
   const el = (tag, text, cls) => {
     const node = document.createElement(tag);
@@ -33,10 +35,30 @@
     tell('Thiếu bộ đọc Family hoặc trình duyệt chưa hỗ trợ mã hóa. Giữ nguyên thư mục công cụ và mở lại bằng trình duyệt mới.',true);
     return;
   }
+  function forgetLink() {
+    revision++;
+    if(!$('delivery').hidden)tell('');
+    $('delivery').hidden=true;
+    $('deliveryTitle').textContent=$('reportLink').value=$('copyStatus').textContent='';
+  }
+  $('dismissLink').onclick=forgetLink;
+  $('copyLink').onclick=async()=>{
+    const field=$('reportLink'), version=revision;
+    if($('delivery').hidden || !field.value)return;
+    try {
+      await navigator.clipboard.writeText(field.value);
+      if(version===revision)$('copyStatus').textContent='Đã sao chép đường dẫn. Hãy gửi mã mở riêng.';
+    } catch {
+      if(version!==revision)return;
+      field.focus();
+      field.select();
+      $('copyStatus').textContent='Đã chọn đường dẫn. Dùng lệnh Sao chép của thiết bị.';
+    }
+  };
   function change(value = true) {
     dirty = value;
     $('saveState').textContent = (dirty ? 'Chưa lưu · ' : '') + 'Bản nháp chưa mã hóa. Chỉ lưu trên máy riêng.';
-    if (dirty) tell('');
+    if (dirty) {forgetLink();tell('');}
   }
   function button(label, action, id, cls) {
     const b = el('button',label,cls);
@@ -63,7 +85,8 @@
     for (const [key,label,kind='text',wide=false] of specs) {
       const list = typeof kind === 'object';
       const multi = kind === 'area';
-      const numeric = kind === 'number' || kind === 'integer' || kind === focus;
+      const integer = kind === 'integer' || kind === 'count';
+      const numeric = kind === 'number' || integer || kind === focus;
       const wrapper = el('label',label,'field'+(wide||multi?' wide':''));
       const control = el(list?'select':multi?'textarea':'input');
       control.name = prefix+'.'+key;
@@ -74,10 +97,10 @@
         control.type = numeric?'number':kind;
         if (numeric) {
           control.min = kind==='integer'?'1':'0';
-          control.step = kind==='integer'?'1':'any';
+          control.step = integer?'1':'any';
         }
       }
-      control.value = object[key] ?? '';
+      control.value = object[key] ?? (kind===homework?'unknown':'');
       control.required = label.endsWith('*');
       control.addEventListener(list?'change':'input',()=>{
         object[key] = kind===taught ? control.value==='true' :
@@ -104,7 +127,8 @@
   }
   function addSession() {
     selected = {id:crypto.randomUUID(),date:new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).format(new Date()),
-      number:null,slot:'',attendance:'unknown',taught:true,unit:'',topic:'',previousHomework:'',vocabulary:'',
+      number:null,slot:'',attendance:'unknown',taught:true,unit:'',topic:'',previousHomework:'',homeworkStatus:'unknown',vocabulary:'',
+      wordsLearned:null,wordsAssigned:null,
       blocks:[],comment:'',focus:null,focusNote:'',homework:'',due:'',next:'',assessments:[]};
     draft.sessions.unshift(selected);
     change();
@@ -154,7 +178,9 @@
     const core = el('div',null,'fields');
     fields(core,'session',s,[
       ['date','Ngày học *','date'],['slot','Khung giờ'],['number','Buổi số','integer'],['attendance','Điểm danh',attendance],
-      ['taught','Trạng thái ca học',taught,true],['unit','Bài / Unit'],['topic','Chủ đề'],['previousHomework','Bài tập cũ','area'],['vocabulary','Từ vựng','area']
+      ['taught','Trạng thái ca học',taught,true],['unit','Bài / Unit'],['topic','Chủ đề'],
+      ['homeworkStatus','Mức hoàn thành bài tập cũ',homework,true],['previousHomework','Nhận xét bài tập cũ','area'],
+      ['wordsLearned','Số từ đã học','count'],['wordsAssigned','Số từ được giao','integer'],['vocabulary','Nhận xét từ vựng','area']
     ]);
     host.append(core);
     collection('Nội dung đã học',s.blocks,()=>({title:'',detail:''}),(grid,b,i)=>{
@@ -219,6 +245,7 @@
     });
   }
   function render(goals = $('byGoal').getAttribute('aria-pressed')==='true') {
+    forgetLink();
     $('bySession').setAttribute('aria-pressed',String(!goals));
     $('byGoal').setAttribute('aria-pressed',String(goals));
     $('lessonList').hidden=goals;
@@ -240,7 +267,9 @@
     const profile=$('studentFields');
     profile.replaceChildren();
     fields(profile,'student',draft.student,[
-      ['name','Họ và tên *'],['id','Mã học sinh *'],['course','Khóa học'],['level','Trình độ'],['totalSessions','Tổng số buổi','integer'],['goal','Mục tiêu khóa học']
+      ['name','Họ và tên *'],['id','Mã học sinh *'],['course','Khóa học'],['level','Trình độ'],
+      ['totalSessions','Tổng số buổi','integer'],['priorSessions','Số buổi đã học trước bàn giao (đã xác nhận)','count'],
+      ['dailyWordGoal','Mục tiêu số từ mỗi ngày','integer'],['goal','Mục tiêu khóa học']
     ]);
     tell('');
     render(false);
@@ -272,15 +301,25 @@
     return list;
   }
   function preview(report) {
+    forgetLink();
     const {student,sessions,milestones}=report;
     const host=$('previewContent');
     host.replaceChildren(el('p','Kiểm tra toàn bộ các ca cũ và mới trong bản nháp cá nhân. Xóa mọi tên hoặc thông tin của học sinh khác và ghi chú nội bộ trước khi duyệt.','tip'),el('h2',student.name),describe([
       ['Mã học sinh',student.id],['Khóa học',student.course],['Trình độ',student.level],['Mục tiêu',student.goal],
-      ['Tổng số buổi',student.totalSessions],['Số ca trong báo cáo',sessions.length]
+      ['Tổng số buổi',student.totalSessions],['Đã học trước bàn giao',student.priorSessions],
+      ['Mục tiêu từ/ngày',student.dailyWordGoal],['Số ca trong báo cáo',sessions.length]
     ]));
+    if(student.priorRecords?.length) {
+      host.append(el('h3','Điểm danh trước bàn giao','sub'),
+        el('small','Các buổi này đã nằm trong tổng số buổi trước bàn giao.'),
+        describe(student.priorRecords.map(r=>['Buổi '+r.number,
+          join([attendance[r.attendance]||attendance.unknown,'Bài tập cũ – '+(homework[r.homeworkStatus]||homework.unknown)])])));
+    }
     for(const s of sessions) {
       host.append(el('h3',sessionLabel(s),'sub'),describe([
-        ['Điểm danh',attendance[s.attendance]],['Tình trạng ca',taught[wasTaught(s)]],['Bài học',s.unit],['Chủ đề',s.topic],['Bài cũ',s.previousHomework],
+        ['Điểm danh',attendance[s.attendance]],['Tình trạng ca',taught[wasTaught(s)]],['Bài học',s.unit],['Chủ đề',s.topic],
+        ['Mức hoàn thành bài cũ',homework[s.homeworkStatus??'unknown']],['Bài cũ',s.previousHomework],
+        ['Số từ đã học',s.wordsLearned],['Số từ được giao',s.wordsAssigned],
         ['Từ vựng',s.vocabulary],...s.blocks.map(b=>[b.title||'Hoạt động',b.detail||'—']),
         ['Tập trung',focus[s.focus??'']],['Quan sát',s.focusNote],['Nhận xét',s.comment],
         ['Bài mới',s.homework],['Hạn nộp',s.due],['Buổi tới',s.next]
@@ -315,12 +354,13 @@
   }
   $('newDraft').disabled=$('openDraft').disabled=false;
   $('newDraft').onclick=()=>{
-    if(canReplace())begin({format:'space-family-v1',student:{id:'',name:'',course:'',level:'',goal:'',totalSessions:null},sessions:[],milestones:[]},true);
+    if(canReplace())begin({format:'space-family-v1',student:{id:'',name:'',course:'',level:'',goal:'',totalSessions:null,priorSessions:null,dailyWordGoal:null},sessions:[],milestones:[]},true);
   };
   $('openDraft').onchange=async e=>{
     const file=e.target.files[0];
     e.target.value='';
     if(!file)return;
+    forgetLink();
     $('newDraft').disabled=$('openDraft').disabled=true;
     try {
       if(file.size>8*1024*1024)throw Error('Tệp vượt quá 8 MB. Hãy chọn bản nháp của một học sinh.');
@@ -370,10 +410,24 @@
     sealing=true;
     locked.forEach(id=>$(id).disabled=true);
     try {
-      const encrypted=await packet.seal(snapshot,$('reportCode').textContent);
+      const report=snapshot, version=revision;
+      const encrypted=await packet.seal(report,$('reportCode').textContent,{compact:true});
+      if(version!==revision || !confirmed() || !$('review').open)return;
       save(encrypted,'.family.json');
+      // The same sealed envelope is used twice. The separate code is never passed to toLink.
+      let url='';
+      try { url=await packet.toLink(encrypted); } catch { /* The downloaded file remains usable. */ }
+      if(version!==revision || !confirmed() || !$('review').open)return;
       $('review').close();
-      tell('Đã yêu cầu tải báo cáo .family.json. Kiểm tra tệp đã tải và gửi riêng mã mở cho đúng gia đình.');
+      if(url) {
+        $('deliveryTitle').textContent='Báo cáo của '+report.student.name+' ('+report.student.id+')';
+        $('reportLink').value=url;
+        $('delivery').hidden=false;
+        tell('Đã tạo đường dẫn riêng và yêu cầu tải tệp .family.json.');
+        $('copyLink').focus();
+      } else {
+        tell('Chưa tạo được đường dẫn. Hãy dùng tệp .family.json vừa tải và gửi riêng mã mở cho đúng gia đình.');
+      }
     } catch(error) { $('issueStatus').textContent=error.message; }
     finally {
       sealing=false;

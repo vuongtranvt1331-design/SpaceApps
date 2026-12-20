@@ -1,4 +1,6 @@
-# SPACE-APP 44.86.0
+# SPACE-APP 44.87.0
+
+[Family · Liên kết riêng, sổ điểm danh và tiến độ từ vựng](docs/architecture-delta-44.87.0.md)
 
 [Family · Báo cáo buổi học, tiến bộ và lộ trình cho phụ huynh](docs/architecture-delta-44.86.0.md)
 

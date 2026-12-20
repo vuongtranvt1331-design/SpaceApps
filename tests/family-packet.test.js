@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import '../apps/family/packet.js';
 
-const {normalize, newCode, seal, open} = globalThis.FamilyPacket;
+const {normalize, newCode, seal, open, toLink, fromHash} = globalThis.FamilyPacket;
 
 // All fixtures are synthetic. The marker must disappear at every nesting level.
 const internal = 'STAFF-ONLY-FIXTURE';
@@ -29,6 +29,54 @@ function draft() {
     otherStudents:[internal], staff:internal
   };
 }
+
+function progressDraft() {
+  const src=draft();
+  Object.assign(src.student,{priorSessions:3,dailyWordGoal:20,priorRecords:[
+    {number:1,attendance:'present',homeworkStatus:'complete',staffNotes:internal},
+    {number:2,attendance:'late',homeworkStatus:'partial'},
+    {number:3,attendance:'on_time',homeworkStatus:'not_assigned'}
+  ]});
+  Object.assign(src.sessions[0],{wordsAssigned:20,wordsLearned:0,homeworkStatus:'missing'});
+  Object.assign(src.sessions[1],{wordsAssigned:20,wordsLearned:16,homeworkStatus:'not_submitted'});
+  return src;
+}
+
+test('Family keeps undated attendance separate and distinguishes zero words from unknown progress', () => {
+  const src=progressDraft();
+  const {student,sessions}=normalize(src);
+  assert.equal(student.priorSessions,3);
+  assert.equal(student.dailyWordGoal,20);
+  assert.deepEqual(student.priorRecords,[
+    {number:1,attendance:'present',homeworkStatus:'complete'},
+    {number:2,attendance:'late',homeworkStatus:'partial'},
+    {number:3,attendance:'on_time',homeworkStatus:'not_assigned'}
+  ]);
+  assert.deepEqual(sessions.map(s=>[s.wordsLearned,s.wordsAssigned,s.homeworkStatus]),[
+    [0,20,'missing'],[16,20,'not_submitted'],[null,null,'unknown']
+  ]);
+  const legacy=normalize(draft());
+  assert.deepEqual(legacy.student.priorRecords,[]);
+  assert.equal(legacy.student.priorSessions,null);
+  assert.equal(legacy.sessions[0].homeworkStatus,'unknown');
+});
+
+test('Family rejects ambiguous handover records and invalid homework or word counts', () => {
+  const prior=progressDraft().student.priorRecords[0];
+  for (const patch of [{priorSessions:2},{priorSessions:-1},{priorSessions:'3'},{dailyWordGoal:0},
+    {priorRecords:[prior,prior]},{priorRecords:[{...prior,number:null}]},
+    {priorRecords:[{...prior,attendance:'absent'}]},{priorRecords:[{...prior,homeworkStatus:'other'}]}]) {
+    const src=progressDraft();
+    Object.assign(src.student,patch);
+    assert.throws(()=>normalize(src),Error,JSON.stringify(patch));
+  }
+  for (const patch of [{wordsAssigned:null},{wordsAssigned:0},{wordsAssigned:'20'},
+    {wordsLearned:21},{wordsLearned:-1},{wordsLearned:1.5},{wordsLearned:'0'},{homeworkStatus:'other'}]) {
+    const src=progressDraft();
+    Object.assign(src.sessions[0],patch);
+    assert.throws(()=>normalize(src),Error,JSON.stringify(patch));
+  }
+});
 
 test('Family keeps distinct lesson slots, multiple marks and pending or missing work', () => {
   const source = draft(), before = structuredClone(source);
@@ -114,4 +162,37 @@ test('Family JSON round trip restores just the approved fields and rejects a wro
   const bytes=Buffer.from(packet.data,'base64');
   bytes[0]^=1;
   await assert.rejects(open({...packet,data:bytes.toString('base64')},code));
+});
+
+test('Family compact links carry only the sealed report in a URL fragment', async () => {
+  const src=progressDraft(), code=newCode();
+  const packet=await seal(src,code,{compact:true});
+  const link=toLink(packet), url=new URL(link);
+  assert.equal(url.protocol,'https:');
+  assert.equal(url.pathname,'/SpaceApps/apps/family/');
+  assert.equal(url.search,'');
+  assert.match(url.hash,/^#f1=[A-Za-z0-9_-]+$/);
+  for (const value of [src.student.id,src.student.name.trim(),internal,code,code.replaceAll('-','')]) {
+    assert.ok(!link.includes(value) && !link.includes(encodeURIComponent(value)));
+  }
+  const restored=fromHash(url.hash);
+  assert.deepEqual(restored,packet);
+  assert.deepEqual(await open(restored,code),normalize(src));
+  if (globalThis.CompressionStream && globalThis.DecompressionStream) {
+    assert.ok(link.length < toLink(await seal(src,code)).length);
+  }
+});
+
+test('Family links refuse drafts, incomplete or modified reports and incorrect codes', async () => {
+  const src=progressDraft(), code=newCode();
+  assert.throws(()=>toLink(src));
+  assert.throws(()=>toLink(normalize(src)));
+  const {hash}=new URL(toLink(await seal(src,code,{compact:true})));
+  for (const invalid of ['', '#f1=', '#f1='+JSON.stringify(src), hash.slice(0,35),
+    hash.replace('#f1=', '#f2='), hash+'&code='+code]) assert.throws(()=>fromHash(invalid));
+  const changed=hash.slice(0,80)+(hash[80]==='A'?'B':'A')+hash.slice(81);
+  for (const invalid of [hash.slice(0,-4),changed]) {
+    await assert.rejects(async()=>open(fromHash(invalid),code));
+  }
+  await assert.rejects(open(fromHash(hash),code+'X'));
 });

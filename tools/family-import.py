@@ -25,6 +25,11 @@ HEADERS = (
 ATTENDANCE = {'Đúng giờ':'on_time', 'Có mặt':'present', 'Đi muộn':'late',
               'Vắng':'absent', 'Có phép':'excused', 'Chưa rõ':'unknown', '':'unknown'}
 PUBLIC_TEXT = ('topic', 'vocabulary', 'comment', 'homework', 'due', 'previousHomework')
+HOMEWORK = {
+    'đủ':'complete', 'hoàn thành':'complete', 'thiếu':'missing',
+    'chưa nộp':'not_submitted', 'chưa hoàn thành':'incomplete',
+    'một phần':'partial', 'không giao':'not_assigned', 'chưa giao':'not_assigned'
+}
 
 
 def clean(value):
@@ -53,6 +58,8 @@ def day(value):
 
 
 def number(value):
+    if isinstance(value, float) and value.is_integer():
+        value = int(value)
     s = clean(value)
     return int(s) if s.isdecimal() and 0 < int(s) <= 10000 else None
 
@@ -81,11 +88,18 @@ def make_session(row, when):
     blocks = [{'title':'Block '+str(i), 'detail':safe_text(value)}
               for i, value in enumerate((first,second,third), 1) if safe_text(value)]
     previous = '\n'.join(t for t in (safe_text(old),safe_text(result)) if t)
+    # Only explicit counts for learned words in column M. Test scores, dates,
+    # vocabulary recall and assignment prose do not measure learning progress.
+    words = re.fullmatch(r'(?i)(?:đã học\s*:?\s*)?(\d{1,5})\s*/\s*(\d{1,5})\s*từ(?: mới)?[.!]?',clean(vocab))
+    learned,assigned = (map(int,words.groups()) if words and
+                        0 <= int(words[1]) <= int(words[2]) <= 10000 and int(words[2]) else (None,None))
     return dict(id='s-'+uuid4().hex,date=when.isoformat(),slot=when_slot,
                 number=number(seq),attendance=attendance,taught=taught,
                 topic=topic,unit=unit.group(0) if unit else '',blocks=blocks,
                 comment=safe_text(feedback),vocabulary=safe_text(vocab),
                 previousHomework=previous,homework=safe_text(homework),due=safe_text(due),
+                homeworkStatus=HOMEWORK.get(clean(old).casefold(),'unknown'),
+                wordsLearned=learned,wordsAssigned=assigned,
                 next='',focus=None,focusNote='',assessments=[])
 
 
@@ -106,9 +120,10 @@ def read_book(path):
                 raise ValueError('Thiếu hoặc trùng tên ở B3. Cần đối chiếu từng học viên.')
             seen.add(name.casefold())
             course = safe_text(profile[4])
-            count = re.match(r'^(\d{1,4})[Bb]\s*,',course)
+            count = re.match(r'^(\d{1,4})[Bb]\b',course)
             student = dict(id='HV-'+uuid4().hex[:10].upper(),name=name,course=course,
-                           level='',goal='',totalSessions=number(count[1]) if count else None)
+                           level='',goal='',totalSessions=number(count[1]) if count else None,
+                           priorSessions=0,priorRecords=[],dailyWordGoal=None)
             records, slots = [], {}
             for index, row in enumerate(rows,6):
                 if not any(clean(cell) for cell in row[:16]):
@@ -118,6 +133,18 @@ def read_book(path):
                     label('Ngoài phạm vi công thức tổng hợp, cần kiểm tra riêng')
                     continue
                 state=clean(row[4])
+                if state=='Trước bàn giao':
+                    seq=number(row[1])
+                    attendance=ATTENDANCE.get(clean(row[5]))
+                    if seq and attendance in ('present','late','on_time','makeup'):
+                        if any(s['number']==seq for s in student['priorRecords']):
+                            raise ValueError(f'Tab {len(students)+1}, hàng {index} trùng buổi trước bàn giao.')
+                        student['priorRecords'].append(dict(number=seq,attendance=attendance,
+                            homeworkStatus=HOMEWORK.get(clean(row[6]).casefold(),'unknown')))
+                        student['priorSessions']+=1
+                    else:
+                        label('Trước bàn giao')
+                    continue
                 if state not in ('Đã dạy','Nghỉ'):
                     label(state if state in ('Kế hoạch','Trước bàn giao') else 'Chưa xác định trạng thái')
                     continue
@@ -135,9 +162,11 @@ def read_book(path):
                 slots[key]=index
                 if clean(row[5]) not in ATTENDANCE:
                     label('Đã nhập ca, cần xác minh điểm danh')
-                if row[1] is not None and item['number'] is None:
+                if clean(row[1]) and item['number'] is None:
                     label('Đã nhập ca, cần xác minh số buổi')
                 records.append(item)
+            if {s['number'] for s in records if s['taught']} & {s['number'] for s in student['priorRecords']}:
+                raise ValueError(f'Tab {len(students)+1} có số buổi trùng hai giai đoạn. Cần đối chiếu trước khi nhập.')
             students.append(dict(format='space-family-v1',student=student,
                                  sessions=sorted(records,key=lambda s:s['date']),milestones=[]))
         if not students:
@@ -174,6 +203,14 @@ def reconcile(students,previous):
         if key not in existing:
             raise ValueError('Không xác nhận được học viên và khóa tương ứng trong nháp cũ. Cần kiểm tra thủ công.')
         old=existing[key]
+        for k in ('priorRecords','priorSessions','dailyWordGoal'):
+            old['student'].setdefault(k,r['student'][k])
+        by_slot={(s['date'],s['slot']):s for s in r['sessions']}
+        for s in old['sessions']:
+            imported=by_slot.get((s['date'],s['slot']))
+            if imported:
+                for k in ('wordsLearned','wordsAssigned','homeworkStatus'):
+                    s.setdefault(k,imported[k])
         slots={(s['date'],s['slot']) for s in old['sessions']}
         old['sessions'].extend(s for s in r['sessions'] if (s['date'],s['slot']) not in slots)
         updated.append(old)
@@ -202,7 +239,8 @@ def main():
         file=target/f'HV{i:02d}.draft.json'
         file.write_text(json.dumps(r,ensure_ascii=False,indent=2),encoding='utf8')
     (target/'kiem-tra.json').write_text(json.dumps(issues,ensure_ascii=False,indent=2),encoding='utf8')
-    print('Hồ sơ',len(students),'· Ca đã dạy',sum(s['taught'] for r in students for s in r['sessions']),
+    print('Hồ sơ',len(students),'· Trước bàn giao',sum(r['student']['priorSessions'] or 0 for r in students),
+          '· Ca đã dạy',sum(s['taught'] for r in students for s in r['sessions']),
           '· Ca nghỉ',sum(not s['taught'] for r in students for s in r['sessions']),
           '· Cần đối chiếu',len(issues),dict(Counter(x['reason'] for x in issues)))
 

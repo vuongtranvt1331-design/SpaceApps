@@ -2,6 +2,7 @@
 <html lang="vi" data-suite-module="family" data-lexical-theme="ivory">
 <head>
   <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#F5F1E8">
   <title>Family · SPACE-APP</title>
@@ -9,10 +10,10 @@
   <link rel="apple-touch-icon" href="../../assets/icons/icon-192.png">
   <link rel="icon" href="../arcade/assets/logo/family.svg">
   <link rel="preload" as="image" href="../../suite/wave/space-app.webp" fetchpriority="high">
-  <link rel="preload" as="script" href="../../suite/js/app-wave.js?v=44.86.0-3e15ff0bf9">
-  <link rel="stylesheet" href="../../suite/css/loader.css?v=44.86.0-43e5f2c566">
-  <link rel="stylesheet" href="../../suite/css/app-wave.css?v=44.86.0-7af552ceea">
-  <script defer src="../../js/features/loading.js?v=44.86.0-b12f63757e"></script>
+  <link rel="preload" as="script" href="../../suite/js/app-wave.js?v=44.87.0-3e15ff0bf9">
+  <link rel="stylesheet" href="../../suite/css/loader.css?v=44.87.0-43e5f2c566">
+  <link rel="stylesheet" href="../../suite/css/app-wave.css?v=44.87.0-7af552ceea">
+  <script defer src="../../js/features/loading.js?v=44.87.0-b12f63757e"></script>
 </head>
 <body>
   <section id="space-loader" class="startup-loader space-launch" role="status" aria-label="Đang mở Family">
@@ -21,14 +22,16 @@
       <div class="app-wave" data-app-wave></div>
     </div>
   </section>
-  <script src="../../suite/js/app-wave.js?v=44.86.0-3e15ff0bf9"></script>
-  <script src="../../suite/js/core.js?v=44.86.0-660b493cbc"></script>
-  <script src="../../js/features/appearance.js?v=44.86.0-600e490765"></script>
-  <script defer src="../../suite/js/effects-volume.js?v=44.86.0-ddd24e7a19"></script>
-  <script defer src="../../suite/js/game-menu-audio.js?v=44.86.0-fbd486e1e5" data-exit-only></script>
-  <link rel="stylesheet" href="./family.css?v=44.86.0-9aa61df0dc">
-  <script defer src="../../js/core/offline.js?v=44.86.0-263cb2c273"></script>
-  <script type="module" src="./family.js?v=44.86.0-8264d52563"></script>
+  <script src="../../suite/js/app-wave.js?v=44.87.0-3e15ff0bf9"></script>
+  <script src="../../suite/js/core.js?v=44.87.0-660b493cbc"></script>
+  <script src="../../js/features/appearance.js?v=44.87.0-600e490765"></script>
+  <script defer src="../../suite/js/effects-volume.js?v=44.87.0-ddd24e7a19"></script>
+  <script defer src="../../suite/js/game-menu-audio.js?v=44.87.0-fbd486e1e5" data-exit-only></script>
+  <link rel="stylesheet" href="./family.css?v=44.87.0-2a5bfdf6a6">
+  <link rel="stylesheet" href="./timeline.css?v=44.87.0-dc7946f694">
+  <link rel="stylesheet" href="./progress.css?v=44.87.0-3c7fe58807">
+  <script defer src="../../js/core/offline.js?v=44.87.0-263cb2c273"></script>
+  <script type="module" src="./family.js?v=44.87.0-9d6e99b05c"></script>
 
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
@@ -58,6 +61,12 @@
       <div id="familyAccess"></div>
     </div>
   </header>
+  <section id="privateCover" class="wrap" hidden>
+    <img src="../arcade/assets/logo/family.svg" width="92" height="92" alt="">
+    <h1>Báo cáo học tập riêng</h1>
+    <p>Chọn “Mở báo cáo” rồi nhập mã thầy cô đã gửi.</p>
+    <a href="./">Mở bằng tệp .family.json</a>
+  </section>
   <main class="wrap" id="family">
     <section class="cover" aria-labelledby="studentName">
       <svg class="landscape" aria-hidden="true" viewBox="0 0 540 160" preserveAspectRatio="xMaxYMax meet">
@@ -97,6 +106,7 @@
         <span id="sampleTag" hidden></span>
         <h1 id="studentName">Family</h1>
         <p id="course"></p>
+        <div id="courseStats"></div>
       </div>
     </section>
     <div class="switcher">

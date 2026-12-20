@@ -39,6 +39,12 @@
     requireValue(Number.isInteger(x)&&x>0&&x<=max,'Cần số nguyên từ 1 đến '+max+'.');
     return x;
   }
+  function count(x){
+    return x===0 ? 0 : positive(x);
+  }
+  function homeworkStatus(value){
+    return pick(value,['complete','partial','incomplete','not_submitted','missing','not_assigned','unknown'],'unknown');
+  }
   function dateOf(x){
     const s=must(x,'ngày',10);
     requireValue(/^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) &&
@@ -64,7 +70,17 @@
     requireValue(src.format===format,'Cần một báo cáo Family phiên bản 1.');
     const s=object(src.student);
     const student={id:must(s.id,'mã học viên'),name:must(s.name,'tên học viên'),
-      ...fields(s,'course level goal'),totalSessions:positive(s.totalSessions)};
+      ...fields(s,'course level goal'),totalSessions:positive(s.totalSessions),
+      priorSessions:count(s.priorSessions),dailyWordGoal:positive(s.dailyWordGoal)};
+    const priorNumbers=new Set();
+    student.priorRecords=list(s.priorRecords,1000).map(record=>{
+      const entry=object(record), number=positive(entry.number);
+      const attendance=pick(entry.attendance,['on_time','present','late','makeup']);
+      requireValue(number && attendance && !priorNumbers.has(number),'Cần số buổi riêng và điểm danh cho từng buổi trước bàn giao.');
+      priorNumbers.add(number);
+      return {number,attendance,homeworkStatus:homeworkStatus(entry.homeworkStatus)};
+    });
+    requireValue(student.priorRecords.length<=(student.priorSessions??0),'Số buổi trước bàn giao ít hơn số dòng đã xác nhận.');
     const ids=new Set();
     const sessions=list(src.sessions,1000).map((item,index)=>{
       try{
@@ -73,7 +89,11 @@
         const attendance=pick(row.attendance,['present','on_time','late','absent','excused','makeup','cancelled','unknown'],'unknown');
         const taught=row.taught??!['absent','excused','cancelled'].includes(attendance);
         requireValue(typeof taught==='boolean'&&!(taught&&attendance==='cancelled'),'Trạng thái ca học chưa phù hợp.');
+        const wordsAssigned=positive(row.wordsAssigned),wordsLearned=count(row.wordsLearned);
+        requireValue(wordsLearned===null || (wordsAssigned!==null && wordsLearned<=wordsAssigned),
+          'Cần số từ được giao và số đã học hợp lệ để tính tiến độ.');
         return {id,date:dateOf(row.date),number:positive(row.number),focus:positive(row.focus,4),attendance,taught,
+          wordsAssigned,wordsLearned,homeworkStatus:homeworkStatus(row.homeworkStatus),
           ...fields(row,'slot unit topic previousHomework vocabulary comment focusNote homework due next'),
           blocks:list(row.blocks,30).map(b=>fields(object(b),'title detail')),
           assessments:list(row.assessments,80).map(assessment)};
@@ -117,11 +137,16 @@
       {name:'AES-GCM',length:256},false,[usage]);
   }
   const options=iv=>({name:'AES-GCM',iv,additionalData:encoder.encode(envelope)});
-  async function seal(input,code){
+  async function seal(input,code,{compact=false}={}){
     const report=normalize(input);
     requireValue(report.sessions.length,'Hãy thêm ít nhất một ca học.');
-    const data=encoder.encode(JSON.stringify(report));
+    let data=encoder.encode(JSON.stringify(report));
     requireValue(data.length<=limit,'Báo cáo quá lớn. Hãy chia theo khóa học.');
+    if(compact && scope.CompressionStream && scope.DecompressionStream){
+      const stream=new Blob([data]).stream().pipeThrough(new CompressionStream('gzip'));
+      const compressed=new Uint8Array(await new Response(stream).arrayBuffer());
+      if(compressed.length<data.length)data=compressed;
+    }
     const salt=runtime().getRandomValues(new Uint8Array(16));
     const iv=runtime().getRandomValues(new Uint8Array(12));
     const key=await keyFor(code,salt,'encrypt');
@@ -137,7 +162,48 @@
       if(salt.length!==16||iv.length!==12||bytes.length>limit+16)throw Error();
       clear=await api.decrypt(options(iv),await keyFor(code,salt,'decrypt'),bytes);
     }catch{throw Error('Mã chưa đúng hoặc tệp không còn nguyên vẹn. Vui lòng kiểm tra lại.');}
-    return normalize(JSON.parse(new TextDecoder().decode(clear)));
+    let bytes=new Uint8Array(clear);
+    if(bytes[0]===31 && bytes[1]===139){
+      requireValue(scope.DecompressionStream,'Hãy mở liên kết bằng phiên bản trình duyệt mới hơn.');
+      const reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+      const parts=[];
+      let size=0;
+      try{
+        while(true){
+          const {value,done}=await reader.read();
+          if(done)break;
+          size+=value.length;
+          requireValue(size<=limit,'Báo cáo vượt giới hạn kích thước.');
+          parts.push(value);
+        }
+      }finally{await reader.cancel().catch(()=>{});}
+      bytes=new Uint8Array(await new Blob(parts).arrayBuffer());
+    }
+    return normalize(JSON.parse(new TextDecoder().decode(bytes)));
   }
-  scope.FamilyPacket=Object.freeze({normalize,newCode,seal,open});
+  // Only the sealed envelope goes in the URL fragment. There is no public roster,
+  // student identifier, code, remote lookup or third-party link shortener.
+  const linkBase='https://vuongtranvt1331-design.github.io/SpaceApps/apps/family/';
+  const linkLimit=64000;
+  function toLink(packet){
+    requireValue(packet?.format===envelope,'Cần báo cáo đã mã hóa.');
+    const salt=decode(packet.salt),iv=decode(packet.iv),body=decode(packet.data);
+    requireValue(salt.length===16 && iv.length===12 && body.length>16,'Báo cáo không hợp lệ.');
+    const bytes=new Uint8Array(28+body.length);
+    bytes.set(salt);bytes.set(iv,16);bytes.set(body,28);
+    const token=encode(bytes).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+    requireValue(token.length<=linkLimit,'Liên kết quá dài. Hãy dùng tệp .family.json.');
+    return linkBase+'#f1='+token;
+  }
+  function fromHash(hash){
+    const msg='Liên kết bị thiếu hoặc sai. Hãy sao chép toàn bộ liên kết hoặc dùng tệp .family.json.';
+    requireValue(typeof hash==='string' && hash.length<=linkLimit+4 && /^#f1=[A-Za-z0-9_-]{60,}$/.test(hash),msg);
+    const token=hash.slice(4);
+    requireValue(token.length%4!==1,msg);
+    const bytes=decode(token.replaceAll('-','+').replaceAll('_','/'));
+    const packet={format:envelope,salt:encode(bytes.slice(0,16)),iv:encode(bytes.slice(16,28)),data:encode(bytes.slice(28))};
+    requireValue(toLink(packet)===linkBase+hash,msg);
+    return packet;
+  }
+  scope.FamilyPacket=Object.freeze({normalize,newCode,seal,open,toLink,fromHash});
 })(globalThis);
