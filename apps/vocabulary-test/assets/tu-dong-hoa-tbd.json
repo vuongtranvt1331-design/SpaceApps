@@ -1,0 +1,4621 @@
+{
+  "testTitle": "Tự động hóa và điều khiển thiết bị điện",
+  "chapterLabel": "Phần",
+  "chapterNames": {
+    "1": "Mạch điều khiển",
+    "2": "Động cơ, tiếp điểm và ATS",
+    "3": "Khởi động mềm và động cơ bước",
+    "4": "Điều khiển động cơ",
+    "5": "Nguồn và bộ lưu điện",
+    "6": "Giao diện HMI"
+  },
+  "questions": [
+    {
+      "sourceId": 2,
+      "page": 1,
+      "chapter": 1,
+      "question": "Tại sao cần đánh số đầu dây trong quá trình thiết kế bản vẽ?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Nhằm phân biệt dây truyền thông với dây điều khiển"
+        },
+        {
+          "key": "B",
+          "text": "Nhằm tạo thuận lợi khi thi công, bảo trì, bảo dưỡng hệ thống"
+        },
+        {
+          "key": "C",
+          "text": "Mục đích chính là để tăng tính thẩm mĩ"
+        },
+        {
+          "key": "D",
+          "text": "Mục đích chính là để phân biệt mạch động lực và mạch điều khiển"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 3,
+      "page": 1,
+      "chapter": 1,
+      "question": "Thiết bị nào sau đây chỉ có nhiệm vụ thông tin giao tiếp?",
+      "options": [
+        {
+          "key": "A",
+          "text": "HMI"
+        },
+        {
+          "key": "B",
+          "text": "Công tắc tơ"
+        },
+        {
+          "key": "C",
+          "text": "Máy cắt"
+        },
+        {
+          "key": "D",
+          "text": "Các van bán dẫn công suất"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 4,
+      "page": 1,
+      "chapter": 1,
+      "question": "Thiết bị nào sau đây ít có chức năng thông tin giao tiếp nhất?",
+      "options": [
+        {
+          "key": "A",
+          "text": "HMI"
+        },
+        {
+          "key": "B",
+          "text": "Nút nhấn, đèn báo"
+        },
+        {
+          "key": "C",
+          "text": "Công tắc tơ"
+        },
+        {
+          "key": "D",
+          "text": "Máy tính trạm"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 5,
+      "page": 1,
+      "chapter": 1,
+      "question": "Chức năng điều khiển công suất của hệ thống tự động điều khiển được thể hiện ở điểm nào sau đây?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Sử dụng các bộ điều khiển để xây dựng các thuật toán điều khiển"
+        },
+        {
+          "key": "B",
+          "text": "Sử dụng các thiết bị đo để giám sát dòng năng lượng tới tải"
+        },
+        {
+          "key": "C",
+          "text": "Sử dụng các bộ biến đổi điện tử công suất hoặc các thiết bị điện từ để điều khiển dòng năng lượng tới tải."
+        },
+        {
+          "key": "D",
+          "text": "Sử dụng các mạch chỉnh định để cài đặt và điều chỉnh thông số"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 6,
+      "page": 1,
+      "chapter": 1,
+      "question": "Trên mặt trước cánh cửa tủ điện thường bố trí những thiết bị gì?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Đồng hồ đo, nút nhấn"
+        },
+        {
+          "key": "B",
+          "text": "Khởi động từ"
+        },
+        {
+          "key": "C",
+          "text": "Động cơ"
+        },
+        {
+          "key": "D",
+          "text": "Van bán dẫn công suất"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 7,
+      "page": 1,
+      "chapter": 1,
+      "question": "Bên trong tủ điện thường bố trí thiết bị gì trong những thiết bị sau đây?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Nút nhấn"
+        },
+        {
+          "key": "B",
+          "text": "Đèn báo"
+        },
+        {
+          "key": "C",
+          "text": "Khởi động từ"
+        },
+        {
+          "key": "D",
+          "text": "Kim thu sét"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 8,
+      "page": 1,
+      "chapter": 1,
+      "question": "Để thực hiện bảo vệ quá tải, có thể sử dụng thiết bị nào sau đây?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Rơ le nhiệt"
+        },
+        {
+          "key": "B",
+          "text": "Rơ le điện áp"
+        },
+        {
+          "key": "C",
+          "text": "Đồng hồ đo điện áp"
+        },
+        {
+          "key": "D",
+          "text": "Đồng hồ đo tần số"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 9,
+      "page": 1,
+      "chapter": 1,
+      "question": "Thiết bị nào sau đây không có chức năng bảo vệ?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Rơle nhiệt"
+        },
+        {
+          "key": "B",
+          "text": "Cầu chì"
+        },
+        {
+          "key": "C",
+          "text": "Cầu dao"
+        },
+        {
+          "key": "D",
+          "text": "Thiết bị cắt dòng rò"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 10,
+      "page": 2,
+      "chapter": 1,
+      "question": "Các dây truyền thông với tín hiệu dạng dòng điện nên sử dụng loại dây nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Dây đồng mềm nhiều sợi, tiết diện từ 0,75-1,5 mm2"
+        },
+        {
+          "key": "B",
+          "text": "Dây xoắn kép có bọc chống nhiễu"
+        },
+        {
+          "key": "C",
+          "text": "Dây đồng nhiều sợi bọc cách điện riêng rẽ và có đánh số"
+        },
+        {
+          "key": "D",
+          "text": "Dây điện đôi dân dụng"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 11,
+      "page": 2,
+      "chapter": 1,
+      "question": "Theo sơ đồ cấu trúc của hệ thống tự động hóa, cảm biến được đặt ở:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Phần điều khiển"
+        },
+        {
+          "key": "B",
+          "text": "Phần tác động"
+        },
+        {
+          "key": "C",
+          "text": "Trong panel tủ điện"
+        },
+        {
+          "key": "D",
+          "text": "Màn hình cảm ứng"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 12,
+      "page": 2,
+      "chapter": 1,
+      "question": "Theo sơ đồ cấu trúc của hệ tự động hóa, thông tin vào phần điều khiển được lấy từ:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Cảm biến"
+        },
+        {
+          "key": "B",
+          "text": "Bộ điều khiển"
+        },
+        {
+          "key": "C",
+          "text": "Đèn báo"
+        },
+        {
+          "key": "D",
+          "text": "Còi báo"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 13,
+      "page": 2,
+      "chapter": 1,
+      "question": "Chức năng ổn định thông số của hệ thống tự động điều khiển được thể hiện ở:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Điều khiển bật, tắt liên tục đầu ra số"
+        },
+        {
+          "key": "B",
+          "text": "Điều khiển giảm thông số cần điều chỉnh nhỏ hơn giá trị đặt"
+        },
+        {
+          "key": "C",
+          "text": "Điều khiển tăng giá trị thông số điều chỉnh lớn hơn giá trị đặt"
+        },
+        {
+          "key": "D",
+          "text": "Duy trì thông số điều chỉnh ở giá trị đặt trước"
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 14,
+      "page": 2,
+      "chapter": 1,
+      "question": "Hệ thống tự động hóa được chia thành",
+      "options": [
+        {
+          "key": "A",
+          "text": "Phần điều khiển và phần tác động"
+        },
+        {
+          "key": "B",
+          "text": "Chỉ gồm phần điều khiển"
+        },
+        {
+          "key": "C",
+          "text": "Chỉ gồm phần tác động"
+        },
+        {
+          "key": "D",
+          "text": "Chỉ gồm phần chấp hành"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 15,
+      "page": 2,
+      "chapter": 1,
+      "question": "Mục đích sử dụng của cầu đấu bên trong tủ điện?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Để trang trí"
+        },
+        {
+          "key": "B",
+          "text": "Để chống nước"
+        },
+        {
+          "key": "C",
+          "text": "Để chống bụi"
+        },
+        {
+          "key": "D",
+          "text": "Để đấu nối"
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 16,
+      "page": 2,
+      "chapter": 1,
+      "question": "Một trong các nguyên tắc cơ bản khi thiết kế mạch điều khiển có tiếp điểm là nguyên tắc nào sau?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Thời gian"
+        },
+        {
+          "key": "B",
+          "text": "Trọng lượng"
+        },
+        {
+          "key": "C",
+          "text": "Phát nhiệt"
+        },
+        {
+          "key": "D",
+          "text": "Bố trí theo họ linh kiện"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 17,
+      "page": 2,
+      "chapter": 1,
+      "question": "Một trong các nguyên tắc cơ bản khi thiết kế mạch điều khiển có tiếp điểm là nguyên tắc nào sau?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Trọng lượng"
+        },
+        {
+          "key": "B",
+          "text": "Phát nhiệt"
+        },
+        {
+          "key": "C",
+          "text": "Bố trí theo họ linh kiện"
+        },
+        {
+          "key": "D",
+          "text": "Nguyên tắc dòng điện"
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 18,
+      "page": 2,
+      "chapter": 1,
+      "question": "Nguyên tắc thời gian trong thiết kế mạch điều khiển có tiếp điểm được thể hiện thế nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Dựa trên độ lớn của dòng điện trong mạch động lực để điều khiển"
+        },
+        {
+          "key": "B",
+          "text": "Dựa trên xác suất thời điểm thường xảy ra sự cố"
+        },
+        {
+          "key": "C",
+          "text": "Dựa trên các mốc thời gian tác động để đưa ra tín hiệu điều khiển"
+        },
+        {
+          "key": "D",
+          "text": "Dựa trên tốc độ của bộ phận quay để tạo ra tín hiệu điều khiển"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 19,
+      "page": 3,
+      "chapter": 1,
+      "question": "Nguyên tắc tốc độ trong thiết kế mạch điều khiển có tiếp điểm được thể hiện thế nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Dựa trên thời điểm xảy ra sự cố để điều khiển"
+        },
+        {
+          "key": "B",
+          "text": "Dựa trên độ lớn của dòng điện cấp tới tải để điều khiển"
+        },
+        {
+          "key": "C",
+          "text": "Dựa trên tốc độ làm việc nhanh hay chậm của người vận hành hệ thống"
+        },
+        {
+          "key": "D",
+          "text": "Dựa trên các mốc tốc độ để đưa ra tín hiệu điều khiển"
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 20,
+      "page": 3,
+      "chapter": 1,
+      "question": "Nguyên tắc dòng điện trong thiết kế mạch điều khiển có tiếp điểm được thể hiện thế nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Dựa trên các mốc dòng điện để đưa ra tín hiệu điều khiển"
+        },
+        {
+          "key": "B",
+          "text": "Dựa trên thời gian dòng điện trong mạch bằng 0"
+        },
+        {
+          "key": "C",
+          "text": "Dựa trên độ lớn của sức phản điện động"
+        },
+        {
+          "key": "D",
+          "text": "Luôn đảm bảo có dòng điện tới tải tại mọi thời điểm"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 21,
+      "page": 3,
+      "chapter": 1,
+      "question": "Nguyên tắc điều khiển theo hành trình trong thiết kế mạch điều khiển có tiếp điểm được thể hiện như thế nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Dựa trên quãng đường dịch chuyển trung bình của người vận hành trong 1 ca làm việc"
+        },
+        {
+          "key": "B",
+          "text": "Dựa trên hành trình chuyển động của phần động để đưa ra tín hiệu điều khiển"
+        },
+        {
+          "key": "C",
+          "text": "Dựa trên tốc độ chuyển động của phần động để điều khiển"
+        },
+        {
+          "key": "D",
+          "text": "Dựa trên quan sát bằng mắt thường quỹ đạo dịch chuyển của vật"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 22,
+      "page": 3,
+      "chapter": 2,
+      "question": "Để đảo chiều động cơ không đồng bộ 3 pha, có thể thực hiện biện pháp nào trong các biện pháp sau?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Giảm điện áp đặt vào động cơ"
+        },
+        {
+          "key": "B",
+          "text": "Đảo hai pha bất kỳ trong 3 pha"
+        },
+        {
+          "key": "C",
+          "text": "Nối thêm điện trở vào dây quấn rô-to"
+        },
+        {
+          "key": "D",
+          "text": "Thay đổi tần số"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 23,
+      "page": 3,
+      "chapter": 2,
+      "question": "Để tăng mô men khởi động đối với động cơ không đồng bộ 3 pha rô-to dây quấn, có thể thực hiện biện pháp nào trong các biện pháp sau?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Giảm điện áp đặt vào động cơ"
+        },
+        {
+          "key": "B",
+          "text": "Đảo hai trong ba pha bất kỳ"
+        },
+        {
+          "key": "C",
+          "text": "Thêm điện trở phụ vào mạch rô-to"
+        },
+        {
+          "key": "D",
+          "text": "Sử dụng cuộn kháng mắc nối tiếp với dây quấn stato"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 24,
+      "page": 3,
+      "chapter": 2,
+      "question": "Đối với mạch điều khiển đảo chiều động cơ không đồng bộ 3 pha, cần chú ý gì?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Sử dụng rơle nhiệt để đảo chiều động cơ"
+        },
+        {
+          "key": "B",
+          "text": "Động cơ bắt buộc phải nối theo sơ đồ sao"
+        },
+        {
+          "key": "C",
+          "text": "Động cơ bắt buộc phải nối theo sơ đồ tam giác"
+        },
+        {
+          "key": "D",
+          "text": "Các khởi động từ được sử dụng để đảo chiều động cơ cần có liên động với nhau"
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 25,
+      "page": 3,
+      "chapter": 2,
+      "question": "Phương pháp khởi động động cơ không đồng bộ 3 pha bằng đổi nối sao – tam giác có đặc điểm nào sau đây?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Việc đổi nối sao – tam giác được thực hiện ở dây quấn rô to của động cơ"
+        },
+        {
+          "key": "B",
+          "text": "Động cơ bắt buộc phải đấu nối theo sơ đồ hình sao khi làm việc ở chế độ định mức"
+        },
+        {
+          "key": "C",
+          "text": "Trong quá trình khởi động, mạch stato của động cơ được đấu nối theo sơ đồ hình sao, sau khi khởi động xong thì chuyển sang đấu nối theo sơ đồ tam giác"
+        },
+        {
+          "key": "D",
+          "text": "Trong quá trình khởi động, động cơ được nối theo sơ đồ tam giác, sau khi khởi động xong thì chuyển sang sơ đồ hình sao"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 26,
+      "page": 4,
+      "chapter": 2,
+      "question": "Một động cơ cần có đặc điểm gì để có thể áp dụng được phương pháp khởi động sao – tam giác?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Phải là động cơ không đồng bộ rô to dây quấn"
+        },
+        {
+          "key": "B",
+          "text": "Phải là động cơ không đồng bộ rô to lồng sóc"
+        },
+        {
+          "key": "C",
+          "text": "Khi hoạt động ở chế độ dài hạn, mạch stato của động cơ được đấu nối theo sơ đồ tam giác"
+        },
+        {
+          "key": "D",
+          "text": "Khi hoạt động ở chế độ dài hạn, động cơ được nối theo sơ đồ sao"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 27,
+      "page": 4,
+      "chapter": 2,
+      "question": "Khi khởi động động cơ không đồng bộ 3 pha bằng phương pháp đổi nối sao – tam giác, dòng điện khởi động sẽ giảm đi bao nhiêu lần so với khi khởi động trực tiếp động cơ đó?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Giảm đi 3 lần"
+        },
+        {
+          "key": "B",
+          "text": "Giảm đi √3 lần"
+        },
+        {
+          "key": "C",
+          "text": "Dòng điện khởi động không đổi"
+        },
+        {
+          "key": "D",
+          "text": "Giảm đi 3√3 lần"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 28,
+      "page": 4,
+      "chapter": 2,
+      "question": "Động cơ nào sau đây có thể khởi động bằng phương pháp đổi nối sao – tam giác với lưới có điện áp dây là 380V? Biết sau khi khởi động, động ở hoạt động ổn định ở chế độ định mức.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Động cơ 37kW, 380/660V - Δ/Y"
+        },
+        {
+          "key": "B",
+          "text": "Động cơ 37kW, 220/380V - Δ/Y"
+        },
+        {
+          "key": "C",
+          "text": "Động cơ 37kW, 127/220V - Δ/Y"
+        },
+        {
+          "key": "D",
+          "text": "Động cơ 37kW, 127/380V - Δ/Y"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 29,
+      "page": 4,
+      "chapter": 2,
+      "question": "Động cơ nào sau đây có thể khởi động bằng phương pháp đổi nối sao – tam giác với lưới có điện áp dây là 220V? Biết sau khi khởi động, động ở hoạt động ổn định ở chế độ định mức.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Động cơ 15kW, 380/660V - Δ/Y"
+        },
+        {
+          "key": "B",
+          "text": "Động cơ 15kW, 220/380V - Δ/Y"
+        },
+        {
+          "key": "C",
+          "text": "Động cơ 15kW, 127/220V - Δ/Y"
+        },
+        {
+          "key": "D",
+          "text": "Động cơ 15kW, 127/380V - Δ/Y"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 30,
+      "page": 4,
+      "chapter": 2,
+      "question": "Phương pháp khởi động bằng cách thêm điện trở phụ vào dây quấn rô-to có thể được sử dụng với động cơ nào sau đây?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Động cơ không đồng bộ 1 pha rô-to lồng sóc"
+        },
+        {
+          "key": "B",
+          "text": "Động cơ đồng bộ"
+        },
+        {
+          "key": "C",
+          "text": "Động cơ không đồng bộ 3 pha rô to lồng sóc"
+        },
+        {
+          "key": "D",
+          "text": "Động cơ không đồng bộ 3 pha rô to dây quấn"
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 31,
+      "page": 4,
+      "chapter": 2,
+      "question": "Bản chất của phương pháp khởi động động cơ không đồng bộ 3 pha bằng biến áp tự ngẫu là gì?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Giảm điện áp đặt lên dây quấn stato của động cơ trong quá trình khởi động"
+        },
+        {
+          "key": "B",
+          "text": "Tăng điện áp đặt lên dây quấn stato của động cơ trong quá trình khởi động"
+        },
+        {
+          "key": "C",
+          "text": "Thay đổi tần số nguồn cấp tới động cơ trong quá trình khởi động"
+        },
+        {
+          "key": "D",
+          "text": "Tăng mômen khởi động của động cơ để cải thiện khả năng khởi động"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 32,
+      "page": 4,
+      "chapter": 2,
+      "question": "Trong các sơ đồ điều khiển sau, sơ đồ điều khiển nào cần lưu ý đến bảo vệ dòng điện cực tiểu?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Điều khiển động cơ điện một chiều"
+        },
+        {
+          "key": "B",
+          "text": "Điều khiển động cơ điện không đồng bộ ba pha"
+        },
+        {
+          "key": "C",
+          "text": "Điều khiển động cơ bước"
+        },
+        {
+          "key": "D",
+          "text": "Điều khiển động cơ không đồng bộ một pha"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 33,
+      "page": 4,
+      "chapter": 2,
+      "question": "Phanh điện từ sử dụng cho động cơ có đặc điểm gì?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Khi mất điện thì phanh nhả, có điện thì phanh bó"
+        },
+        {
+          "key": "B",
+          "text": "Khi mất điện thì phanh bó, có điện thì phanh nhả"
+        },
+        {
+          "key": "C",
+          "text": "Bất cứ động cơ nào cũng trang bị phanh điện từ"
+        },
+        {
+          "key": "D",
+          "text": "Phanh điện từ chỉ sử dụng cho động cơ một chiều"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 34,
+      "page": 5,
+      "chapter": 2,
+      "question": "Bản chất của phương pháp khởi động động cơ không đồng bộ 3 pha bằng cuộn kháng là gì?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Tăng điện áp đặt lên dây quấn stato của động cơ trong quá trình khởi động"
+        },
+        {
+          "key": "B",
+          "text": "Thay đổi tần số nguồn cấp tới động cơ trong quá trình khởi động"
+        },
+        {
+          "key": "C",
+          "text": "Tăng mômen khởi động của động cơ để cải thiện khả năng khởi động"
+        },
+        {
+          "key": "D",
+          "text": "Giảm điện áp đặt lên các cuộn dây pha trên stato của động cơ trong quá trình khởi động"
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 35,
+      "page": 5,
+      "chapter": 2,
+      "question": "Để cải thiện mômen khởi động đối với động cơ điện không đồng bộ, có thể sử dụng biện pháp nào sau đây?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Tăng điện trở dây quấn rô-to"
+        },
+        {
+          "key": "B",
+          "text": "Giảm điện áp cấp vào dây quấn stato của động cơ"
+        },
+        {
+          "key": "C",
+          "text": "Sử dụng phương pháp khởi động sao – tam giác"
+        },
+        {
+          "key": "D",
+          "text": "Sử dụng phương pháp khởi động bằng cuộn kháng"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 36,
+      "page": 5,
+      "chapter": 2,
+      "question": "Để đảo chiều động cơ điện một chiều kích từ song song, có thể sử dụng biện pháp nào sau đây?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Đảo chiều điện áp phần ứng"
+        },
+        {
+          "key": "B",
+          "text": "Giảm dòng điện kích từ nhỏ hơn dòng kích từ định mức"
+        },
+        {
+          "key": "C",
+          "text": "Thêm điện trở phụ vào dây quấn phần ứng"
+        },
+        {
+          "key": "D",
+          "text": "Tăng dòng điện kích từ lớn hơn dòng kích từ định mức"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 37,
+      "page": 5,
+      "chapter": 2,
+      "question": "Để hạn chế dòng điện khởi động khi khởi động động cơ điện một chiều kích từ độc lập, có thể sử dụng biện pháp nào sau đây?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Đảo chiều điện áp phần ứng"
+        },
+        {
+          "key": "B",
+          "text": "Tăng điện áp đặt lên dây quấn phần ứng"
+        },
+        {
+          "key": "C",
+          "text": "Thêm điện trở phụ nối tiếp với dây quấn phần ứng"
+        },
+        {
+          "key": "D",
+          "text": "Tăng dòng điện kích từ lớn hơn dòng kích từ định mức"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 38,
+      "page": 5,
+      "chapter": 2,
+      "question": "Với động cơ điện một chiều kích từ độc lập, việc điều chỉnh kích từ được thực hiện như thế nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Thực hiện bằng cách giảm điện áp cấp cho cuộn dây kích từ"
+        },
+        {
+          "key": "B",
+          "text": "Thực hiện bằng cách giảm tốc độ động cơ"
+        },
+        {
+          "key": "C",
+          "text": "Thực hiện bằng cách giảm điện áp phần ứng của động cơ"
+        },
+        {
+          "key": "D",
+          "text": "Thực hiện bằng cách tăng tốc độ của động cơ"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 39,
+      "page": 5,
+      "chapter": 2,
+      "question": "So với mạch điều khiển có tiếp điểm, điều khiển bằng các bộ điều khiển PLC có ưu điểm gì?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Giải quyết được các bài toán phức tạp hơn, đồng thời linh hoạt trong lập trình điều khiển"
+        },
+        {
+          "key": "B",
+          "text": "PLC có nhiều phần tử bảo vệ ngắn mạch"
+        },
+        {
+          "key": "C",
+          "text": "Không cần mạch động lực nếu sử dụng điều khiển bằng PLC"
+        },
+        {
+          "key": "D",
+          "text": "PLC có nhiều phần tử bảo vệ quá tải"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 40,
+      "page": 5,
+      "chapter": 2,
+      "question": "Thiết bị tự động chuyển nguồn (ATS) đề cập đến thuật ngữ nào sau đây?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Applicant Tracking System"
+        },
+        {
+          "key": "B",
+          "text": "Automatic Transfer Switch"
+        },
+        {
+          "key": "C",
+          "text": "Advanced Technology System"
+        },
+        {
+          "key": "D",
+          "text": "Automatic Test Station"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 41,
+      "page": 5,
+      "chapter": 2,
+      "question": "Chức năng chính của ATS là gì?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Tự động chuyển tải từ nguồn chính sang nguồn dự phòng khi nguồn chính gặp sự cố đồng thời chuyển tải trở về nguồn chính khi nguồn chính phục hồi"
+        },
+        {
+          "key": "B",
+          "text": "Duy trì cấp điện liên tục cho tải tại mọi thời điểm, không chấp nhận gián đoạn điện năng"
+        },
+        {
+          "key": "C",
+          "text": "Sử dụng để định thời gian"
+        },
+        {
+          "key": "D",
+          "text": "Sử dụng để đo công suất tiêu thụ của tải"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 42,
+      "page": 6,
+      "chapter": 2,
+      "question": "Ký hiệu nào dưới đây thể hiện tiếp điểm thời gian thường mở, đóng chậm?",
+      "options": [
+        {
+          "key": "A",
+          "text": "",
+          "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIQAAAA+CAIAAABldyTjAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAMeUlEQVR4nO1c91tTSRvdf2ot9N4SCL0LMfRmIBRFuvRFqi7ShIggoEgRFRBF3biAuAYQlOZDCy0QVHoQdb8Dw8Yoso/7CbkX5Dzzw81lhnvnPfO2KfeXvw9BG/xC9Qsc4jMOyaARDsmgEfYHGevrH5aXV2ZnJcPDIwLBk9ycvHMxsZERUdFR55KTU86fT0tOSjkXExcSEhoUdDo8LPLixezm5uaBgcGZmVk0RHOqe/BdoCMZHz9++vDhw8rK6ps3bybGJwYHX3d2dj150tLY2FRTU5uffzkiPMrX55S3l4+Pt19AQFBQYEiAf5CvD9fVxYPDcfP08A4NDc+5lFtZWdXYcA8NO4Sd/f0DY6Njs7OzS0vL79+///jxI9W9/AboSAYG8urq6tTUtFDYcfv2ndzcvJjoc5C70wm2na2DuZmVkSFTV8dAR1tfV0dfT89QX89IT9cQd7S19LQ0dXHf0IBhZmppa2N/4gTb28sP5F3I+r3yRmXLn62jo2OLi4vr6+tU9/IboBcZGLPz8/OwRa2tbVVVNdnZOdFRMRjplhbWkPKxo8pHfj3+nwqaaGromLIsXDhuZ06fTU/LLCurePTo8cDAwNzc3NraGtU9/gL0ImNhYRFGqa7udlhYhL2dI4tlbqBvBBpUVTSOH1P5r0zI+FBRVtfU0NbTNWAyWJYWNjxeUGnptY6Ojrdv31Ld4y9AFzJWVlYmJibb25+VlpZFRERZmFspK6kdPaIkkymuwQdYQZGpCOro6xkaM1nGxqb6+kb4KSOA1EQT+X9C/sRksgIDgwvyC1paWsfHx+Hhqe79FuhCxszMzKNHf2RlXTzJdoHR/4oJFIhVXU3L0IBpoM/ASCc34STYzhwuNyAgIBCuGw3JfVRANVRGk+0qpXRcFdoGD5SWlnH//oPpaTHVvd8C9WQsLy+LRCLY8bS0THc3T/hheZGxTMyJuBHIRkXGBPKCnZ044IDUgbgD/APj4xMTEpJ4AUFw7DKSUA2V0YS0cnP1gOOBn5dpD5y/C8c9NTUdsfLk5BRUk2pJ0IAMsVj84MHDtLR0O1tHeROEQW1hbg1ZI6toarrf19f/4sULuN+ws5GwS6SOibFpZEQ0/PylS7m4wE9yHxVQDZXRZHBwEOIuKSkND490dHAGwfK+xMHBKTv7EuwVol6qJUEpGZ8+beQTEFZeXoGXpw+GLRGTmqoGxIo76WkZ1VU1T5+2I75aWFgYGxPV1tbFRMeyTMxITVzgJ5qjbL+PymiytLQ0MTHR1fWioaERtPn5cqFtaqqaMt3y9+ddLS4ZGR6hUBQEVJKBzAuxrPC5EEEncgWZAYFPRlaRm5vf3d0NDqSrUmQeqDw+PnHr1n8gA5XRBA1BOR4klUr7+/uLiq5wTwXAo5Ca0EUGwwRa1dPdQ6EoCKgkA5kd/HbTvSZPDx9ioGA3MFR9vH35RcXPnv0F0wE5yrJlhFuIer+fDFRGE/knIqVHInmFX+zh7gXnBPpJXIB8vvnBwznJHAijQhJboJIMjPr+vv6ya+UO9k7yjjczI6uvtx8cfPoHpP6Pk4F/hX/78uWrxIRkays7DXVtUh8vgNfAy+CVqJDEFqgkA9Z8eHi46mY1CIBaoJibWSXEJzXUN0xNTm2v/+NkECC3qKmuRZRlyjKHZigrqSIsrq29NTY6hlfa+37vCIrN1NTUVH19g7u7F2wFiouLe1VV9dDQ0DeFsltkEI2sKL/OOekK5dDR1vPz4zY3N0skkp/XTK2vry8uLg4MDFRX1+Tl5qPcvFn96tWrt2/ffnPWaLfIgMThHuCxb1ZW5ecVFBby79y5ixGAVIPaCUTq8wzEOe/evZvbBC7wc6eau0XGV899926eJmse1JOBeAlDdWUTuMDPnWruLhnkuTCVUuna+/frdFjhoJ6M78fukrEd4ANmCgzBY8F+Li8v//vg2HUckvEZJKDo7u65d6+pru5Oc/MjXMOU7V2PvsLPTgbJPBAvIMQaHRlt+bMFCUdsbHxoaHhyckplZZVIJFJM7/4+JAN2CeZodHQUenC5oDDsbIQLx93K0tbM1NLGxh6sIENUTO/+/pnJIDSIxTN9ff2NjfdSfkt1c/WQTeAfPaKkrKTm58t9/lyosA7+vGTMz8/39vbevduQnpbpz+XZ2jjIT1aqqmgwGazIiOhuBU4g/lxkkHliuIfJyUmhsOPG9RtxsQl2to6aGjqyBUHwAf2wsbYP5AUXFV0ZGhpWWAd/LjLgqJHlbSxSXauIi413d/eEb9DS1JUtlR87qmxkaOzry83MvIiYamBgUJFThwefDBIvIWyVSCQQrkDwhM8vxqg3N7NSV9OSrfqpq2kaGjDt7RxDgs8UFhYJBH9OT0/DrygyGTz4ZJBUDpKFfCHlkOBQe7sTRoZMSF9+iRfc8AKC+fwrAoEAnIE58Eem8RXWwYNMRnV1DcSKPK6n52VDfUNmxgXYH1ghwgHZ+wMbZWZq4e7miSgWGQYsGIWb2w4yGeXl11tbWpubm9NSM3x9/Kwsbcjq3pF/9v7Ab8N7x8YmwJMLhUJ4dXgICnfiHkwyYP15AUEpKamXsnOSk5KdnTh6uqBBVRYv6eka2ljbcU/xENciukWMi0iX6v4dUDLIkGc7cywtbOAeNNS1lY5/3lqoo63PZrskJibV1zf29fWJxWJkf3TYCn0wycDYN9BnoMhv+NzYZmjAcDrBPnP6bM7mXqzh4RGa0EBwMMkgzll+oy1J5VxdPXJz8h4//mNoaBh2SSqVKjhe+nfsbzKMmayI8Kj09EzEQr4+pwz0jY58ua0WZMBGIbPz9PA+FxN39WpJW9vT8fEJ+mx2lsf+JoPJMIHNiYmJRS5tyvq8T1BWoByofDok9Grx1a7OFxLJHOwSTdb1tmN/k4EswdHBGd7YxMQM10rHt+KlY8eU1dW1zMwsuacC0tMyaqprOzs65yRz8lviaIj9TQaZ6FZRVoN/lj9CoKKizmCY8HhBNTW1/f0Db968IdmD/JY4GmI/kTE2JrpxozL0TBisk7xXkNEASqAfFuZWfn7czMysO3fu9vX177Txh4bYT2SMjIwUF5f4+/OQ033lG2RaAs8RGBiMakNDQ8Qo0Vwb5EF3MsgKxOzsbGdnV0XF9ZDgMxj4stnWI1tHCDRZJuYe7l7xcYn8oiv19Q1dXS/odl7ve0BfMsiIXlt7v7Cw2NPzkl9UHOAfuF0noBAbG9d9TuXk5HZ0dP77Njiag75kbBwvGxO1tbWXlVUkJf7m7eVrbmb5pU4oIcfG/fPn06qra4XCjulpsYJ3Ou0u6EUGWQgie/0QOwn+eHIpO5dz0lVbS0+2LEqya0RQ6mrabGeXywWFz579NTc3R/W77wLoRQYsDDkn8OBBc0F+IbLrk2xXI0Om/OFXxEv29ieCg09fuPD7rVt1XZ1dU1PTq6urVL/7LoB6MohvINqAAY4oqOleU1xcgvxhSNlMn6amjq2NA1LumzerXr9+vbKysn+N0nZQTwZZFt3cJ9Bdd+t2enomHLWtjb38MWFy+J7tzImPTyq7Vi4QPBkcfA1freA16r3GF2TARMzPz8/OSsTT4mlFYXJyUiQSPX8uvFZaFh4WaWZqIX+MXum4qqaGNlJuN1ePlJTUx48F8CU/eGZbtqVzq7NixXWWAOLFc/H0r84EfUHG06ftTU33i4r4GemZqanpqecVUVJ+S0WwFBYW6ebmaW5mpaGuLZ9RGxka+/ly8T5QGqQaYG5p6UdXIJALSqVro6OixsamokJ+VtZFxfR0q6SmozsQMkQNge9IRl5efmJiEofjipHIMDKBIBRQkCXAIslvIyNf/tDTNTDfnOkrvFzU2toqmZX8CAHyABMSyVxLS1tyUgpCtc1vJimip6RAsBAvhAxRQ+A7kuHszLGxttPXM0I4j7SWfAtFAQWeGeZIphBQDmsr2+Cg0xi2Dx8+6n3VOyOeka7u2mk7JOdI0UtKSj08vDEO8DiF9RQFgoV4IWSIGgLfkQxTlgXGqaqK+vaZn70uYGLTPegwGSw22yU6+lx5eUVvb+9efKgLwUJ7+zOMSkcHp+1fjFFMgZAhagh8RzLiYhMQyTAZJv/HZ7Z+sJB4ydmJkxCfWF5+va3t6cjIKFzcXmycQW4/NiZqqG8I5G18+0X2jR6FlY3PLDFMIGoIfEcy+PzixIRkK0sbeaOhmEK+F+LP5W1+lqtzT6f5yNHKtta26KiYbVMse16IDYCQIWoIfEcyDkEtDsmgEQ7JoBEOyaAR/gedIF21BP8yhAAAAABJRU5ErkJggg==",
+          "imageAlt": "Ký hiệu tiếp điểm A"
+        },
+        {
+          "key": "B",
+          "text": "",
+          "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIYAAABLCAIAAAA6bWisAAAACXBIWXMAAA7EAAAOxAGVKw4bAAADO0lEQVR4nO2cvWsUQRjG80/F8/JhPrzgnQkRBKOoCAp+BEERNCLBQhEUi2ChFsEiCEkOwtnERm1iExtTWcUmVlZWsbLSh3tEV2fnbje3u/NueH48Vbjc7MwPZmd23tu+n8IYfaEvQPyPlJhDSsxhQsnu7nfk0cPHyNs375Bi2v3a5v69B8jm5gekmHY7IyVSEsfi4gvkQH/1T4oZoAvnLyJscWhwBMm7xSRIiZTEsbrSRKJKZq9cRTih5dHixsZ7JNpioz6F5NFWWqRESuL41oZTR3SYjk0fR7Y+biFZteXqZ549fY5k1UovSImU+Flff424YqJTGSccKuz8bT/a7Ox8Qbh8oGD3m8+eOYfkN0mmRUqkpBuf2viGz81AdRjh5+tHJpEk/8Vwk0h5ofv9FymRkmRwmJaWXiJcniYf6M7hNMVJMnQv45EScxhVEoV6+Djy+rUbyNhoDUkuYGHhCbK9/RkJ3ZvuSIk5SqDEhQvi6NBzO+n7e+jrTYeUmENKzCEl5pASc0iJOaTEHFJiDikxh5SYQ0rMISXmkBJzSIk5pCSGVusVcuvmbaT48m0piUFKUpOHEh5wRQu3mZkTp5C8exRFSn4jJT0hJebISglP9VkN7Kuy5Ll9kb2TEinJgt6VcB3lq6lk5VioWi8pkZIs2JsS1tvPz99FXA0Mq4STVObnh5RISRakVcLd+OHxCcTVwGWunadhUiIlWZBcycmZ04irgUte/jpLvy/JACkxh0/J5UuziO/WzfCRieUqeikxxz5R0lxpIiPDY4irgTd23uRDX3t3pMQc+0SJL3Nzd5CwW7+0SIk5SqmEmzufholaHVlbayGhr3QvSIk5SqOEb0PhlFXpr1b+1TA4cAjhYZS1rV9apMQcppVwcPnYw3cQOz5aQyxv/dIiJeYwqoQPSHy3cW79lpdXkdBXmj1SYg5DSrih41Grb4HLY9pybf3SIiXmiFHCd7+zoKaYTB6dRg5WhhBXAz+TRwV7tOi0yP4ybNc9YJYS20r4XsUkj/PyTjFbv84FRMWEbxiTkvIoIfz1UahLbDSmkGK2fpw0sn13ZIqettt1J2QpKYMSERYpMYeUmENKzPELfIZpmF9zGU4AAAAASUVORK5CYII=",
+          "imageAlt": "Ký hiệu tiếp điểm B"
+        },
+        {
+          "key": "C",
+          "text": "",
+          "image": "data:image/png;base64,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",
+          "imageAlt": "Ký hiệu tiếp điểm C"
+        },
+        {
+          "key": "D",
+          "text": "",
+          "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIYAAABLCAIAAAA6bWisAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAC9UlEQVR4nO2dz0sVURzF/ad8oSXij8fTKIugCIqgtF8ERVC0kKgkKFpIi2ohLqRFCmn7amMbS8hVK9vYqlUrW7WqwxyCm3dm3th7M3MenA9nIQ+fd+794He+8uZe+34bMfrqvgCzFyuRw0rkkFCy9XkLuXH9JrK+/gGpZtylpZcIx/2eUM24+ViJlaRx9co1pNE/gBw6OIz8SihvxHdv3yMckVlYWETKG7E4VmIlady+dQcJF4glpYyxKPvC+YtIOOLa2hukjBH3i5VYSRpcjnCBmPn5p0i3itiPhLNnziHhKGOjTaTsUlkcK7GSbNiMxmImJ44gjx89QTY2PiL5Devu7k9ke/srQtlsH9g4hD+Zr/BnVjnTfKzEStrx/NkLJBaTFQrj7Xp0pIkUeReLlZoMYiVWUgwuVvgnZOehhrkHD5GdnW9I3bNMx0rkEFUSwuaVN+rZ2btIo38wSZ6A5lgLYRtNwTptbj5WIkcPKImJBcSvs+jVe53/h5XIYSVyWIkcViKHlchhJXJYiRxWIoeVyGElcliJHFYih5XIYSVyWIkcViKHlchhJXJYiRxWIoeVyGElcliJHFYixz9KuP+cT6EfmzpRWZrjk8jgwBAyM30J4ZVkXXS3lPAp/SpnGoY7NOO9MlairSRrH1RdOXXyNLL8agXhk8HdUsI9WrVPsJG2d9lKtJXwCXPua6r9WveE+wr/PjnfqRIWxnpnxL3FbQqXlcgpqReWJv4i8wZYfHp8bydKdJpmK7GS/cBCymYx3rUelzUrKR0rkYaliQ1xc7yF5Jey4aERJG6giZV0ASvpATY/bSJsi4uUNX4nZVhJKViJNCxN9+/NIUVOUpk6ehyxkhKxkh6ApalIWWMmWoeR/A8FqsFKrKQOeI4dG+L4bEfmQBJ+nfWhQDVYiZVosPp6FclSEjfQVRY0K7ESDXhqXbj0M9OXkayyVuWJ9FZiJUpwodkoh7fxLwk8mZhnQVb5302sxEpMO6xEDiuRw0rk+AO5PfmBUdfYEAAAAABJRU5ErkJggg==",
+          "imageAlt": "Ký hiệu tiếp điểm D"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 43,
+      "page": 6,
+      "chapter": 2,
+      "question": "Ký hiệu nào dưới đây thể hiện tiếp điểm thời gian thường đóng, đóng chậm?",
+      "options": [
+        {
+          "key": "A",
+          "text": "",
+          "image": "data:image/png;base64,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",
+          "imageAlt": "Ký hiệu tiếp điểm A"
+        },
+        {
+          "key": "B",
+          "text": "",
+          "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIYAAABLCAIAAAA6bWisAAAACXBIWXMAAA7EAAAOxAGVKw4bAAADO0lEQVR4nO2cvWsUQRjG80/F8/JhPrzgnQkRBKOoCAp+BEERNCLBQhEUi2ChFsEiCEkOwtnERm1iExtTWcUmVlZWsbLSh3tEV2fnbje3u/NueH48Vbjc7MwPZmd23tu+n8IYfaEvQPyPlJhDSsxhQsnu7nfk0cPHyNs375Bi2v3a5v69B8jm5gekmHY7IyVSEsfi4gvkQH/1T4oZoAvnLyJscWhwBMm7xSRIiZTEsbrSRKJKZq9cRTih5dHixsZ7JNpioz6F5NFWWqRESuL41oZTR3SYjk0fR7Y+biFZteXqZ549fY5k1UovSImU+Flff424YqJTGSccKuz8bT/a7Ox8Qbh8oGD3m8+eOYfkN0mmRUqkpBuf2viGz81AdRjh5+tHJpEk/8Vwk0h5ofv9FymRkmRwmJaWXiJcniYf6M7hNMVJMnQv45EScxhVEoV6+Djy+rUbyNhoDUkuYGHhCbK9/RkJ3ZvuSIk5SqDEhQvi6NBzO+n7e+jrTYeUmENKzCEl5pASc0iJOaTEHFJiDikxh5SYQ0rMISXmkBJzSIk5pCSGVusVcuvmbaT48m0piUFKUpOHEh5wRQu3mZkTp5C8exRFSn4jJT0hJebISglP9VkN7Kuy5Ll9kb2TEinJgt6VcB3lq6lk5VioWi8pkZIs2JsS1tvPz99FXA0Mq4STVObnh5RISRakVcLd+OHxCcTVwGWunadhUiIlWZBcycmZ04irgUte/jpLvy/JACkxh0/J5UuziO/WzfCRieUqeikxxz5R0lxpIiPDY4irgTd23uRDX3t3pMQc+0SJL3Nzd5CwW7+0SIk5SqmEmzufholaHVlbayGhr3QvSIk5SqOEb0PhlFXpr1b+1TA4cAjhYZS1rV9apMQcppVwcPnYw3cQOz5aQyxv/dIiJeYwqoQPSHy3cW79lpdXkdBXmj1SYg5DSrih41Grb4HLY9pybf3SIiXmiFHCd7+zoKaYTB6dRg5WhhBXAz+TRwV7tOi0yP4ybNc9YJYS20r4XsUkj/PyTjFbv84FRMWEbxiTkvIoIfz1UahLbDSmkGK2fpw0sn13ZIqettt1J2QpKYMSERYpMYeUmENKzPELfIZpmF9zGU4AAAAASUVORK5CYII=",
+          "imageAlt": "Ký hiệu tiếp điểm B"
+        },
+        {
+          "key": "C",
+          "text": "",
+          "image": "data:image/png;base64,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",
+          "imageAlt": "Ký hiệu tiếp điểm C"
+        },
+        {
+          "key": "D",
+          "text": "",
+          "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIYAAABLCAIAAAA6bWisAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAC9UlEQVR4nO2dz0sVURzF/ad8oSXij8fTKIugCIqgtF8ERVC0kKgkKFpIi2ohLqRFCmn7amMbS8hVK9vYqlUrW7WqwxyCm3dm3th7M3MenA9nIQ+fd+794He+8uZe+34bMfrqvgCzFyuRw0rkkFCy9XkLuXH9JrK+/gGpZtylpZcIx/2eUM24+ViJlaRx9co1pNE/gBw6OIz8SihvxHdv3yMckVlYWETKG7E4VmIlady+dQcJF4glpYyxKPvC+YtIOOLa2hukjBH3i5VYSRpcjnCBmPn5p0i3itiPhLNnziHhKGOjTaTsUlkcK7GSbNiMxmImJ44gjx89QTY2PiL5Devu7k9ke/srQtlsH9g4hD+Zr/BnVjnTfKzEStrx/NkLJBaTFQrj7Xp0pIkUeReLlZoMYiVWUgwuVvgnZOehhrkHD5GdnW9I3bNMx0rkEFUSwuaVN+rZ2btIo38wSZ6A5lgLYRtNwTptbj5WIkcPKImJBcSvs+jVe53/h5XIYSVyWIkcViKHlchhJXJYiRxWIoeVyGElcliJHFYih5XIYSVyWIkcViKHlchhJXJYiRxWIoeVyGElcliJHFYixz9KuP+cT6EfmzpRWZrjk8jgwBAyM30J4ZVkXXS3lPAp/SpnGoY7NOO9MlairSRrH1RdOXXyNLL8agXhk8HdUsI9WrVPsJG2d9lKtJXwCXPua6r9WveE+wr/PjnfqRIWxnpnxL3FbQqXlcgpqReWJv4i8wZYfHp8bydKdJpmK7GS/cBCymYx3rUelzUrKR0rkYaliQ1xc7yF5Jey4aERJG6giZV0ASvpATY/bSJsi4uUNX4nZVhJKViJNCxN9+/NIUVOUpk6ehyxkhKxkh6ApalIWWMmWoeR/A8FqsFKrKQOeI4dG+L4bEfmQBJ+nfWhQDVYiZVosPp6FclSEjfQVRY0K7ESDXhqXbj0M9OXkayyVuWJ9FZiJUpwodkoh7fxLwk8mZhnQVb5302sxEpMO6xEDiuRw0rk+AO5PfmBUdfYEAAAAABJRU5ErkJggg==",
+          "imageAlt": "Ký hiệu tiếp điểm D"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 44,
+      "page": 6,
+      "chapter": 2,
+      "question": "Ký hiệu nào dưới đây thể hiện tiếp điểm thời gian thường mở, mở chậm?",
+      "options": [
+        {
+          "key": "A",
+          "text": "",
+          "image": "data:image/png;base64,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",
+          "imageAlt": "Ký hiệu tiếp điểm A"
+        },
+        {
+          "key": "B",
+          "text": "",
+          "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIYAAABLCAIAAAA6bWisAAAACXBIWXMAAA7EAAAOxAGVKw4bAAADO0lEQVR4nO2cvWsUQRjG80/F8/JhPrzgnQkRBKOoCAp+BEERNCLBQhEUi2ChFsEiCEkOwtnERm1iExtTWcUmVlZWsbLSh3tEV2fnbje3u/NueH48Vbjc7MwPZmd23tu+n8IYfaEvQPyPlJhDSsxhQsnu7nfk0cPHyNs375Bi2v3a5v69B8jm5gekmHY7IyVSEsfi4gvkQH/1T4oZoAvnLyJscWhwBMm7xSRIiZTEsbrSRKJKZq9cRTih5dHixsZ7JNpioz6F5NFWWqRESuL41oZTR3SYjk0fR7Y+biFZteXqZ549fY5k1UovSImU+Flff424YqJTGSccKuz8bT/a7Ox8Qbh8oGD3m8+eOYfkN0mmRUqkpBuf2viGz81AdRjh5+tHJpEk/8Vwk0h5ofv9FymRkmRwmJaWXiJcniYf6M7hNMVJMnQv45EScxhVEoV6+Djy+rUbyNhoDUkuYGHhCbK9/RkJ3ZvuSIk5SqDEhQvi6NBzO+n7e+jrTYeUmENKzCEl5pASc0iJOaTEHFJiDikxh5SYQ0rMISXmkBJzSIk5pCSGVusVcuvmbaT48m0piUFKUpOHEh5wRQu3mZkTp5C8exRFSn4jJT0hJebISglP9VkN7Kuy5Ll9kb2TEinJgt6VcB3lq6lk5VioWi8pkZIs2JsS1tvPz99FXA0Mq4STVObnh5RISRakVcLd+OHxCcTVwGWunadhUiIlWZBcycmZ04irgUte/jpLvy/JACkxh0/J5UuziO/WzfCRieUqeikxxz5R0lxpIiPDY4irgTd23uRDX3t3pMQc+0SJL3Nzd5CwW7+0SIk5SqmEmzufholaHVlbayGhr3QvSIk5SqOEb0PhlFXpr1b+1TA4cAjhYZS1rV9apMQcppVwcPnYw3cQOz5aQyxv/dIiJeYwqoQPSHy3cW79lpdXkdBXmj1SYg5DSrih41Grb4HLY9pybf3SIiXmiFHCd7+zoKaYTB6dRg5WhhBXAz+TRwV7tOi0yP4ybNc9YJYS20r4XsUkj/PyTjFbv84FRMWEbxiTkvIoIfz1UahLbDSmkGK2fpw0sn13ZIqettt1J2QpKYMSERYpMYeUmENKzPELfIZpmF9zGU4AAAAASUVORK5CYII=",
+          "imageAlt": "Ký hiệu tiếp điểm B"
+        },
+        {
+          "key": "C",
+          "text": "",
+          "image": "data:image/png;base64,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",
+          "imageAlt": "Ký hiệu tiếp điểm C"
+        },
+        {
+          "key": "D",
+          "text": "",
+          "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIYAAABLCAIAAAA6bWisAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAC9UlEQVR4nO2dz0sVURzF/ad8oSXij8fTKIugCIqgtF8ERVC0kKgkKFpIi2ohLqRFCmn7amMbS8hVK9vYqlUrW7WqwxyCm3dm3th7M3MenA9nIQ+fd+794He+8uZe+34bMfrqvgCzFyuRw0rkkFCy9XkLuXH9JrK+/gGpZtylpZcIx/2eUM24+ViJlaRx9co1pNE/gBw6OIz8SihvxHdv3yMckVlYWETKG7E4VmIlady+dQcJF4glpYyxKPvC+YtIOOLa2hukjBH3i5VYSRpcjnCBmPn5p0i3itiPhLNnziHhKGOjTaTsUlkcK7GSbNiMxmImJ44gjx89QTY2PiL5Devu7k9ke/srQtlsH9g4hD+Zr/BnVjnTfKzEStrx/NkLJBaTFQrj7Xp0pIkUeReLlZoMYiVWUgwuVvgnZOehhrkHD5GdnW9I3bNMx0rkEFUSwuaVN+rZ2btIo38wSZ6A5lgLYRtNwTptbj5WIkcPKImJBcSvs+jVe53/h5XIYSVyWIkcViKHlchhJXJYiRxWIoeVyGElcliJHFYih5XIYSVyWIkcViKHlchhJXJYiRxWIoeVyGElcliJHFYixz9KuP+cT6EfmzpRWZrjk8jgwBAyM30J4ZVkXXS3lPAp/SpnGoY7NOO9MlairSRrH1RdOXXyNLL8agXhk8HdUsI9WrVPsJG2d9lKtJXwCXPua6r9WveE+wr/PjnfqRIWxnpnxL3FbQqXlcgpqReWJv4i8wZYfHp8bydKdJpmK7GS/cBCymYx3rUelzUrKR0rkYaliQ1xc7yF5Jey4aERJG6giZV0ASvpATY/bSJsi4uUNX4nZVhJKViJNCxN9+/NIUVOUpk6ehyxkhKxkh6ApalIWWMmWoeR/A8FqsFKrKQOeI4dG+L4bEfmQBJ+nfWhQDVYiZVosPp6FclSEjfQVRY0K7ESDXhqXbj0M9OXkayyVuWJ9FZiJUpwodkoh7fxLwk8mZhnQVb5302sxEpMO6xEDiuRw0rk+AO5PfmBUdfYEAAAAABJRU5ErkJggg==",
+          "imageAlt": "Ký hiệu tiếp điểm D"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 45,
+      "page": 6,
+      "chapter": 2,
+      "question": "Ký hiệu nào dưới đây thể hiện tiếp điểm thời gian thường đóng, mở chậm?",
+      "options": [
+        {
+          "key": "A",
+          "text": "",
+          "image": "data:image/png;base64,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",
+          "imageAlt": "Ký hiệu tiếp điểm A"
+        },
+        {
+          "key": "B",
+          "text": "",
+          "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIYAAABLCAIAAAA6bWisAAAACXBIWXMAAA7EAAAOxAGVKw4bAAADO0lEQVR4nO2cvWsUQRjG80/F8/JhPrzgnQkRBKOoCAp+BEERNCLBQhEUi2ChFsEiCEkOwtnERm1iExtTWcUmVlZWsbLSh3tEV2fnbje3u/NueH48Vbjc7MwPZmd23tu+n8IYfaEvQPyPlJhDSsxhQsnu7nfk0cPHyNs375Bi2v3a5v69B8jm5gekmHY7IyVSEsfi4gvkQH/1T4oZoAvnLyJscWhwBMm7xSRIiZTEsbrSRKJKZq9cRTih5dHixsZ7JNpioz6F5NFWWqRESuL41oZTR3SYjk0fR7Y+biFZteXqZ549fY5k1UovSImU+Flff424YqJTGSccKuz8bT/a7Ox8Qbh8oGD3m8+eOYfkN0mmRUqkpBuf2viGz81AdRjh5+tHJpEk/8Vwk0h5ofv9FymRkmRwmJaWXiJcniYf6M7hNMVJMnQv45EScxhVEoV6+Djy+rUbyNhoDUkuYGHhCbK9/RkJ3ZvuSIk5SqDEhQvi6NBzO+n7e+jrTYeUmENKzCEl5pASc0iJOaTEHFJiDikxh5SYQ0rMISXmkBJzSIk5pCSGVusVcuvmbaT48m0piUFKUpOHEh5wRQu3mZkTp5C8exRFSn4jJT0hJebISglP9VkN7Kuy5Ll9kb2TEinJgt6VcB3lq6lk5VioWi8pkZIs2JsS1tvPz99FXA0Mq4STVObnh5RISRakVcLd+OHxCcTVwGWunadhUiIlWZBcycmZ04irgUte/jpLvy/JACkxh0/J5UuziO/WzfCRieUqeikxxz5R0lxpIiPDY4irgTd23uRDX3t3pMQc+0SJL3Nzd5CwW7+0SIk5SqmEmzufholaHVlbayGhr3QvSIk5SqOEb0PhlFXpr1b+1TA4cAjhYZS1rV9apMQcppVwcPnYw3cQOz5aQyxv/dIiJeYwqoQPSHy3cW79lpdXkdBXmj1SYg5DSrih41Grb4HLY9pybf3SIiXmiFHCd7+zoKaYTB6dRg5WhhBXAz+TRwV7tOi0yP4ybNc9YJYS20r4XsUkj/PyTjFbv84FRMWEbxiTkvIoIfz1UahLbDSmkGK2fpw0sn13ZIqettt1J2QpKYMSERYpMYeUmENKzPELfIZpmF9zGU4AAAAASUVORK5CYII=",
+          "imageAlt": "Ký hiệu tiếp điểm B"
+        },
+        {
+          "key": "C",
+          "text": "",
+          "image": "data:image/png;base64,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",
+          "imageAlt": "Ký hiệu tiếp điểm C"
+        },
+        {
+          "key": "D",
+          "text": "",
+          "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIYAAABLCAIAAAA6bWisAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAC9UlEQVR4nO2dz0sVURzF/ad8oSXij8fTKIugCIqgtF8ERVC0kKgkKFpIi2ohLqRFCmn7amMbS8hVK9vYqlUrW7WqwxyCm3dm3th7M3MenA9nIQ+fd+794He+8uZe+34bMfrqvgCzFyuRw0rkkFCy9XkLuXH9JrK+/gGpZtylpZcIx/2eUM24+ViJlaRx9co1pNE/gBw6OIz8SihvxHdv3yMckVlYWETKG7E4VmIlady+dQcJF4glpYyxKPvC+YtIOOLa2hukjBH3i5VYSRpcjnCBmPn5p0i3itiPhLNnziHhKGOjTaTsUlkcK7GSbNiMxmImJ44gjx89QTY2PiL5Devu7k9ke/srQtlsH9g4hD+Zr/BnVjnTfKzEStrx/NkLJBaTFQrj7Xp0pIkUeReLlZoMYiVWUgwuVvgnZOehhrkHD5GdnW9I3bNMx0rkEFUSwuaVN+rZ2btIo38wSZ6A5lgLYRtNwTptbj5WIkcPKImJBcSvs+jVe53/h5XIYSVyWIkcViKHlchhJXJYiRxWIoeVyGElcliJHFYih5XIYSVyWIkcViKHlchhJXJYiRxWIoeVyGElcliJHFYixz9KuP+cT6EfmzpRWZrjk8jgwBAyM30J4ZVkXXS3lPAp/SpnGoY7NOO9MlairSRrH1RdOXXyNLL8agXhk8HdUsI9WrVPsJG2d9lKtJXwCXPua6r9WveE+wr/PjnfqRIWxnpnxL3FbQqXlcgpqReWJv4i8wZYfHp8bydKdJpmK7GS/cBCymYx3rUelzUrKR0rkYaliQ1xc7yF5Jey4aERJG6giZV0ASvpATY/bSJsi4uUNX4nZVhJKViJNCxN9+/NIUVOUpk6ehyxkhKxkh6ApalIWWMmWoeR/A8FqsFKrKQOeI4dG+L4bEfmQBJ+nfWhQDVYiZVosPp6FclSEjfQVRY0K7ESDXhqXbj0M9OXkayyVuWJ9FZiJUpwodkoh7fxLwk8mZhnQVb5302sxEpMO6xEDiuRw0rk+AO5PfmBUdfYEAAAAABJRU5ErkJggg==",
+          "imageAlt": "Ký hiệu tiếp điểm D"
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 46,
+      "page": 6,
+      "chapter": 2,
+      "question": "Một trong các nguyên tắc cơ bản khi thiết kế mạch điều khiển có tiếp điểm là nguyên tắc nào sau?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Tốc độ"
+        },
+        {
+          "key": "B",
+          "text": "Trọng lượng"
+        },
+        {
+          "key": "C",
+          "text": "Bố trí linh kiện theo chức năng"
+        },
+        {
+          "key": "D",
+          "text": "Bố trí theo họ linh kiện"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 47,
+      "page": 6,
+      "chapter": 2,
+      "question": "Một trong các nguyên tắc cơ bản khi thiết kế mạch điều khiển có tiếp điểm là nguyên tắc nào sau?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Trọng lượng"
+        },
+        {
+          "key": "B",
+          "text": "Bố trí theo họ linh kiện"
+        },
+        {
+          "key": "C",
+          "text": "Điều khiển theo hành trình"
+        },
+        {
+          "key": "D",
+          "text": "Bố trí linh kiện theo chức năng"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 48,
+      "page": 7,
+      "chapter": 2,
+      "question": "Điều khiển động cơ bằng cách thay đổi tần số nguồn cấp có thể áp dụng cho động cơ nào sau đây?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Động cơ không đồng bộ"
+        },
+        {
+          "key": "B",
+          "text": "Động cơ một chiều kích từ độc lập"
+        },
+        {
+          "key": "C",
+          "text": "Động cơ một chiều kích từ song song"
+        },
+        {
+          "key": "D",
+          "text": "Động cơ một chiều kích từ hỗn hợp"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 49,
+      "page": 7,
+      "chapter": 2,
+      "question": "Phương pháp điều khiển nào sau đây có thể làm tăng tốc độ động cơ một chiều",
+      "options": [
+        {
+          "key": "A",
+          "text": "Đưa thêm điện trở phụ vào dây quấn phần ứng"
+        },
+        {
+          "key": "B",
+          "text": "Giảm từ thông kích từ"
+        },
+        {
+          "key": "C",
+          "text": "Đảo chiều điện áp phần ứng"
+        },
+        {
+          "key": "D",
+          "text": "Giảm điện áp phần ứng"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 50,
+      "page": 7,
+      "chapter": 2,
+      "question": "Trong hoạt động của ATS, khi nguồn chính gặp sự cố thì:",
+      "options": [
+        {
+          "key": "A",
+          "text": "ATS ngay lập tức cấp điện cho tải từ nguồn dự phòng"
+        },
+        {
+          "key": "B",
+          "text": "ATS ngay lập tức đóng máy cắt kết nối tải với nguồn dự phòng"
+        },
+        {
+          "key": "C",
+          "text": "ATS báo lỗi để người vận hành chủ động cấp nguồn dự phòng cho tải"
+        },
+        {
+          "key": "D",
+          "text": "ATS kiểm tra chất lượng điện nguồn dự phòng. Nếu chất lượng nguồn dự phòng đạt yêu cầu thì sau khoảng thời gian đặt trước, ATS sẽ điều khiển chuyển tải sang nguồn dự phòng"
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 51,
+      "page": 7,
+      "chapter": 2,
+      "question": "Đối với ATS lưới – máy phát, khi nguồn điện chính phục hồi và ATS chuyển tải trở về nguồn chính thì:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ngay lập tức dừng máy phát"
+        },
+        {
+          "key": "B",
+          "text": "Cho máy phát chạy không tải để làm mát trước khi dừng"
+        },
+        {
+          "key": "C",
+          "text": "Khóa đường nhiên liệu diesel ngay khi chuyển tải sang nguồn chính"
+        },
+        {
+          "key": "D",
+          "text": "Cảnh báo cho người vận hành để dừng máy phát thủ công"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 52,
+      "page": 7,
+      "chapter": 2,
+      "question": "Đối với ATS lưới – lưới, nguồn dự phòng có đặc điểm gì?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Nguồn dự phòng là nguồn lưới độc lập với nguồn chính"
+        },
+        {
+          "key": "B",
+          "text": "Nguồn dự phòng được nối với nguồn chính"
+        },
+        {
+          "key": "C",
+          "text": "Nguồn dự phòng có điện áp lớn hơn 50% điện áp nguồn chính"
+        },
+        {
+          "key": "D",
+          "text": "Nguồn dự phòng là máy phát diesel"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 53,
+      "page": 7,
+      "chapter": 2,
+      "question": "Đối với ATS lưới – máy phát, nguồn dự phòng có đặc điểm gì?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Nguồn dự phòng là máy phát diesel"
+        },
+        {
+          "key": "B",
+          "text": "Nguồn dự phòng là nguồn lưới độc lập với nguồn chính"
+        },
+        {
+          "key": "C",
+          "text": "Nguồn dự phòng được nối với nguồn chính tại mọi thời điểm"
+        },
+        {
+          "key": "D",
+          "text": "Nguồn dự phòng không dùng cấp điện cho tải khi nguồn chính gặp sự cố"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 54,
+      "page": 7,
+      "chapter": 2,
+      "question": "Hệ thống bù hệ số công suất bằng tụ bù có chức năng:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Kiểm soát công suất tác dụng của tải"
+        },
+        {
+          "key": "B",
+          "text": "Điều khiển đóng cắt các bộ tụ nhằm kiểm soát hệ số công suất trong phạm vi nào đó"
+        },
+        {
+          "key": "C",
+          "text": "Điều khiển đóng cắt tải tiêu thụ công suất tác dụng"
+        },
+        {
+          "key": "D",
+          "text": "Thay đổi công suất phản kháng của tải"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 55,
+      "page": 7,
+      "chapter": 2,
+      "question": "Để bù hệ số công suất có thể sử dụng thiết bị nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Tụ điện"
+        },
+        {
+          "key": "B",
+          "text": "Điện trở"
+        },
+        {
+          "key": "C",
+          "text": "Động cơ một chiều"
+        },
+        {
+          "key": "D",
+          "text": "Động cơ không đồng bộ"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 56,
+      "page": 7,
+      "chapter": 2,
+      "question": "Để gia nhiệt cho lò nhiệt có thể sử dụng thiết bị nào sau?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Dây điện trở"
+        },
+        {
+          "key": "B",
+          "text": "Máy nén khí"
+        },
+        {
+          "key": "C",
+          "text": "Tụ điện"
+        },
+        {
+          "key": "D",
+          "text": "Cuộn cảm"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 57,
+      "page": 8,
+      "chapter": 2,
+      "question": "Để bù hệ số công suất, có thể sử dụng thiết bị nào sau đây?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Máy điện đồng bộ"
+        },
+        {
+          "key": "B",
+          "text": "Điện trở"
+        },
+        {
+          "key": "C",
+          "text": "Cuộn cảm"
+        },
+        {
+          "key": "D",
+          "text": "Máy điện không đồng bộ"
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 58,
+      "page": 8,
+      "chapter": 2,
+      "question": "Khi bù hệ số công suất với các bộ tụ có điện dung khác nhau, thứ tự đóng cắt bộ tụ là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Thứ tự đóng tụ từ bộ tụ có điện dung bé đến lớn, cắt tụ từ bé đến lớn"
+        },
+        {
+          "key": "B",
+          "text": "Thứ tự đóng tụ từ bộ tụ có điện dung lớn đến bé, cắt tụ từ bé đến lớn"
+        },
+        {
+          "key": "C",
+          "text": "Thứ tự đóng tụ từ bộ tụ có điện dung bé đến lớn, cắt tụ từ lớn đến bé"
+        },
+        {
+          "key": "D",
+          "text": "Không quan tâm đến thứ tự đóng cắt các bộ tụ"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 59,
+      "page": 8,
+      "chapter": 2,
+      "question": "Động cơ nào sau đây không cho phép thêm điện trở phụ vào dây quấn rôto?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Động cơ không đồng bộ 3 pha rô to lồng sóc"
+        },
+        {
+          "key": "B",
+          "text": "Động cơ không đồng bộ 3 pha rô to dây quấn"
+        },
+        {
+          "key": "C",
+          "text": "Động cơ điện một chiều kích từ độc lập"
+        },
+        {
+          "key": "D",
+          "text": "Động cơ điện một chiều kích từ song song"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 60,
+      "page": 8,
+      "chapter": 2,
+      "question": "Khối chuyển mạch của ATS có thể sử dụng thiết bị nào sau đây để đóng cắt nguồn cho tải?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Sử dụng 2 máy cắt liên động với nhau"
+        },
+        {
+          "key": "B",
+          "text": "Sử dụng 2 nút nhấn"
+        },
+        {
+          "key": "C",
+          "text": "Sử dụng 2 cầu dao"
+        },
+        {
+          "key": "D",
+          "text": "Sử dụng 2 rơ le nhiệt"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 61,
+      "page": 8,
+      "chapter": 3,
+      "question": "Khái niệm “khởi động mềm” động cơ không đồng bộ 3 pha:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Là thiết bị tăng điện áp cấp cho động cơ khi khởi động để tăng mô-men quay."
+        },
+        {
+          "key": "B",
+          "text": "Là tất cả các thiết bị và cách thức được sử dụng để giảm năng lượng cấp cho động cơ nhằm giảm mô-men khởi động."
+        },
+        {
+          "key": "C",
+          "text": "Là thao tác nhẹ nhàng khi ấn nút khởi động động cơ."
+        },
+        {
+          "key": "D",
+          "text": "Là tất cả các thiết bị và cách thức được sử dụng để tăng mô-men của động cơ khi khởi động."
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 62,
+      "page": 8,
+      "chapter": 3,
+      "question": "Tác động cơ học tới động cơ khi khởi động trực tiếp động cơ không đồng bộ công suất lớn (mà không sử dụng khởi động mềm) là gì?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Làm động cơ bị quá nhiệt ở phần mạch stato."
+        },
+        {
+          "key": "B",
+          "text": "Làm động cơ bị quá tải trên trục quay."
+        },
+        {
+          "key": "C",
+          "text": "Làm động cơ bị quá nhiệt ở phần mạch roto."
+        },
+        {
+          "key": "D",
+          "text": "Là tác động cơ học làm biến dạng cách điện của động cơ biến dạng các dây dẫn do lực điện động quá lớn."
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 63,
+      "page": 8,
+      "chapter": 3,
+      "question": "Tác động điện tới hệ thống điện trong xí nghiệp khi khởi động trực tiếp động cơ công suất lớn mà không sử dụng khởi động mềm là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Gây sụt áp do dòng khởi động tức thời lớn dẫn đến ảnh hưởng tiêu cực tới các hệ thống sử dụng điện năng khác trong nhà máy."
+        },
+        {
+          "key": "B",
+          "text": "Làm giảm mạnh phụ tải của nhà máy."
+        },
+        {
+          "key": "C",
+          "text": "Không gây tác động nào."
+        },
+        {
+          "key": "D",
+          "text": "Làm tần số điện áp bị giảm mạnh."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 64,
+      "page": 8,
+      "chapter": 3,
+      "question": "Nguyên lý cơ bản của các hệ thống khởi động mềm động cơ không đồng bộ 3 pha là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Điều chỉnh tăng điện áp ban đầu cấp cho động cơ để tăng mô-men quay trên trục động cơ"
+        },
+        {
+          "key": "B",
+          "text": "Điều chỉnh giảm điện áp ban đầu cấp cho động cơ để giảm mô-men khởi động trên trục động cơ"
+        },
+        {
+          "key": "C",
+          "text": "Điều chỉnh tần số dòng điện tăng dần, giữ nguyên giá trị về điện áp."
+        },
+        {
+          "key": "D",
+          "text": "Điều chỉnh tăng tỷ lệ U/f (điện áp/tần số) để tăng mô-men khởi động của động cơ."
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 65,
+      "page": 9,
+      "chapter": 3,
+      "question": "Ưu điểm nổi bật của hệ thống khởi động mềm động cơ không đồng bộ sử dụng điện trở phụ biến đổi mắc nối tiếp vào mạch stato là gì?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Cấu trúc đơn giản, chi phí thấp, dễ dàng vận hành."
+        },
+        {
+          "key": "B",
+          "text": "Điều chỉnh êm mượt, dải điều chỉnh rộng."
+        },
+        {
+          "key": "C",
+          "text": "Hiệu suất sử dụng năng lượng cao, tiết kiệm điện năng."
+        },
+        {
+          "key": "D",
+          "text": "Cấu trúc gọn nhẹ, hiệu suất sử dụng năng lượng cao, điều chỉnh êm mượt."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 66,
+      "page": 9,
+      "chapter": 3,
+      "question": "Hạn chế chủ yếu của hệ thống khởi động mềm động cơ không đồng bộ sử dụng điện trở phụ mắc nối tiếp vào mạch stato",
+      "options": [
+        {
+          "key": "A",
+          "text": "Cấu trúc phức tạp, chi phí lắp đặt đắt đỏ."
+        },
+        {
+          "key": "B",
+          "text": "Dải điều chỉnh hẹp, điều chỉnh không êm mượt."
+        },
+        {
+          "key": "C",
+          "text": "Hiệu suất của hệ thống thấp, hao phí năng lượng nhiều."
+        },
+        {
+          "key": "D",
+          "text": "Gây tiếng ồn lớn khi vận hành, chi phí đầu tư lớn."
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 67,
+      "page": 9,
+      "chapter": 3,
+      "question": "Ưu điểm cơ bản của hệ thống khởi động mềm động cơ không đồng bộ sử dụng máy biến áp tự ngẫu là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Sử dụng máy biến áp đo lường có cấu trúc đơn giản, gọn nhẹ."
+        },
+        {
+          "key": "B",
+          "text": "Điều chỉnh êm mượt, dải điều chỉnh rộng. Hiệu suất sử dụng năng lượng cao, tiết kiệm điện năng do hiệu suất cao của máy biến áp."
+        },
+        {
+          "key": "C",
+          "text": "Độ ồn ở ngưỡng trên 200 dB trong quá trình vận hành."
+        },
+        {
+          "key": "D",
+          "text": "Sử dụng các thiết bị tạo sóng hài bậc cao giúp cải thiện chất lượng điện năng của hệ thống cung cấp điện."
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 68,
+      "page": 9,
+      "chapter": 3,
+      "question": "Hạn chế chính của hệ thống khởi động mềm động cơ không đồng bộ sử dụng máy biến áp tự ngẫu là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Chi phí cao do cấu trúc hệ thống đơn giản."
+        },
+        {
+          "key": "B",
+          "text": "Điều chỉnh không êm mượt do sự thay đổi không liên tục của điện áp đầu ra máy biến áp, cấu trúc bộ phận tiếp điểm khi thay đổi số vòng dây phức tạp."
+        },
+        {
+          "key": "C",
+          "text": "Hao phí điện năng lớn ở máy biến áp làm hiệu suất sử dụng năng lượng cao."
+        },
+        {
+          "key": "D",
+          "text": "Gây tiếng ồn lớn khi vận hành do các chi tiết chuyển động trong máy biến áp."
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 69,
+      "page": 9,
+      "chapter": 3,
+      "question": "Ưu điểm nổi bật của phương án thiết kế chia nhỏ cuộn dây pha trong mạch stato để khởi động mềm động cơ không đồng bộ là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Do không cần lắp đặt thêm các thiết bị phụ trợ nên chi phí thấp. Hiệu suất sử dụng năng lượng cao, tiết kiệm điện năng do cơ cấu gọn nhẹ, đơn giản."
+        },
+        {
+          "key": "B",
+          "text": "Tốc độ thay đổi đột ngột với sự chênh lệch lớn, dải điều chỉnh rộng."
+        },
+        {
+          "key": "C",
+          "text": "Độ ồn ở ngưỡng trên 200 dB trong quá trình vận hành."
+        },
+        {
+          "key": "D",
+          "text": "Sử dụng các thiết bị tạo sóng hài bậc cao giúp cải thiện chất lượng điện năng của hệ thống cung cấp điện."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 70,
+      "page": 9,
+      "chapter": 3,
+      "question": "Hạn chế chính của hệ thống khởi động mềm động cơ không đồng bộ với phương án thiết kế chia nhỏ cuộn dây pha trong mạch stato là gì?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hao phí điện năng lớn ở máy biến áp làm hiệu suất sử dụng năng lượng cao."
+        },
+        {
+          "key": "B",
+          "text": "Dải điều chỉnh hẹp, điều chỉnh không êm mượt do cuộn dây pha được chia thành các mức có sự chênh lệch số vòng dây tương đối lớn."
+        },
+        {
+          "key": "C",
+          "text": "Hệ thống đòi hỏi không gian lắp đặt rộng."
+        },
+        {
+          "key": "D",
+          "text": "Gây tiếng ồn lớn khi vận hành, chi phí đầu tư lớn."
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 80,
+      "page": 10,
+      "chapter": 3,
+      "question": "Ưu điểm cơ bản của hệ thống khởi động mềm động cơ không đồng bộ bằng cách thay đổi đấu nối sao – tam giác các cuộn dây pha trong mạch stato là gì?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Cấu trúc đơn giản, gọn nhẹ, không cần thiết bị tiêu thụ điện phụ trợ nên chi phí hệ thống rất thấp. Hiệu suất sử dụng năng lượng cao, do không sử dụng thiết bị phụ trợ khác."
+        },
+        {
+          "key": "B",
+          "text": "Tốc độ thay đổi đột ngột với sự chênh lệch lớn, dải điều chỉnh rộng."
+        },
+        {
+          "key": "C",
+          "text": "Độ ồn ở ngưỡng trên 200 dB trong quá trình vận hành."
+        },
+        {
+          "key": "D",
+          "text": "Sử dụng các thiết bị tạo sóng hài bậc cao giúp cải thiện chất lượng điện năng của hệ thống cung cấp điện."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 81,
+      "page": 10,
+      "chapter": 3,
+      "question": "Hạn chế chính của hệ thống khởi động mềm động cơ không đồng bộ bằng cách thay đổi đấu nối sao – tam giác các cuộn dây pha trong mạch stato.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Điều chỉnh không êm mượt, dải điều chỉnh hẹp do chỉ thay đổi được 2 mức độ."
+        },
+        {
+          "key": "B",
+          "text": "Các cuộn dây pha trên stato phải được chia nhỏ thành nhiều phần để có thể thực hiện đấu nối."
+        },
+        {
+          "key": "C",
+          "text": "Không sử dụng các thiết bị sinh sóng hài bậc cao."
+        },
+        {
+          "key": "D",
+          "text": "Độ ồn ở ngưỡng trên 200 dB trong quá trình vận hành."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 82,
+      "page": 10,
+      "chapter": 3,
+      "question": "Lý do gì khiến việc khởi động mềm động cơ không đồng bộ bằng cách thay đổi đấu nối sao – tam giác các cuộn dây pha trong mạch stato được sử dụng khá phổ biến?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Cấu trúc đơn giản, gọn nhẹ, không cần thiết bị tiêu thụ điện phụ trợ nên chi phí hệ thống thấp. Hiệu suất sử dụng năng lượng cao, do không sử dụng thiết bị phụ trợ khác."
+        },
+        {
+          "key": "B",
+          "text": "Tốc độ thay đổi đột ngột với sự chênh lệch lớn, dải điều chỉnh rộng."
+        },
+        {
+          "key": "C",
+          "text": "Độ ồn ở ngưỡng trên 200 dB trong quá trình vận hành."
+        },
+        {
+          "key": "D",
+          "text": "Sử dụng các thiết bị tạo sóng hài bậc cao giúp cải thiện chất lượng điện năng của hệ thống cung cấp điện."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 83,
+      "page": 10,
+      "chapter": 3,
+      "question": "Phương án khởi động mềm động cơ không đồng bộ bằng cách thay đổi đấu nối sao – tam giác các cuộn dây pha trong mạch stato có thể được thực hiện bằng cách sử dụng thiết bị phụ trợ nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Bộ lọc RLC, rơ-le thời gian."
+        },
+        {
+          "key": "B",
+          "text": "Máy biến áp tự ngẫu, công-tắc-tơ."
+        },
+        {
+          "key": "C",
+          "text": "Công-tắc-tơ, rơ-le thời gian."
+        },
+        {
+          "key": "D",
+          "text": "Bộ biến đổi điện áp xoay chiều Silicon Controlled Rectifier (SCR)."
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 84,
+      "page": 10,
+      "chapter": 3,
+      "question": "Ưu điểm của hệ thống khởi động mềm động cơ không đồng bộ sử dụng các bộ biến đổi điện áp xoay chiều Silicon Controlled Rectifier (SCR).",
+      "options": [
+        {
+          "key": "A",
+          "text": "Cấu trúc hệ thống tương đối đơn giản, kích thước gọn nhẹ."
+        },
+        {
+          "key": "B",
+          "text": "Điều chỉnh êm mượt, dải điều chỉnh rộng. Hiệu suất sử dụng năng lượng cao, do sử dụng thiết bị điện tử công suất hao phí điện năng thấp."
+        },
+        {
+          "key": "C",
+          "text": "Độ ồn ở ngưỡng trên 200 dB trong quá trình vận hành."
+        },
+        {
+          "key": "D",
+          "text": "Sử dụng các thiết bị tạo sóng hài bậc cao giúp cải thiện chất lượng điện năng của hệ thống cung cấp điện."
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 85,
+      "page": 10,
+      "chapter": 3,
+      "question": "Hạn chế của hệ thống khởi động mềm động cơ không đồng bộ sử dụng các bộ biến đổi điện áp xoay chiều trên cơ sở Silicon Controlled Rectifier (SCR).",
+      "options": [
+        {
+          "key": "A",
+          "text": "Gây ô nhiễm tiếng ồn trong quá trình làm việc do độ ồn thấp."
+        },
+        {
+          "key": "B",
+          "text": "Khó sửa chữa khi sự cố, nếu 1 phần tử có trục trặc thường phải thay mới."
+        },
+        {
+          "key": "C",
+          "text": "Không sử dụng các thiết bị sinh sóng hài bậc cao."
+        },
+        {
+          "key": "D",
+          "text": "Hệ thống không có tiếp điểm nên trong quá trình hoạt động sinh ra hồ quang điện gây nguy hiểm khi sử dụng."
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 86,
+      "page": 10,
+      "chapter": 3,
+      "question": "Thiết bị nào được dùng trong hệ thống khởi động mềm bằng phương pháp sử dụng điện trở phụ mắc nối tiếp với mạch stato?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Biến trở."
+        },
+        {
+          "key": "B",
+          "text": "Cuộn cảm kháng."
+        },
+        {
+          "key": "C",
+          "text": "Bộ lọc LC."
+        },
+        {
+          "key": "D",
+          "text": "Bộ biến đổi điện áp xoay chiều Silicon Controlled Rectifier (SCR)."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 87,
+      "page": 11,
+      "chapter": 3,
+      "question": "Thiết bị nào được dùng trong hệ thống khởi động mềm bằng phương pháp sử dụng máy biến áp tự ngẫu?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Biến trở."
+        },
+        {
+          "key": "B",
+          "text": "Máy biến điện áp đo lường."
+        },
+        {
+          "key": "C",
+          "text": "Bộ biến đổi điện áp xoay chiều Silicon Controlled Rectifier (SCR)."
+        },
+        {
+          "key": "D",
+          "text": "Máy biến áp tự ngẫu, công-tắc-tơ, rơ-le thời gian."
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 88,
+      "page": 11,
+      "chapter": 3,
+      "question": "Trong cấu trúc động cơ bước, bản thân mỗi cực từ có cuộn dây gắn trên stato có vai trò gì?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Là phần tử cấu thành phần cảm, sinh ra từ trường biến thiên."
+        },
+        {
+          "key": "B",
+          "text": "Là phần tử cấu thành phần cảm, sinh ra từ trường tĩnh."
+        },
+        {
+          "key": "C",
+          "text": "Là phần tử cấu thành phần ứng, nhận từ trường sinh ra bởi roto."
+        },
+        {
+          "key": "D",
+          "text": "Là phần tử đảm bảo sự liên kết về mặt cơ học giữa các lá thép kỹ thuật cấu thành stato."
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 89,
+      "page": 11,
+      "chapter": 3,
+      "question": "Trong cấu trúc động cơ bước nói chung, phần cảm là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hệ thống các cực từ có cuộn dây gắn trên stato."
+        },
+        {
+          "key": "B",
+          "text": "Phần trục quay của động cơ."
+        },
+        {
+          "key": "C",
+          "text": "Các cuộn dây dẫn gắn trên stato."
+        },
+        {
+          "key": "D",
+          "text": "Phần vỏ động cơ."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 90,
+      "page": 11,
+      "chapter": 3,
+      "question": "Tại sao trong các nhà máy xí nghiệp hiện nay được khuyến nghị sử dụng khởi động mềm cho các động cơ máy móc công suất lớn?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Để tránh hiện tượng quá điện áp do dòng khởi động lớn của động cơ dẫn đến khả năng kích hoạt các phần tử bảo vệ gây ảnh hưởng đến hoạt động bình thường của nhà máy và đảm bảo cho động cơ hoạt động với công suất cực đại."
+        },
+        {
+          "key": "B",
+          "text": "Để tăng tuổi thọ cho động cơ do giảm thiểu được các tác động cơ học không tốt đến động cơ, kể cả hiện tượng sụt áp do dòng khởi động lớn của động cơ dẫn đến khả năng kích hoạt các phần tử bảo vệ gây ảnh hưởng đến hoạt động bình thường của nhà máy."
+        },
+        {
+          "key": "C",
+          "text": "Để tránh cho động cơ bị quá tải."
+        },
+        {
+          "key": "D",
+          "text": "Để tránh xuất hiện dòng rò qua vỏ động cơ."
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 91,
+      "page": 11,
+      "chapter": 3,
+      "question": "Việc sử dụng khởi động mềm cho động cơ điện trong các nhà máy, xí nghiệp đem lại những tác dụng như thế nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Giảm thiểu khả năng tác động của các thiết bị bảo vệ do dòng khởi động của động cơ gây sụt áp, đồng thời hạn chế ảnh hưởng tiêu cực về mặt cơ học đối với động cơ."
+        },
+        {
+          "key": "B",
+          "text": "Giảm thiểu khả năng tác động của các thiết bị bảo vệ do dòng khởi động của động cơ gây sụt áp, không có tác dụng về mặt cơ học đối với động cơ."
+        },
+        {
+          "key": "C",
+          "text": "Chỉ hạn chế ảnh hưởng tiêu cực về mặt cơ học đối với động cơ, không có tác dụng gì về mặt điện."
+        },
+        {
+          "key": "D",
+          "text": "Đảm bảo cho các động cơ hoạt động với công suất cực đại ngay thời điểm khởi động."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 92,
+      "page": 11,
+      "chapter": 3,
+      "question": "Khó khăn cơ bản trong việc điều khiển vi bước với động cơ bước là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Khó đạt được độ chính xác điều khiển cao vì sự dao động của roto tại một vị trí mong muốn do góc quay nhỏ."
+        },
+        {
+          "key": "B",
+          "text": "Sự phức tạp của thuật toán điều khiển động cơ bước"
+        },
+        {
+          "key": "C",
+          "text": "Dao động điện áp điều khiển cấp cho các cuộn dây pha lớn."
+        },
+        {
+          "key": "D",
+          "text": "Hạn chế của dây chuyền công nghệ chế tạo máy."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 93,
+      "page": 11,
+      "chapter": 3,
+      "question": "Tốc độ quay của động cơ bước phụ thuộc:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Tốc độ chuyển mạch cấp nguồn cho các cuộn dây pha."
+        },
+        {
+          "key": "B",
+          "text": "Bán kính roto."
+        },
+        {
+          "key": "C",
+          "text": "Số lượng cực từ gắn trên stato."
+        },
+        {
+          "key": "D",
+          "text": "Ma sát với ổ trục ro-to."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 94,
+      "page": 12,
+      "chapter": 3,
+      "question": "Tiêu chí quan trọng để lựa chọn động cơ bước thay vì động cơ thông thường trong điều khiển số là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Độ chính xác cao về mặt điều khiển học."
+        },
+        {
+          "key": "B",
+          "text": "Sự phù hợp về mặt công suất trong các lĩnh vực ứng dụng của nó."
+        },
+        {
+          "key": "C",
+          "text": "Kích thước nhỏ gọn."
+        },
+        {
+          "key": "D",
+          "text": "Tiêu thụ ít năng lượng."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 95,
+      "page": 12,
+      "chapter": 3,
+      "question": "Giả sử động cơ bước có 4 cuộn dây pha A, B, C, D. Điều khiển 1 pha (dạng sóng) thực hiện việc cấp nguồn cho các cuộn dây pha theo thứ tự như sau:",
+      "options": [
+        {
+          "key": "A",
+          "text": "A, C, B, D"
+        },
+        {
+          "key": "B",
+          "text": "B, C, D, A"
+        },
+        {
+          "key": "C",
+          "text": "A, B, D, C"
+        },
+        {
+          "key": "D",
+          "text": "A+B, B+C, C+D, D+A"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 96,
+      "page": 12,
+      "chapter": 3,
+      "question": "Giả sử động cơ bước có 4 cuộn dây pha A, B, C, D. Điều khiển 2 pha thực hiện việc cấp nguồn cho các cuộn dây pha theo thứ tự như sau:",
+      "options": [
+        {
+          "key": "A",
+          "text": "A+B, C+D, A+C, B+D"
+        },
+        {
+          "key": "B",
+          "text": "A+B, B+C, C+D, D+A"
+        },
+        {
+          "key": "C",
+          "text": "A+B, A+C, A+D, B+C, B+D, C+D"
+        },
+        {
+          "key": "D",
+          "text": "A, B, C, D"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 97,
+      "page": 12,
+      "chapter": 3,
+      "question": "Giả sử động cơ bước có 4 cuộn dây pha A, B, C, D. Điều khiển nửa bước thực hiện việc cấp nguồn cho các cuộn dây pha theo thứ tự như sau:",
+      "options": [
+        {
+          "key": "A",
+          "text": "A, A+B, B, B+C, C, C+D, D, D+A"
+        },
+        {
+          "key": "B",
+          "text": "A, A+C, C, C+D, D, D+A, A, A+B, B"
+        },
+        {
+          "key": "C",
+          "text": "A+B, B, B+C, C, C+D, D, D+A"
+        },
+        {
+          "key": "D",
+          "text": "A+B+C, B+C+D, C+D+A, D+A+B"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 98,
+      "page": 12,
+      "chapter": 3,
+      "question": "Giả sử động cơ bước có 4 cuộn dây pha A, B, C, D. Điều khiển cấp nguồn theo thứ tự A, A+B, B, B+C, C, C+D, D, D+A là dạng điều khiển nào dưới đây?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Từng pha lần lượt (cả bước)"
+        },
+        {
+          "key": "B",
+          "text": "Nửa bước"
+        },
+        {
+          "key": "C",
+          "text": "Vi bước"
+        },
+        {
+          "key": "D",
+          "text": "Hai pha đồng thời"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 99,
+      "page": 12,
+      "chapter": 3,
+      "question": "Để ro-to động cơ bước dịch chuyển lần lượt theo góc 90 độ với động cơ gồm 4 cuộn dây A, B, C, D thì cần sử dụng phương pháp điều khiển cấp nguồn kiểu nào dưới đây?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Từng pha lần lượt (cả bước)"
+        },
+        {
+          "key": "B",
+          "text": "Nửa bước"
+        },
+        {
+          "key": "C",
+          "text": "Vi bước"
+        },
+        {
+          "key": "D",
+          "text": "Cùng lúc cấp nguồn cho 4 cuộn dây."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 100,
+      "page": 12,
+      "chapter": 3,
+      "question": "Để ro-to động cơ bước dịch chuyển lần lượt theo góc 45 độ với động cơ gồm 4 cuộn dây A, B, C, D thì cần sử dụng phương pháp điều khiển cấp nguồn kiểu nào dưới đây?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Vi bước"
+        },
+        {
+          "key": "B",
+          "text": "Cùng lúc cấp nguồn cho 4 cuộn dây"
+        },
+        {
+          "key": "C",
+          "text": "Từng pha lần lượt (cả bước)"
+        },
+        {
+          "key": "D",
+          "text": "Nửa bước"
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 101,
+      "page": 12,
+      "chapter": 3,
+      "question": "Để ro-to động cơ bước dịch chuyển lần lượt theo góc 120 độ với động cơ gồm 3 cuộn dây A, B, C thì cần sử dụng phương pháp điều khiển cấp nguồn kiểu nào dưới đây?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Vi bước"
+        },
+        {
+          "key": "B",
+          "text": "Cùng lúc cấp nguồn cho 4 cuộn dây"
+        },
+        {
+          "key": "C",
+          "text": "Từng pha lần lượt (cả bước)"
+        },
+        {
+          "key": "D",
+          "text": "Nửa bước"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 102,
+      "page": 13,
+      "chapter": 3,
+      "question": "Tác dụng của việc chế tạo roto có hình dạng bánh răng trong động cơ bước từ trở biến đổi là gì:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Tạo sự thay đổi về độ dài khe không khí giữa roto và các cực từ gắn trên stato."
+        },
+        {
+          "key": "B",
+          "text": "Tạo sự thay đổi về điện trở giữa roto và các cực từ gắn trên stato."
+        },
+        {
+          "key": "C",
+          "text": "Tạo sự thay đổi về kích thước, cụ thể là bán kính roto, dẫn đến thay đổi về mô-men quay."
+        },
+        {
+          "key": "D",
+          "text": "Tạo sự thay đổi về kích thước để gây ảnh hưởng về mặt thẩm mỹ cho sản phẩm."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 103,
+      "page": 13,
+      "chapter": 3,
+      "question": "Trong hệ thống động cơ bước, bộ điều khiển cấp nguồn có vai trò là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Điều khiển việc cấp nguồn xoay chiều cho các cuộn dây stato."
+        },
+        {
+          "key": "B",
+          "text": "Điều khiển việc cấp nguồn 1 chiều cho các cuộn dây pha trên stato theo trình tự được lập trình trước."
+        },
+        {
+          "key": "C",
+          "text": "Điều khiển việc cấp nguồn 1 chiều cho cuộn dây roto để sinh ra từ trường tĩnh."
+        },
+        {
+          "key": "D",
+          "text": "Điều khiển việc cấp nguồn 1 chiều cho cảm biến gắn với động cơ bước."
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 104,
+      "page": 13,
+      "chapter": 4,
+      "question": "Khái niệm “khởi động mềm” động cơ không đồng bộ 3 pha:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Là thiết bị tăng điện áp cấp cho động cơ khi khởi động"
+        },
+        {
+          "key": "B",
+          "text": "Là tất cả các thiết bị và cách thức được sử dụng để giảm năng lượng cấp cho động cơ nhằm giảm mô-men khởi động."
+        },
+        {
+          "key": "C",
+          "text": "Là thao tác nhẹ nhàng khi ấn nút khởi động động cơ."
+        },
+        {
+          "key": "D",
+          "text": "Là tất cả các thiết bị và cách thức được sử dụng để tăng mô-men của động cơ khi khởi động."
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 105,
+      "page": 13,
+      "chapter": 4,
+      "question": "Tại sao trong các nhà máy xí nghiệp hiện nay thường sử dụng khởi động mềm cho các động cơ máy móc công suất lớn?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Do yêu cầu kỹ thuật trong các quy định nhà nước."
+        },
+        {
+          "key": "B",
+          "text": "Để tăng tuổi thọ cho động cơ do giảm các tác động cơ học không tốt đến động cơ, giảm sụt áp do dòng khởi động lớn đồng thời giảm khả năng tác động của các phần tử bảo vệ."
+        },
+        {
+          "key": "C",
+          "text": "Để tránh cho động cơ bị quá tải."
+        },
+        {
+          "key": "D",
+          "text": "Để tránh xuất hiện dòng rò qua vỏ động cơ."
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 106,
+      "page": 13,
+      "chapter": 4,
+      "question": "Việc sử dụng khởi động mềm cho động cơ điện trong các nhà máy, xí nghiệp đem lại tác dụng gì?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Giảm khả năng tác động của các thiết bị bảo vệ khi dòng khởi động động cơ lớn ; giảm sụt áp, đồng thời hạn chế tác động cơ học tiêu cực tới động cơ."
+        },
+        {
+          "key": "B",
+          "text": "Giảm khả năng tác động của các thiết bị bảo vệ khi dòng khởi động của động cơ lớn; giảm sụt áp, không có tác dụng hạn chế tác động cơ học tiêu cực đối với động cơ."
+        },
+        {
+          "key": "C",
+          "text": "Chỉ hạn chế ảnh hưởng tiêu cực về mặt cơ học đối với động cơ, không có tác dụng gì về mặt điện."
+        },
+        {
+          "key": "D",
+          "text": "Đảm bảo cho các động cơ hoạt động với công suất cực đại ngay thời điểm khởi động."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 107,
+      "page": 13,
+      "chapter": 4,
+      "question": "Tác động cơ học tới động cơ khi khởi động trực tiếp động cơ không đồng bộ công suất lớn (mà không sử dụng khởi động mềm) là gì?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Làm động cơ bị quá nhiệt ở phần mạch stato."
+        },
+        {
+          "key": "B",
+          "text": "Làm động cơ bị quá tải trên trục quay."
+        },
+        {
+          "key": "C",
+          "text": "Làm mô-men của động cơ trên trục ngay lập tức đạt giá trị cực đại."
+        },
+        {
+          "key": "D",
+          "text": "Làm biến dạng cách điện của động cơ biến dạng các dây dẫn do lực điện động quá lớn."
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 108,
+      "page": 13,
+      "chapter": 4,
+      "question": "Tác động điện tới hệ thống điện xí nghiệp khi khởi động động cơ công suất lớn mà không sử dụng khởi động mềm là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Gây sụt áp do dòng khởi động lớn dẫn đến ảnh hưởng tiêu cực tới các thiết bị điện khác."
+        },
+        {
+          "key": "B",
+          "text": "Gây ra hiện tượng quá điện áp trong hệ thống điện của nhà máy."
+        },
+        {
+          "key": "C",
+          "text": "Không có tác động nào."
+        },
+        {
+          "key": "D",
+          "text": "Làm tần số của nguồn điện giảm mạnh."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 109,
+      "page": 14,
+      "chapter": 4,
+      "question": "Nguyên lý cơ bản của khởi động mềm động cơ không đồng bộ 3 pha là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Điều chỉnh tăng điện áp ban đầu cấp cho động cơ để tăng mô-men quay"
+        },
+        {
+          "key": "B",
+          "text": "Điều chỉnh giảm điện áp ban đầu cấp cho động cơ để giảm mô-men khởi động"
+        },
+        {
+          "key": "C",
+          "text": "Điều chỉnh tần số dòng điện tăng dần, giữ nguyên giá trị điện áp."
+        },
+        {
+          "key": "D",
+          "text": "Điều chỉnh tăng tỷ lệ U/f (điện áp/tần số) để tăng mô-men khởi động của động cơ."
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 110,
+      "page": 14,
+      "chapter": 4,
+      "question": "Dạng nào sau đây có thể xem là hệ thống tự động điều khiển khởi động mềm:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hệ thống UPS"
+        },
+        {
+          "key": "B",
+          "text": "Tủ chuyển đổi đấu nối sao – tam giác"
+        },
+        {
+          "key": "C",
+          "text": "Hệ thống AVR"
+        },
+        {
+          "key": "D",
+          "text": "Hệ thống ATS."
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 111,
+      "page": 14,
+      "chapter": 4,
+      "question": "Ưu điểm nổi bật của hệ thống khởi động mềm động cơ không đồng bộ sử dụng điện trở phụ biến đổi mắc nối tiếp vào mạch stato là gì?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Cấu trúc đơn giản, chi phí thấp, dễ vận hành."
+        },
+        {
+          "key": "B",
+          "text": "Điều chỉnh êm mượt, dải điều chỉnh rộng."
+        },
+        {
+          "key": "C",
+          "text": "Hiệu suất sử dụng năng lượng cao, tiết kiệm điện năng."
+        },
+        {
+          "key": "D",
+          "text": "Cấu trúc gọn nhẹ, hiệu suất cao, điều chỉnh êm mượt."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 112,
+      "page": 14,
+      "chapter": 4,
+      "question": "Hạn chế chủ yếu của hệ thống khởi động mềm động cơ không đồng bộ sử dụng điện trở phụ mắc nối tiếp vào mạch stato",
+      "options": [
+        {
+          "key": "A",
+          "text": "Cấu trúc phức tạp, chi phí cao."
+        },
+        {
+          "key": "B",
+          "text": "Tốc độ thay đổi chậm."
+        },
+        {
+          "key": "C",
+          "text": "Hiệu suất thấp, tổn hao năng lượng lớn."
+        },
+        {
+          "key": "D",
+          "text": "Độ ồn lớn khi hoạt động, chi phí đầu tư lớn."
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 113,
+      "page": 14,
+      "chapter": 4,
+      "question": "Ưu điểm cơ bản của hệ thống khởi động mềm động cơ không đồng bộ sử dụng máy biến áp tự ngẫu là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Cấu trúc đơn giản, gọn nhẹ, chi phí đầu tư thấp hơn so với phương án sử dụng điện trở phụ."
+        },
+        {
+          "key": "B",
+          "text": "Hiệu suất cao, tiết kiệm điện năng do hiệu suất cao của máy biến áp."
+        },
+        {
+          "key": "C",
+          "text": "Thời gian khởi động ngắn."
+        },
+        {
+          "key": "D",
+          "text": "Không sử dụng các thiết bị gây sóng hài bậc cao."
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 114,
+      "page": 14,
+      "chapter": 4,
+      "question": "Hạn chế chính của hệ thống khởi động mềm động cơ không đồng bộ sử dụng máy biến áp tự ngẫu là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Cấu trúc phức tạp, chi phí cao."
+        },
+        {
+          "key": "B",
+          "text": "Tốc độ thay đổi không mượt do điện áp ra máy biến áp thay đổi nhảy cấp, bộ phận chuyển mạch để thay đổi tỷ số biến áp có cấu trúc phức tạp."
+        },
+        {
+          "key": "C",
+          "text": "Hiệu suất thấp, tổn hao điện năng lớn ở máy biến áp."
+        },
+        {
+          "key": "D",
+          "text": "Độ ồn lớn, chi phí đầu tư lớn."
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 115,
+      "page": 14,
+      "chapter": 4,
+      "question": "Ưu điểm nổi bật của phương án chia nhỏ cuộn dây pha trong mạch stato để khởi động mềm động cơ không đồng bộ là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Chi phí thấp và hiệu suất cao, tiết kiệm điện năng; cơ cấu gọn nhẹ, đơn giản."
+        },
+        {
+          "key": "B",
+          "text": "Tốc độ thay đổi mượt trong quá trình khởi động."
+        },
+        {
+          "key": "C",
+          "text": "Không gây ô nhiễm tiếng ồn trong quá trình vận hành."
+        },
+        {
+          "key": "D",
+          "text": "Không sử dụng các thiết bị gây sóng hài bậc cao."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 116,
+      "page": 15,
+      "chapter": 4,
+      "question": "Hạn chế chính của hệ thống khởi động mềm động cơ không đồng bộ với phương án thiết kế chia nhỏ cuộn dây pha trong mạch stato.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Động cơ cần phải được thiết kế, chế tạo đặc biệt"
+        },
+        {
+          "key": "B",
+          "text": "Tốc độ thay đổi không mượt trong quá trình khởi động."
+        },
+        {
+          "key": "C",
+          "text": "Hệ thống cồng kềnh, phức tạp, đòi hỏi không gian lắp đặt rộng."
+        },
+        {
+          "key": "D",
+          "text": "Gây tiếng ồn lớn khi vận hành, chi phí đầu tư lớn."
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 117,
+      "page": 15,
+      "chapter": 4,
+      "question": "Ưu điểm cơ bản của hệ thống khởi động mềm động cơ không đồng bộ bằng cách thay đổi đấu nối sao – tam giác là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Cấu trúc đơn giản."
+        },
+        {
+          "key": "B",
+          "text": "Tốc độ thay đổi mượt trong quá trình khởi động."
+        },
+        {
+          "key": "C",
+          "text": "Không gây ô nhiễm tiếng ồn trong quá trình vận hành."
+        },
+        {
+          "key": "D",
+          "text": "Không sử dụng các thiết bị gây sóng hài bậc cao."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 118,
+      "page": 15,
+      "chapter": 4,
+      "question": "Hạn chế chính của hệ thống khởi động mềm động cơ không đồng bộ bằng cách thay đổi đấu nối sao – tam giác là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Tốc độ thay đổi nhảy cấp do chỉ có 2 mức điện áp."
+        },
+        {
+          "key": "B",
+          "text": "Động cơ cần được thiết kế, chế tạo đặc biệt."
+        },
+        {
+          "key": "C",
+          "text": "Cấu trúc phức tạp."
+        },
+        {
+          "key": "D",
+          "text": "Chi phí đầu tư lớn."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 119,
+      "page": 15,
+      "chapter": 4,
+      "question": "Lý do gì khiến việc khởi động mềm động cơ không đồng bộ bằng cách thay đổi đấu nối sao – tam giác được sử dụng phổ biến?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Cấu trúc đơn giản, chi phí thấp."
+        },
+        {
+          "key": "B",
+          "text": "Tốc độ thay đổi mượt trong quá trình khởi động."
+        },
+        {
+          "key": "C",
+          "text": "Không gây ô nhiễm tiếng ồn trong quá trình vận hành."
+        },
+        {
+          "key": "D",
+          "text": "Không sử dụng các thiết bị gây sóng hài bậc cao."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 120,
+      "page": 15,
+      "chapter": 4,
+      "question": "Phương án khởi động mềm động cơ không đồng bộ bằng cách thay đổi đấu nối sao – tam giác có thể được thực hiện bằng cách sử dụng thiết bị phụ trợ nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Bộ lọc RLC, rơ-le thời gian."
+        },
+        {
+          "key": "B",
+          "text": "Máy biến áp tự ngẫu, công-tắc-tơ."
+        },
+        {
+          "key": "C",
+          "text": "Công-tắc-tơ, rơ-le thời gian."
+        },
+        {
+          "key": "D",
+          "text": "Bộ biến đổi điện áp xoay chiều Silicon Controlled Rectifier (SCR)."
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 121,
+      "page": 15,
+      "chapter": 4,
+      "question": "Ưu điểm của hệ thống khởi động mềm động cơ không đồng bộ sử dụng các bộ biến đổi điện áp xoay chiều Silicon Controlled Rectifier (SCR).",
+      "options": [
+        {
+          "key": "A",
+          "text": "Cấu trúc đơn giản, kích thước gọn nhẹ."
+        },
+        {
+          "key": "B",
+          "text": "Thay đổi tốc độ êm mượt trong quá trình khởi động."
+        },
+        {
+          "key": "C",
+          "text": "Không gây ô nhiễm tiếng ồn trong quá trình vận hành. Đáp án này cũng đúng"
+        },
+        {
+          "key": "D",
+          "text": "Không sử dụng các thiết bị gây sóng hài bậc cao."
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 122,
+      "page": 15,
+      "chapter": 4,
+      "question": "Hạn chế của hệ thống khởi động mềm động cơ không đồng bộ sử dụng các bộ biến đổi điện áp xoay chiều trên cơ sở Silicon Controlled Rectifier (SCR).",
+      "options": [
+        {
+          "key": "A",
+          "text": "Gây ô nhiễm tiếng ồn trong quá trình làm việc."
+        },
+        {
+          "key": "B",
+          "text": "Khó sửa chữa khi sự cố, nếu 1 phần tử có trục trặc thường phải thay mới."
+        },
+        {
+          "key": "C",
+          "text": "Kích thước cồng kềnh, vận hành phức tạp đòi hỏi trình độ chuyên môn cao."
+        },
+        {
+          "key": "D",
+          "text": "Cấu trúc phức tạp, gây nguy hiểm khi sử dụng thiết bị chuyển mạch."
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 123,
+      "page": 15,
+      "chapter": 4,
+      "question": "Thiết bị nào được dùng trong hệ thống khởi động mềm bằng phương pháp sử dụng điện trở phụ mắc nối tiếp với mạch stato?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Công-tắc-tơ."
+        },
+        {
+          "key": "B",
+          "text": "Cuộn cảm."
+        },
+        {
+          "key": "C",
+          "text": "Rơ-le nhiệt."
+        },
+        {
+          "key": "D",
+          "text": "Bộ biến đổi điện áp xoay chiều Silicon Controlled Rectifier (SCR)."
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 124,
+      "page": 16,
+      "chapter": 4,
+      "question": "Thiết bị nào được dùng trong hệ thống khởi động mềm bằng phương pháp sử dụng máy biến áp tự ngẫu?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Biến trở."
+        },
+        {
+          "key": "B",
+          "text": "Thiết bị tự động chuyển đổi nguồn cấp ATS."
+        },
+        {
+          "key": "C",
+          "text": "Bộ biến đổi điện áp xoay chiều Silicon Controlled Rectifier (SCR)."
+        },
+        {
+          "key": "D",
+          "text": "Công-tắc-tơ, rơ-le thời gian."
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 125,
+      "page": 16,
+      "chapter": 4,
+      "question": "Trong cấu trúc động cơ bước, bản thân mỗi cực từ mang cuộn dây gắn trên stato có vai trò gì?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Là phần tử cấu thành phần cảm, sinh ra từ trường biến thiên."
+        },
+        {
+          "key": "B",
+          "text": "Là phần tử cấu thành phần cảm, sinh ra từ trường tĩnh."
+        },
+        {
+          "key": "C",
+          "text": "Là phần tử cấu thành phần ứng, nhận từ trường sinh ra bởi roto."
+        },
+        {
+          "key": "D",
+          "text": "Chỉ có tác dụng đảm bảo liên kết cơ học giữa các lá thép kỹ thuật điện"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 126,
+      "page": 16,
+      "chapter": 4,
+      "question": "Trong cấu trúc động cơ bước nói chung, phần cảm là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hệ thống các cực từ mang các cuộn dây pha."
+        },
+        {
+          "key": "B",
+          "text": "Phần roto được chế tạo từ sắt từ kỹ thuật điện."
+        },
+        {
+          "key": "C",
+          "text": "Các cuộn dây dẫn gắn trên stato."
+        },
+        {
+          "key": "D",
+          "text": "Phần vỏ động cơ."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 127,
+      "page": 16,
+      "chapter": 4,
+      "question": "Đặc điểm roto từ trở biến đổi của động cơ bước là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Roto được chế tạo từ nam châm vĩnh cữu có từ trường biến thiên."
+        },
+        {
+          "key": "B",
+          "text": "Cuộn dây được cấp dòng điện sinh ra từ trường biến thiên."
+        },
+        {
+          "key": "C",
+          "text": "Roto được chế tạo từ thép từ kỹ thuật điện có dạng răng/rãnh nhưng không có nam châm sinh từ trường."
+        },
+        {
+          "key": "D",
+          "text": "Roto được chế tạo từ nam châm vĩnh cữu."
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 128,
+      "page": 16,
+      "chapter": 4,
+      "question": "Đặc điểm roto nam châm vĩnh cữu của động cơ bước là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Roto được chế tạo từ nam châm vĩnh cữu có từ trường biến thiên."
+        },
+        {
+          "key": "B",
+          "text": "Roto được chế tạo từ thép từ kỹ thuật có cuộn dây được cấp dòng điện sinh ra từ trường biến thiên."
+        },
+        {
+          "key": "C",
+          "text": "Roto được chế tạo từ nam châm vĩnh cữu và không có dạng bánh răng."
+        },
+        {
+          "key": "D",
+          "text": "Roto của động cơ được chế tạo khung nhôm dạng lồng sóc."
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 129,
+      "page": 16,
+      "chapter": 4,
+      "question": "Đặc điểm roto lai (hybrid) của động cơ bước là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Roto được chế tạo từ nam châm vĩnh cữu có từ trường biến thiên."
+        },
+        {
+          "key": "B",
+          "text": "Roto có cấu trúc gồm 2 phần – nam châm vĩnh cữu và thép từ kỹ thuật điện có dạng răng/rãnh."
+        },
+        {
+          "key": "C",
+          "text": "Roto của động cơ được chế tạo khung nhôm dạng lồng sóc."
+        },
+        {
+          "key": "D",
+          "text": "Roto của động cơ được chế tạo từ thép kết cấu thông thường."
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 130,
+      "page": 16,
+      "chapter": 4,
+      "question": "Đặc điểm của phương pháp điều khiển động cơ bước 2 pha đồng thời là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Tại thời điểm bất kỳ, hai cuộn dây pha bất kỳ được cấp nguồn."
+        },
+        {
+          "key": "B",
+          "text": "Tại thời điểm bất kỳ, hai cuộn dây pha liên tiếp nhau được cấp nguồn điện xoay chiều."
+        },
+        {
+          "key": "C",
+          "text": "Tại thời điểm bất kỳ, hai cuộn dây pha liên tiếp nhau được cấp nguồn 1 chiều."
+        },
+        {
+          "key": "D",
+          "text": "Tại thời điểm bất kỳ, chỉ một cuộn dây pha được cấp nguồn."
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 131,
+      "page": 16,
+      "chapter": 4,
+      "question": "Đặc điểm của phương pháp điều khiển động cơ bước 1 pha (điều khiển dạng sóng) là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Tại một thời điểm, một pha bất kỳ được cấp nguồn."
+        },
+        {
+          "key": "B",
+          "text": "Tại một thời điểm, hai pha bất kỳ được cấp nguồn."
+        },
+        {
+          "key": "C",
+          "text": "Các cuộn dây pha liên tiếp nhau lần lượt được cấp nguồn xoay chiều."
+        },
+        {
+          "key": "D",
+          "text": "Cuộn dây của các pha liên tiếp nhau lần lượt được cấp nguồn điện 1 chiều."
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 132,
+      "page": 17,
+      "chapter": 4,
+      "question": "Đặc điểm của phương pháp điều khiển nửa bước động cơ bước là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Cuộn dây của các pha liên tiếp nhau lần lượt được cấp nguồn điện 1 chiều, nhưng có khoảng thời gian mà tại đó 2 pha được cấp điện đồng thời."
+        },
+        {
+          "key": "B",
+          "text": "Cuộn dây của các pha liên tiếp nhau lần lượt được cấp nguồn điện 1 chiều."
+        },
+        {
+          "key": "C",
+          "text": "Tại thời điểm bất kỳ, hai cuộn dây pha liên tiếp nhau được cấp nguồn 1 chiều."
+        },
+        {
+          "key": "D",
+          "text": "Tại thời điểm bất kỳ, chỉ một cuộn dây pha bất kỳ được cấp nguồn."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 133,
+      "page": 17,
+      "chapter": 4,
+      "question": "Giả sử động cơ bước có 4 cuộn dây pha A, B, C, D. Điều khiển cấp nguồn cho các cuộn dây pha được thực hiện theo thứ tự A, A+B, B, B+C, C, C+D, D, D+A thuộc dạng điều khiển nào dưới đây:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Nửa bước"
+        },
+        {
+          "key": "B",
+          "text": "Cả bước"
+        },
+        {
+          "key": "C",
+          "text": "Vi bước"
+        },
+        {
+          "key": "D",
+          "text": "Không phải dạng điều khiển động cơ bước."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 134,
+      "page": 17,
+      "chapter": 4,
+      "question": "Tốc độ quay của động cơ bước tỉ lệ với:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Tốc độ chuyển mạch cấp nguồn cho các cuộn dây pha."
+        },
+        {
+          "key": "B",
+          "text": "Bán kính roto."
+        },
+        {
+          "key": "C",
+          "text": "Đường kính trong của stato."
+        },
+        {
+          "key": "D",
+          "text": "Ma sát với ổ trục ro-to."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 135,
+      "page": 17,
+      "chapter": 4,
+      "question": "Tiêu chí quan trọng để lựa chọn động cơ bước thay vì động cơ thông thường trong điều khiển số là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Điều khiển chính xác."
+        },
+        {
+          "key": "B",
+          "text": "Dải công suất đa dạng, phù hợp với nhiều ứng dụng"
+        },
+        {
+          "key": "C",
+          "text": "Kích thước nhỏ gọn."
+        },
+        {
+          "key": "D",
+          "text": "Tiêu thụ ít năng lượng."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 139,
+      "page": 17,
+      "chapter": 4,
+      "question": "Tác dụng của việc chế tạo roto có hình dạng bánh răng trong động cơ bước từ trở biến đổi là gì:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Tạo sự thay đổi về độ dài khe hở không khí giữa roto và các cực từ gắn trên stato."
+        },
+        {
+          "key": "B",
+          "text": "Tạo sự thay đổi về điện trở giữa roto và các cực từ gắn trên stato."
+        },
+        {
+          "key": "C",
+          "text": "Tạo sự thay đổi về kích thước, cụ thể là bán kính roto, dẫn đến thay đổi về mô-men quay."
+        },
+        {
+          "key": "D",
+          "text": "Tạo sự thay đổi về kích thước để gây ảnh hưởng về mặt thẩm mỹ cho sản phẩm."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 140,
+      "page": 18,
+      "chapter": 4,
+      "question": "Bộ điều khiển cấp nguồn cho động cơ bước có vai trò:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Điều khiển việc cấp nguồn xoay chiều cho các cuộn dây stato."
+        },
+        {
+          "key": "B",
+          "text": "Điều khiển việc cấp nguồn 1 chiều cho các cuộn dây stato theo trình tự đặt trước."
+        },
+        {
+          "key": "C",
+          "text": "Điều khiển việc cấp nguồn 1 chiều cho cuộn dây roto để sinh ra từ trường tĩnh."
+        },
+        {
+          "key": "D",
+          "text": "Điều khiển việc cấp nguồn 1 chiều cho cảm biến gắn với động cơ bước."
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 141,
+      "page": 18,
+      "chapter": 4,
+      "question": "Giả sử động cơ bước có 4 cuộn dây pha A, B, C, D. Nếu cấp nguồn cho các cuộn dây pha theo thứ tự A, B, C, D thì roto động cơ sẽ thực hiện các bước quay với góc:",
+      "options": [
+        {
+          "key": "A",
+          "text": "30 độ"
+        },
+        {
+          "key": "B",
+          "text": "45 độ"
+        },
+        {
+          "key": "C",
+          "text": "90 độ"
+        },
+        {
+          "key": "D",
+          "text": "60 độ"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 142,
+      "page": 18,
+      "chapter": 4,
+      "question": "Giả sử động cơ bước có 4 cuộn dây pha A, B, C, D. Nếu cấp nguồn cho các cuộn dây pha theo thứ tự A, A+B, B, B+C, C, C+D, D thì roto động cơ sẽ thực hiện các bước quay với góc:",
+      "options": [
+        {
+          "key": "A",
+          "text": "15 độ"
+        },
+        {
+          "key": "B",
+          "text": "45 độ"
+        },
+        {
+          "key": "C",
+          "text": "90 độ"
+        },
+        {
+          "key": "D",
+          "text": "60 độ"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 143,
+      "page": 18,
+      "chapter": 4,
+      "question": "Giả sử động cơ bước có 3 cuộn dây pha A, B, C. Nếu cấp nguồn cho các cuộn dây pha theo thứ tự A, A+B, B, B+C, C thì roto động cơ sẽ thực hiện các bước quay với góc:",
+      "options": [
+        {
+          "key": "A",
+          "text": "30 độ"
+        },
+        {
+          "key": "B",
+          "text": "60 độ"
+        },
+        {
+          "key": "C",
+          "text": "90 độ"
+        },
+        {
+          "key": "D",
+          "text": "45 độ"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 144,
+      "page": 18,
+      "chapter": 4,
+      "question": "Giả sử động cơ bước có 3 cuộn dây pha A, B, C. Nếu cấp nguồn cho các cuộn dây pha theo thứ tự A, B, C thì roto động cơ sẽ thực hiện các bước quay với góc:",
+      "options": [
+        {
+          "key": "A",
+          "text": "30 độ"
+        },
+        {
+          "key": "B",
+          "text": "90 độ"
+        },
+        {
+          "key": "C",
+          "text": "120 độ"
+        },
+        {
+          "key": "D",
+          "text": "60 độ"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 145,
+      "page": 18,
+      "chapter": 4,
+      "question": "Giả sử động cơ bước có 3 cuộn dây pha A, B, C. Nếu cấp nguồn cho các cuộn dây pha theo thứ tự A+B, B+C, C+A thì roto động cơ sẽ thực hiện các bước quay với góc:",
+      "options": [
+        {
+          "key": "A",
+          "text": "45 độ"
+        },
+        {
+          "key": "B",
+          "text": "90 độ"
+        },
+        {
+          "key": "C",
+          "text": "120 độ"
+        },
+        {
+          "key": "D",
+          "text": "60 độ"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 146,
+      "page": 18,
+      "chapter": 4,
+      "question": "Để ro-to động cơ bước dịch chuyển lần lượt theo góc 90 độ với động cơ gồm 4 cuộn dây A, B, C, D, cần sử dụng phương pháp điều khiển nào:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Từng pha lần lượt (cả bước)"
+        },
+        {
+          "key": "B",
+          "text": "Nửa bước"
+        },
+        {
+          "key": "C",
+          "text": "Vi bước"
+        },
+        {
+          "key": "D",
+          "text": "Cùng lúc cấp nguồn cho 4 cuộn dây."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 147,
+      "page": 18,
+      "chapter": 4,
+      "question": "Để ro-to động cơ bước dịch chuyển lần lượt theo góc 45 độ với động cơ gồm 4 cuộn dây A, B, C, D, cần sử dụng phương pháp điều khiển nào:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Vi bước"
+        },
+        {
+          "key": "B",
+          "text": "Cùng lúc cấp nguồn cho 4 cuộn dây."
+        },
+        {
+          "key": "C",
+          "text": "Từng pha lần lượt (cả bước)"
+        },
+        {
+          "key": "D",
+          "text": "Nửa bước"
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 148,
+      "page": 19,
+      "chapter": 4,
+      "question": "Để ro-to động cơ bước dịch chuyển lần lượt theo góc 120 độ với động cơ gồm 3 cuộn dây A, B, C , cần sử dụng phương pháp điều khiển nào:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Vi bước"
+        },
+        {
+          "key": "B",
+          "text": "Cùng lúc cấp nguồn cho 4 cuộn dây."
+        },
+        {
+          "key": "C",
+          "text": "Từng pha lần lượt (cả bước)"
+        },
+        {
+          "key": "D",
+          "text": "Nửa bước"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 149,
+      "page": 19,
+      "chapter": 4,
+      "question": "Để ro-to động cơ bước dịch chuyển lần lượt theo góc 60 độ với động cơ gồm 3 cuộn dây A, B, C, cần sử dụng phương pháp điều khiển nào:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Vi bước"
+        },
+        {
+          "key": "B",
+          "text": "Cùng lúc cấp nguồn cho 4 cuộn dây."
+        },
+        {
+          "key": "C",
+          "text": "Từng pha lần lượt (cả bước)"
+        },
+        {
+          "key": "D",
+          "text": "Nửa bước"
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 150,
+      "page": 19,
+      "chapter": 4,
+      "question": "Để ro-to động cơ bước dịch chuyển lần lượt theo góc 10 độ với động cơ gồm 4 cuộn dây A, B, C, D, cần sử dụng phương pháp điều khiển nào:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Vi bước"
+        },
+        {
+          "key": "B",
+          "text": "Cùng lúc cấp nguồn cho 4 cuộn dây."
+        },
+        {
+          "key": "C",
+          "text": "Từng pha lần lượt (cả bước)"
+        },
+        {
+          "key": "D",
+          "text": "Nửa bước"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 151,
+      "page": 19,
+      "chapter": 4,
+      "question": "Để thực hiện khởi động mềm đối với động cơ 1 chiều kích từ độc lập bằng cách sử dụng điện trở phụ mắc nối tiếp phần ứng động cơ, cần:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Tăng điện áp phần ứng, giữ nguyên giá trị điện trở phụ"
+        },
+        {
+          "key": "B",
+          "text": "Giảm điện áp phần ứng, giữ nguyên giá trị điện trở phụ"
+        },
+        {
+          "key": "C",
+          "text": "Giữ điện áp phần ứng, giảm dần giá trị điện trở phụ từ cực đại về 0 Ω."
+        },
+        {
+          "key": "D",
+          "text": "Giữ điện áp phần ứng, tăng dần giá trị điện trở phụ từ 0 Ω đến cực đại."
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 152,
+      "page": 19,
+      "chapter": 4,
+      "question": "Để thực hiện khởi động mềm đối với động cơ không đồng bộ ro-to lồng sóc bằng cách sử dụng máy biến áp (MBA), cần:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Tăng dần số vòng dây cuộn sơ cấp, giữ nguyên số vòng dây mạch thứ cấp của MBA."
+        },
+        {
+          "key": "B",
+          "text": "Giảm dần số vòng dây cuộn sơ cấp, giữ nguyên số vòng dây mạch thứ cấp của MBA."
+        },
+        {
+          "key": "C",
+          "text": "Tăng dần số vòng dây cuộn sơ cấp, giảm dần số vòng dây mạch thứ cấp của MBA."
+        },
+        {
+          "key": "D",
+          "text": "Giảm dần số vòng dây cuộn sơ cấp, tăng dần số vòng dây mạch thứ cấp của MBA."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 153,
+      "page": 19,
+      "chapter": 5,
+      "question": "Cơ sở lý thuyết của việc hàn là ứng dụng nhiệt năng của dòng điện toả ra trên điện trở khi có dòng điện đi qua. Vậy trong hệ thống hàn sử dụng máy biến áp nào sau đây?",
+      "options": [
+        {
+          "key": "A",
+          "text": "MBA tăng áp"
+        },
+        {
+          "key": "B",
+          "text": "MBA hạ áp"
+        },
+        {
+          "key": "C",
+          "text": "Máy biến dòng đo lường"
+        },
+        {
+          "key": "D",
+          "text": "Máy biến áp đo lường"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 154,
+      "page": 19,
+      "chapter": 5,
+      "question": "Máy biến áp hạ áp được sử dụng trong hệ thống hàn có tác dụng gì?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Là thiết bị biến đổi điện năng từ lưới thành nguồn điện có điện áp thấp và dòng lớn, sinh ra nhiệt lượng lớn làm nóng chảy các phần tử dẫn điện tại điểm hàn và đảm bảo an toàn cho người vận hành."
+        },
+        {
+          "key": "B",
+          "text": "Là thiết bị đo lường, kiểm soát thông số điện áp của nguồn điện cấp cho đầu hàn."
+        },
+        {
+          "key": "C",
+          "text": "Là thiết bị đo lường, kiểm soát thông số dòng điện của nguồn điện cấp cho đầu hàn."
+        },
+        {
+          "key": "D",
+          "text": "Là thiết bị giảm điện áp lưới xuống mức an toàn cho người vận hành"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 155,
+      "page": 20,
+      "chapter": 5,
+      "question": "Tại sao các thiết bị điện khi hoạt động cần nguồn điện được duy trì ổn định?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Để đảm bảo tuổi thọ vận hành cho các thiết bị điện được lâu dài."
+        },
+        {
+          "key": "B",
+          "text": "Để thiết bị điện không bị quá nhiệt."
+        },
+        {
+          "key": "C",
+          "text": "Để tránh hiện tượng chạm vỏ gây nguy hiểm cho người vận hành."
+        },
+        {
+          "key": "D",
+          "text": "Vì thiết bị điện không được thiết kế hoạt động ở điện áp và tần số lớn hơn định mức."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 156,
+      "page": 20,
+      "chapter": 5,
+      "question": "Trong máy phát điện đồng bộ 3 pha, cuộn dây kích từ có vai trò cơ bản là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Sinh ra mô-men làm quay tua-bin."
+        },
+        {
+          "key": "B",
+          "text": "Sinh ra từ trường kết hợp với chuyển động quay của roto để tạo ra sức điện động cảm ứng trên các vòng dây của cuộn dây stato."
+        },
+        {
+          "key": "C",
+          "text": "Đóng vai trò liên kết cơ học cho các lá thép từ kỹ thuật điện cấu thành cực từ."
+        },
+        {
+          "key": "D",
+          "text": "Nhận từ trường biến thiên và sinh ra sức điện động cảm ứng."
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 157,
+      "page": 20,
+      "chapter": 5,
+      "question": "Trong máy phát điện đồng bộ 3 pha, cuộn dây kích từ nằm ở:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Stato."
+        },
+        {
+          "key": "B",
+          "text": "Roto."
+        },
+        {
+          "key": "C",
+          "text": "Vỏ máy."
+        },
+        {
+          "key": "D",
+          "text": "Tua-bin máy phát."
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 158,
+      "page": 20,
+      "chapter": 5,
+      "question": "Trong các máy phát điện đồng bộ công suất lớn không sử dụng nam châm vĩnh cửu do đặc điểm nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Từ trường biến thiên điều chỉnh được nhưng mật độ từ trường bé."
+        },
+        {
+          "key": "B",
+          "text": "Không sinh ra từ trường."
+        },
+        {
+          "key": "C",
+          "text": "Từ trường không điều chỉnh được, mật độ từ trường bé."
+        },
+        {
+          "key": "D",
+          "text": "Không liên kết với các phần tử kim loại khác của thiết bị."
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 159,
+      "page": 20,
+      "chapter": 5,
+      "question": "Trong các máy phát điện đồng bộ công suất lớn sử dụng nam châm điện do đặc điểm nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Không cần nguồn điện cấp cho cuộn dây để hoạt động."
+        },
+        {
+          "key": "B",
+          "text": "Từ trường không điều chỉnh được, mật độ từ trường lớn."
+        },
+        {
+          "key": "C",
+          "text": "Từ trường không điều chỉnh được, mật độ từ trường bé."
+        },
+        {
+          "key": "D",
+          "text": "Từ trường biến thiên điều chỉnh được, mật độ từ trường lớn."
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 160,
+      "page": 20,
+      "chapter": 5,
+      "question": "Tần số quay của ro-to máy phát điện ảnh hưởng như thế nào đến điện áp đầu ra máy phát?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Tỷ lệ nghịch."
+        },
+        {
+          "key": "B",
+          "text": "Tỷ lệ thuận."
+        },
+        {
+          "key": "C",
+          "text": "Tỷ lệ theo hàm parabol."
+        },
+        {
+          "key": "D",
+          "text": "Tỷ lệ theo hàm ex."
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 161,
+      "page": 20,
+      "chapter": 5,
+      "question": "Từ thông kích từ của ro-to máy phát điện ảnh hưởng như thế nào đến điện áp đầu ra máy phát?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Tỷ lệ nghịch."
+        },
+        {
+          "key": "B",
+          "text": "Tỷ lệ theo hàm parabol."
+        },
+        {
+          "key": "C",
+          "text": "Tỷ lệ thuận."
+        },
+        {
+          "key": "D",
+          "text": "Tỷ lệ theo hàm ex."
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 162,
+      "page": 20,
+      "chapter": 5,
+      "question": "Đối với máy phát làm việc với phụ tải thuần trở R thì khi phụ tải tăng, điện áp đầu ra máy phát sẽ có xu hướng như thế nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Giảm nhanh"
+        },
+        {
+          "key": "B",
+          "text": "Giảm nhẹ"
+        },
+        {
+          "key": "C",
+          "text": "Không giảm"
+        },
+        {
+          "key": "D",
+          "text": "Tăng nhẹ"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 163,
+      "page": 20,
+      "chapter": 5,
+      "question": "Đối với máy phát làm việc với phụ tải có tính điện cảm L thì khi phụ tải tăng, điện áp đầu ra máy phát sẽ có xu hướng như thế nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Giảm nhanh"
+        },
+        {
+          "key": "B",
+          "text": "Giảm nhẹ"
+        },
+        {
+          "key": "C",
+          "text": "Không giảm"
+        },
+        {
+          "key": "D",
+          "text": "Tăng nhẹ"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 164,
+      "page": 21,
+      "chapter": 5,
+      "question": "Đối với máy phát làm việc với phụ tải có tính điện dung C thì khi phụ tải tăng, điện áp đầu ra máy phát sẽ có xu hướng như thế nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Giảm nhanh"
+        },
+        {
+          "key": "B",
+          "text": "Giảm nhẹ"
+        },
+        {
+          "key": "C",
+          "text": "Không giảm"
+        },
+        {
+          "key": "D",
+          "text": "Tăng nhẹ"
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 165,
+      "page": 21,
+      "chapter": 5,
+      "question": "Đối với máy phát làm việc với phụ tải thuần trở R thì khi phụ tải tăng, để duy trì ổn định điện áp đầu ra máy phát, cần phải điều chỉnh dòng kích từ như thế nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Giảm nhanh"
+        },
+        {
+          "key": "B",
+          "text": "Giảm nhẹ"
+        },
+        {
+          "key": "C",
+          "text": "Không giảm"
+        },
+        {
+          "key": "D",
+          "text": "Tăng nhẹ"
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 166,
+      "page": 21,
+      "chapter": 5,
+      "question": "Đối với máy phát làm việc với phụ tải có tính điện cảm L thì khi phụ tải tăng, để duy trì ổn định điện áp đầu ra máy phát, cần phải điều chỉnh dòng kích từ như thế nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Giảm nhanh"
+        },
+        {
+          "key": "B",
+          "text": "Giảm nhẹ"
+        },
+        {
+          "key": "C",
+          "text": "Không giảm"
+        },
+        {
+          "key": "D",
+          "text": "Tăng nhanh"
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 167,
+      "page": 21,
+      "chapter": 5,
+      "question": "Trong các hệ thống UPS dưới đây, hệ thống nào chỉ sử dụng cả các động cơ và máy phát điện quay để biến đổi và lưu trữ điện năng:",
+      "options": [
+        {
+          "key": "A",
+          "text": "UPS tĩnh Online"
+        },
+        {
+          "key": "B",
+          "text": "UPS tĩnh Off-line"
+        },
+        {
+          "key": "C",
+          "text": "UPS động (Rotary)"
+        },
+        {
+          "key": "D",
+          "text": "UPS Hybrid"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 168,
+      "page": 21,
+      "chapter": 5,
+      "question": "Đặc điểm của hệ thống UPS động (Rotary Uninterruptible Power Supplies) là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Sử dụng các động cơ và máy phát điện quay, hoạt động với độ tin cậy cao nhưng khối lượng và kích thước chung của hệ thống cồng kềnh, gây tiếng ồn lớn khi vận hành."
+        },
+        {
+          "key": "B",
+          "text": "Không sử dụng các động cơ và máy phát điện quay."
+        },
+        {
+          "key": "C",
+          "text": "Sử dụng các bộ biến đổi được chế tạo từ các phần tử điện tử công suất."
+        },
+        {
+          "key": "D",
+          "text": "Chỉ sử dụng các bình ắc-quy dung lượng lớn."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 169,
+      "page": 21,
+      "chapter": 5,
+      "question": "Đặc điểm của hệ thống UPS tĩnh (Static Uninterruptible Power Supplies).",
+      "options": [
+        {
+          "key": "A",
+          "text": "Chỉ sử dụng các động cơ và máy phát điện quay."
+        },
+        {
+          "key": "B",
+          "text": "Sử dụng đồng thời các động cơ và máy phát điện quay và ắc-quy."
+        },
+        {
+          "key": "C",
+          "text": "Sử dụng các bộ biến đổi được chế tạo từ các phần tử điện tử công suất, hoạt động với độ tin cậy thấp hơn hệ thống UPS động tuy nhiên khối lượng và kích thước chung của hệ thống gọn nhẹ hơn."
+        },
+        {
+          "key": "D",
+          "text": "Chỉ sử dụng các bình ắc-quy dung lượng lớn."
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 170,
+      "page": 21,
+      "chapter": 5,
+      "question": "Đặc điểm của hệ thống UPS lai (Hybrid Uninterruptible Power Supplies).",
+      "options": [
+        {
+          "key": "A",
+          "text": "Chỉ sử dụng các động cơ và máy phát điện quay."
+        },
+        {
+          "key": "B",
+          "text": "Chỉ sử dụng các bình ắc-quy dung lượng lớn."
+        },
+        {
+          "key": "C",
+          "text": "Chỉ sử dụng các bộ biến đổi được chế tạo từ các phần tử điện tử công suất."
+        },
+        {
+          "key": "D",
+          "text": "Sử dụng cả các động cơ và máy phát điện quay và các bộ biến đổi, hoạt động với độ tin cậy cao hơn. Tuy nhiên khối lượng và kích thước chung của hệ thống cồng kềnh hơn và chi phí đầu tư cao hơn."
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 171,
+      "page": 22,
+      "chapter": 5,
+      "question": "Trong các hệ thống UPS dưới đây, hệ thống nào chỉ sử dụng cả các thiết bị biến đổi tĩnh (điện tử công suất) để biến đổi và lưu trữ điện năng với công suất của các bộ biến đổi lớn hơn công suất phụ tải thiết kế:",
+      "options": [
+        {
+          "key": "A",
+          "text": "UPS tĩnh Online"
+        },
+        {
+          "key": "B",
+          "text": "UPS tĩnh Off-line"
+        },
+        {
+          "key": "C",
+          "text": "UPS động (Rotary)"
+        },
+        {
+          "key": "D",
+          "text": "UPS Hybrid"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 172,
+      "page": 22,
+      "chapter": 6,
+      "question": "Tên đầy đủ của màn hình giao điện HMI là gì?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Humans – machines - interface"
+        },
+        {
+          "key": "B",
+          "text": "Humans – machine - interface"
+        },
+        {
+          "key": "C",
+          "text": "Human - machine - interface"
+        },
+        {
+          "key": "D",
+          "text": "Human – machines – interface"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 173,
+      "page": 22,
+      "chapter": 6,
+      "question": "Các giao thức truyền thông có thể sử dụng để kết nối giữa HMI và PLC là gì?",
+      "options": [
+        {
+          "key": "A",
+          "text": "MODBUS"
+        },
+        {
+          "key": "B",
+          "text": "TCP/IP"
+        },
+        {
+          "key": "C",
+          "text": "PROFIBUS"
+        },
+        {
+          "key": "D",
+          "text": "RS485"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 174,
+      "page": 22,
+      "chapter": 6,
+      "question": "HMI thông thường xuất hiện ở cấp nào trong hệ thống SCADA hiện đại?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Cấp trường"
+        },
+        {
+          "key": "B",
+          "text": "Cấp điều khiển giám sát"
+        },
+        {
+          "key": "C",
+          "text": "Cấp điều khiển cục bộ"
+        },
+        {
+          "key": "D",
+          "text": "Cấp quản lý"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 175,
+      "page": 22,
+      "chapter": 6,
+      "question": "Các thông số đặc trưng của giao diện HMI?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Số lượng phím thao tác, độ lớn của màn hình, dung lượng bộ nhớ"
+        },
+        {
+          "key": "B",
+          "text": "Số lượng thiết bị kết nối với HMI, độ nét của màn hình, dung lượng biến"
+        },
+        {
+          "key": "C",
+          "text": "Số lượng thiết bị kết nối với HMI, chuẩn truyền thông, dung lượng biến"
+        },
+        {
+          "key": "D",
+          "text": "Số cổng mở rộng, công cụ xây dựng HMI, chuẩn truyền thông"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 176,
+      "page": 22,
+      "chapter": 6,
+      "question": "Các thành phần chính của HMI?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Phần cứng, Firmware, hàm lệnh, dung lượng"
+        },
+        {
+          "key": "B",
+          "text": "Phần mềm phát triển, truyền thông, cổng mở rộng"
+        },
+        {
+          "key": "C",
+          "text": "Phần cứng, PLC, hàm lệnh, CPU"
+        },
+        {
+          "key": "D",
+          "text": "Phần cứng, phần mềm, truyền thông, firmware."
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 177,
+      "page": 22,
+      "chapter": 6,
+      "question": "Để xây dựng được giao diện HMI cần làm những công việc gì?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Cấu hình HMI- xây dựng các màn hình- Mô phỏng"
+        },
+        {
+          "key": "B",
+          "text": "Gán biến số - xây dựng màn hình- nạp thiết bị xuống HMI"
+        },
+        {
+          "key": "C",
+          "text": "Xây dựng màn hình- Mô phỏng- nạp thiết bị xuống HMI"
+        },
+        {
+          "key": "D",
+          "text": "Câu hình phần cứng, xây dựng màn hình – mô phỏng, gỡ rối- Nạp thiết bị xuống HMI."
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 178,
+      "page": 22,
+      "chapter": 6,
+      "question": "Màn hình trong HMI thể hiện điều gì?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Là nơi chứa đựng các đối tượng, các biến số, các chương trình dạng ngữ cảnh"
+        },
+        {
+          "key": "B",
+          "text": "Là nơi chứa đựng các đối tượng, các biến số, các chương trình điều khiển hệ thống."
+        },
+        {
+          "key": "C",
+          "text": "Là nơi chứa đựng các đồ thị, các cảnh báo, công cụ mô phỏng."
+        },
+        {
+          "key": "D",
+          "text": "Là nơi chứa đựng các firmware, công cụ mô phỏng, ứng dụng nâng cấp."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 179,
+      "page": 22,
+      "chapter": 6,
+      "question": "Nhược điểm của HMI là gì?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Độ tin cậy thấp."
+        },
+        {
+          "key": "B",
+          "text": "Khả năng lưu trữ thông tin hạn chế."
+        },
+        {
+          "key": "C",
+          "text": "Khó vận hành, sửa chữa."
+        },
+        {
+          "key": "D",
+          "text": "Bị giới hạn về khả năng điều khiển trong hệ SCADA."
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 180,
+      "page": 23,
+      "chapter": 6,
+      "question": "Khi cấu hình chức năng Alarm trên HMI, chức năng user defined alarm được phục vụ cho việc giám sát nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Nhà máy, PLC"
+        },
+        {
+          "key": "B",
+          "text": "PLC, HMI"
+        },
+        {
+          "key": "C",
+          "text": "Nhà máy, hệ thống tự động hóa"
+        },
+        {
+          "key": "D",
+          "text": "Hệ thống tự động hóa, HMI"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 181,
+      "page": 23,
+      "chapter": 6,
+      "question": "Khi cấu hình chức năng Alarm trên HMI, chức năng System-defined alarm được phục vụ cho việc giám sát nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Nhà máy, PLC"
+        },
+        {
+          "key": "B",
+          "text": "PLC, HMI"
+        },
+        {
+          "key": "C",
+          "text": "Nhà máy, Hệ thống tự động hóa"
+        },
+        {
+          "key": "D",
+          "text": "Hệ thống tự động hóa, HMI"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 182,
+      "page": 23,
+      "chapter": 6,
+      "question": "Màn Hình HMI của hãng siemen thông thường có những kích thước nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "3 inch, 4 inch, 5 inch, 6 inch"
+        },
+        {
+          "key": "B",
+          "text": "7 inch, 8 inch, 9 inch, 10 inch"
+        },
+        {
+          "key": "C",
+          "text": "4 inch, 5 inch, 6 inch, 7 inch"
+        },
+        {
+          "key": "D",
+          "text": "10 inch, 12 inch, 15 inch"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 183,
+      "page": 23,
+      "chapter": 6,
+      "question": "Màn Hình HMI nào KHÔNG phải là của siemen?",
+      "options": [
+        {
+          "key": "A",
+          "text": "KTP 300"
+        },
+        {
+          "key": "B",
+          "text": "KTP 500"
+        },
+        {
+          "key": "C",
+          "text": "KTP 400"
+        },
+        {
+          "key": "D",
+          "text": "KTP 600"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": "184a",
+      "page": 23,
+      "chapter": 6,
+      "question": "Phần mềm nào sử dụng để lập trình cho HMI của siemen?",
+      "options": [
+        {
+          "key": "A",
+          "text": "STEP7 MICRO WIN V4.0 SP9"
+        },
+        {
+          "key": "B",
+          "text": "WIN CC FLEXIBLE 2008"
+        },
+        {
+          "key": "C",
+          "text": "SOMACHINE V4.3"
+        },
+        {
+          "key": "D",
+          "text": "DOPSoft V4"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": "184b",
+      "page": 23,
+      "chapter": 6,
+      "question": "Trong các loại màn hình SIMATIC HMI CỦA SIEMENS, màn hình TP là màn hình gì?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Màn hình vận hành bằng cảm ứng và nút nhấn"
+        },
+        {
+          "key": "B",
+          "text": "Màn hình vận hành bằng cảm ứng"
+        },
+        {
+          "key": "C",
+          "text": "Màn hình vận hành bằng nút nhấn"
+        },
+        {
+          "key": "D",
+          "text": "Màn hình có chức năng safety đảm bảo các yêu cầu về hệ thống phức tạp và an toàn."
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 185,
+      "page": 23,
+      "chapter": 6,
+      "question": "Trong các loại màn hình SIMATIC HMI CỦA SIEMENS, màn hình KTP là màn hình gì?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Màn hình vận hành bằng cảm ứng"
+        },
+        {
+          "key": "B",
+          "text": "Màn hình vận hành bằng cảm ứng và nút nhấn"
+        },
+        {
+          "key": "C",
+          "text": "Màn hình vận hành bằng nút nhấn"
+        },
+        {
+          "key": "D",
+          "text": "Màn hình có chức năng safety đảm bảo các yêu cầu về hệ thống phức tạp và an toàn"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 186,
+      "page": 23,
+      "chapter": 6,
+      "question": "Trong các loại màn hình SIMATIC HMI CỦA SIEMENS, màn hình KP là màn hình gì?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Màn hình vận hành bằng cảm ứng."
+        },
+        {
+          "key": "B",
+          "text": "Màn hình vận hành bằng cảm ứng và nút nhấn."
+        },
+        {
+          "key": "C",
+          "text": "Màn hình có chức năng safety đảm bảo các yêu cầu về hệ thống phức tạp và an toàn."
+        },
+        {
+          "key": "D",
+          "text": "Màn hình vận hành bằng nút nhấn."
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 187,
+      "page": 23,
+      "chapter": 6,
+      "question": "Trong các loại màn hình SIMATIC HMI CỦA SIEMENS, màn hình loại F là màn hình gì?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Màn hình vận hành bằng cảm ứng."
+        },
+        {
+          "key": "B",
+          "text": "Màn hình vận hành bằng cảm ứng và nút nhấn."
+        },
+        {
+          "key": "C",
+          "text": "Màn hình có chức năng safety đảm bảo các yêu cầu về hệ thống phức tạp và an toàn."
+        },
+        {
+          "key": "D",
+          "text": "Màn hình vận hành bằng nút nhấn."
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 188,
+      "page": 24,
+      "chapter": 6,
+      "question": "Chương trình script trong HMI bao gồm các chương trình gì?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Script toàn cục, script Alarm."
+        },
+        {
+          "key": "B",
+          "text": "Script toàn cục, script Event"
+        },
+        {
+          "key": "C",
+          "text": "Script toàn cục, script đối tượng."
+        },
+        {
+          "key": "D",
+          "text": "Script Event, Scrip Alarm."
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 189,
+      "page": 24,
+      "chapter": 6,
+      "question": "Các trend chính trong HMI bao gồm:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Trend hiện thời."
+        },
+        {
+          "key": "B",
+          "text": "Trend quá khứ"
+        },
+        {
+          "key": "C",
+          "text": "Trend đối tượng"
+        },
+        {
+          "key": "D",
+          "text": "Trend hiện thời và quá khứ"
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 190,
+      "page": 24,
+      "chapter": 6,
+      "question": "Khi cấu hình chức năng Alarm trên HMI, chức năng System-defined alarm được phục vụ cho việc giám nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Nhà máy, PLC"
+        },
+        {
+          "key": "B",
+          "text": "Nhà máy, Hệ thống tự động hóa"
+        },
+        {
+          "key": "C",
+          "text": "Hệ thống tự động hóa, HMI"
+        },
+        {
+          "key": "D",
+          "text": "PLC, HMI"
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 191,
+      "page": 24,
+      "chapter": 6,
+      "question": "Task nào được coi là trái tim của HMI?",
+      "options": [
+        {
+          "key": "A",
+          "text": "I/O"
+        },
+        {
+          "key": "B",
+          "text": "Alarm."
+        },
+        {
+          "key": "C",
+          "text": "Trend."
+        },
+        {
+          "key": "D",
+          "text": "Report."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 192,
+      "page": 24,
+      "chapter": 6,
+      "question": "Alarm Task kết nối trực tiếp với thiết bị có đúng không?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Sai"
+        },
+        {
+          "key": "B",
+          "text": "Đúng"
+        },
+        {
+          "key": "C",
+          "text": "Còn tùy."
+        },
+        {
+          "key": "D",
+          "text": "Không kết nối được."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 193,
+      "page": 24,
+      "chapter": 6,
+      "question": "Chức năng Discrete alarms được sử dụng để gíám sát trạng thái nào?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Tín hiệu số"
+        },
+        {
+          "key": "B",
+          "text": "Tín hiệu quá trình"
+        },
+        {
+          "key": "C",
+          "text": "Tín hiệu xung."
+        },
+        {
+          "key": "D",
+          "text": "Tín hiệu tương tự"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 194,
+      "page": 24,
+      "chapter": 6,
+      "question": "Local Variable là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Tag không liên kết với thiết bị."
+        },
+        {
+          "key": "B",
+          "text": "Tag liên kết với thiết bị."
+        },
+        {
+          "key": "C",
+          "text": "Trend Tag."
+        },
+        {
+          "key": "D",
+          "text": "Alarm Tag."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 195,
+      "page": 24,
+      "chapter": 6,
+      "question": "Variable Tag là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Tag liên kết với thiết bị."
+        },
+        {
+          "key": "B",
+          "text": "Tag không liên kết với thiết bị."
+        },
+        {
+          "key": "C",
+          "text": "Trend Tag."
+        },
+        {
+          "key": "D",
+          "text": "Alarm Tag."
+        }
+      ],
+      "correctAnswer": "A"
+    }
+  ]
+}

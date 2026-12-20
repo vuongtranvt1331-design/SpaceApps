@@ -1,0 +1,1561 @@
+{
+  "testTitle": "Cung cấp điện",
+  "chapterLabel": "Phần",
+  "chapterNames": {
+    "1": "Hệ thống và thiết bị",
+    "2": "Công suất và dây dẫn",
+    "3": "Nguồn, phụ tải và mạng điện"
+  },
+  "questions": [
+    {
+      "sourceId": 1,
+      "page": 1,
+      "chapter": 1,
+      "question": "Đặc điểm của hệ thống điện:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Điện năng sản xuất ra không tích trữ được, các quá trình điện xảy ra từ từ."
+        },
+        {
+          "key": "B",
+          "text": "Điện năng sản xuất ra không tích trữ được, các quá trình điện xảy ra rất nhanh."
+        },
+        {
+          "key": "C",
+          "text": "Điện năng sản xuất ra được tích trữ ở các trạm, các quá trình điện xảy ra từ từ."
+        },
+        {
+          "key": "D",
+          "text": "Điện năng sản xuất ra được tích trữ ở các trạm, các quá trình điện xảy ra rất nhanh."
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 2,
+      "page": 1,
+      "chapter": 1,
+      "question": "Khi thiết kế cung cấp điện, nếu phụ tải tính toán nhỏ hơn phụ tải thực tế:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Gây lãng phí vốn đầu tư."
+        },
+        {
+          "key": "B",
+          "text": "Thiết bị đùng điện non tải."
+        },
+        {
+          "key": "C",
+          "text": "Thiết bị đùng điện quá tải."
+        },
+        {
+          "key": "D",
+          "text": "Dây dẫn và thiết bị truyền tải quá tải, có khả năng cháy nổ."
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 3,
+      "page": 1,
+      "chapter": 1,
+      "question": "Thành phần nào sau đây không buộc phải có ở một trạm biến áp:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Máy biến áp."
+        },
+        {
+          "key": "B",
+          "text": "Các thiết bị đóng cắt: máy cắt, đao cách ly, câu chỉ tự rơi..."
+        },
+        {
+          "key": "C",
+          "text": "Các thiết bị đo lường."
+        },
+        {
+          "key": "D",
+          "text": "Các thiết bị bù công suất."
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 4,
+      "page": 1,
+      "chapter": 1,
+      "question": "Ba dạng bài toán tính tổn thất trong hệ thống điện là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Tổn thất dòng điện, điện áp và công suất."
+        },
+        {
+          "key": "B",
+          "text": "Tổn thất dòng điện, điện áp và điện năng."
+        },
+        {
+          "key": "C",
+          "text": "Tổn thất dòng điện, công suất và điện năng."
+        },
+        {
+          "key": "D",
+          "text": "Tổn thất điện áp, công suất và điện năng."
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 5,
+      "page": 1,
+      "chapter": 1,
+      "question": "Ngắn mạch gây ra:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Dòng điện tăng cao đột ngột và điện áp giảm xuống. :"
+        },
+        {
+          "key": "B",
+          "text": "Gây ra lực điện động lớn phá hủy kết câu của các thiết bị điện."
+        },
+        {
+          "key": "C",
+          "text": "Làm nhiệt độ thiết bị tăng cao phá hủy các đặc tính cách điện."
+        },
+        {
+          "key": "D",
+          "text": "Tất cả đều đúng."
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 6,
+      "page": 1,
+      "chapter": 1,
+      "question": "Chọn phát biểu sai khi chọn khí cụ điện theo dòng điện định mức:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Chọn thiết bị có IđmKCĐ < Ilvmax (dòng làm việc cực đại)."
+        },
+        {
+          "key": "B",
+          "text": "Dòng định mức các khí cụ điện được giả thiết khi vận hành ở nhiệt độ môi trường xung quanh là 35°C."
+        },
+        {
+          "key": "C",
+          "text": "Trường hợp nhiệt độ vận hành của khí cụ điện khác 35°C thì phải hiệu chỉnh."
+        },
+        {
+          "key": "D",
+          "text": "Trường hợp nhiệt độ vận hành của khí cụ điện nhỏ hơn 35°C thì mức tăng tối đa là 0.2 Iđm"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 7,
+      "page": 1,
+      "chapter": 1,
+      "question": "Ý nghĩa việc chọn thiết bị theo dòng điện định mức:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Đảm bảo các bộ phận của nó chịu được lực điện động lớn khi xảy ra ngắn mạch."
+        },
+        {
+          "key": "B",
+          "text": "Tránh cách điện của nó không bị phá hủy do quá áp."
+        },
+        {
+          "key": "C",
+          "text": "Đảm bảo các bộ phận của nó không bị đốt nóng nguy hiểm khi làm việc lâu dài."
+        },
+        {
+          "key": "D",
+          "text": "Đảm bảo thiết bị không bị phá hủy bởi nhiệt khi xảy ra ngắn mạch."
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 8,
+      "page": 1,
+      "chapter": 1,
+      "question": "Ý nghĩa việc chọn thiết bị theo điện áp định mức:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Đảm bảo các bộ phận của nó chịu được lực điện động lớn khi xây ra ngắn mạch."
+        },
+        {
+          "key": "B",
+          "text": "Tránh cách điện của nó không bị phá hủy do quá áp."
+        },
+        {
+          "key": "C",
+          "text": "Đảm bảo các bộ phận của nó không bị đốt nóng nguy hiểm khi làm việc lâu dài."
+        },
+        {
+          "key": "D",
+          "text": "Đảm bảo thiết bị không bị phá hủy bởi nhiệt khi xảy ra ngắn mạch."
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 9,
+      "page": 1,
+      "chapter": 1,
+      "question": "Chọn thiết bị ít tiêu thụ công suất phản kháng Q của hệ thống điện nhất:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Động cơ không đông bộ."
+        },
+        {
+          "key": "B",
+          "text": "Đường dây trên không."
+        },
+        {
+          "key": "C",
+          "text": "Điện trở."
+        },
+        {
+          "key": "D",
+          "text": "Máy biến áp."
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 10,
+      "page": 1,
+      "chapter": 1,
+      "question": "Để tránh truyền tải một lượng Q lớn trên đường dây:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Các thiết bị bù được đặt ở gần phụ tải."
+        },
+        {
+          "key": "B",
+          "text": "Các thiết bị bù được đặt ở nhà máy điện."
+        },
+        {
+          "key": "C",
+          "text": "Các thiết bị bù được đặt ở trạm điện."
+        },
+        {
+          "key": "D",
+          "text": "Các thiết bị bù được đặt ở dây phân phối."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 11,
+      "page": 1,
+      "chapter": 1,
+      "question": "Hai giải pháp chính bù cos φ là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Dùng tụ và bù cos φ tự nhiên."
+        },
+        {
+          "key": "B",
+          "text": "Bù cos φ tự nhiên và dùng máy bù."
+        },
+        {
+          "key": "C",
+          "text": "Bù cos φ tự nhiên và dùng các thiết bị bù."
+        },
+        {
+          "key": "D",
+          "text": "Dùng tụ và các thiết bị bù."
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 12,
+      "page": 1,
+      "chapter": 1,
+      "question": "Trong các giải pháp bù cos φ tự nhiên bên dưới, chọn phát biểu sai:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Thay động cơ thường xuyên non tái bằng động cơ có công suất bé hơn."
+        },
+        {
+          "key": "B",
+          "text": "Giảm điện áp cho những động cơ làm việc non tái, hạn chế động cơ chạy không tải."
+        },
+        {
+          "key": "C",
+          "text": "Thay thế những máy biến áp làm việc non tải bằng những máy biến áp nhỏ hơn."
+        },
+        {
+          "key": "D",
+          "text": "Dùng động cơ không đồng bộ thay thế động cơ đồng bộ."
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 13,
+      "page": 1,
+      "chapter": 1,
+      "question": "Mục đích bù cos φ cho xí nghiệp sao cho cos φ lớn hơn:",
+      "options": [
+        {
+          "key": "A",
+          "text": "0,75"
+        },
+        {
+          "key": "B",
+          "text": "0,8"
+        },
+        {
+          "key": "C",
+          "text": "0,85"
+        },
+        {
+          "key": "D",
+          "text": "0,9"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 14,
+      "page": 1,
+      "chapter": 1,
+      "question": "Các thiết bị bù là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Máy bù và các cuộn đây"
+        },
+        {
+          "key": "B",
+          "text": "Tụ bù và các cuộn đây"
+        },
+        {
+          "key": "C",
+          "text": "Máy bù và máy phát điện"
+        },
+        {
+          "key": "D",
+          "text": "Máy bù và tụ bù"
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 15,
+      "page": 1,
+      "chapter": 1,
+      "question": "Xác định phụ tải tính toán nhằm mục đích:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Chọn phương án đi dây"
+        },
+        {
+          "key": "B",
+          "text": "Chọn thiết bị trong hệ thống điện"
+        },
+        {
+          "key": "C",
+          "text": "Chọn phương án vận hành hệ thống điện"
+        },
+        {
+          "key": "D",
+          "text": "Chọn phương án bảo vệ hệ thống điện"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 16,
+      "page": 1,
+      "chapter": 1,
+      "question": "Đặc điểm khi sử dụng cầu chì làm khí cụ bảo vệ",
+      "options": [
+        {
+          "key": "A",
+          "text": "Phức tạp, rẻ tiền, độ nhạy cao"
+        },
+        {
+          "key": "B",
+          "text": "Phức tạp, rẻ tiền, độ nhạy thấp"
+        },
+        {
+          "key": "C",
+          "text": "Đơn giản, rẻ tiền, độ nhạy thấp"
+        },
+        {
+          "key": "D",
+          "text": "Đơn giản, rẻ tiền, độ nhạy cao"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 17,
+      "page": 1,
+      "chapter": 1,
+      "question": "CB là khí cụ điện dùng để:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Bảo vệ quá tải"
+        },
+        {
+          "key": "B",
+          "text": "Bảo vệ ngắn mạch"
+        },
+        {
+          "key": "C",
+          "text": "Bảo vệ nối đất"
+        },
+        {
+          "key": "D",
+          "text": "Bảo vệ cả quá tải và ngắn mạch."
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 18,
+      "page": 1,
+      "chapter": 1,
+      "question": "Tiêu chuẩn lựa chọn tiết diện dây dẫn theo điều kiện phát nóng. Trong đó K là hệ số hiệu chỉnh",
+      "options": [
+        {
+          "key": "A",
+          "text": "K. Icp ≥ Ilv max"
+        },
+        {
+          "key": "B",
+          "text": "Icp/K ≥ Ilv max"
+        },
+        {
+          "key": "C",
+          "text": "Ilv max ≥ K. Icp"
+        },
+        {
+          "key": "D",
+          "text": "Ilv max ≥ Icp/K"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 19,
+      "page": 1,
+      "chapter": 1,
+      "question": "Những hộ rất quan trọng, không được để mất điện như sân bay, hải cảng, khu quân sự, ngoại giao, các khu công nghiệp, bệnh viện...được xếp vào hộ tiêu thụ điện loai:",
+      "options": [
+        {
+          "key": "A",
+          "text": "1"
+        },
+        {
+          "key": "B",
+          "text": "2"
+        },
+        {
+          "key": "C",
+          "text": "3"
+        },
+        {
+          "key": "D",
+          "text": "Tât cả đều đúng."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 20,
+      "page": 1,
+      "chapter": 1,
+      "question": "Cấp điện áp nào không có trong lưới điện Việt Nam:",
+      "options": [
+        {
+          "key": "A",
+          "text": "0,4kV"
+        },
+        {
+          "key": "B",
+          "text": "5kV"
+        },
+        {
+          "key": "C",
+          "text": "10kV"
+        },
+        {
+          "key": "D",
+          "text": "35kV"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 21,
+      "page": 1,
+      "chapter": 1,
+      "question": "Tần số của điện áp chuẩn trong lưới điện Việt Nam là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "30Hz"
+        },
+        {
+          "key": "B",
+          "text": "40Hz"
+        },
+        {
+          "key": "C",
+          "text": "50Hz"
+        },
+        {
+          "key": "D",
+          "text": "60Hz."
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 22,
+      "page": 1,
+      "chapter": 1,
+      "question": "Vật liệu dùng làm dây dẫn điện phổ biến nhất hiện nay là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Vàng"
+        },
+        {
+          "key": "B",
+          "text": "Bạc"
+        },
+        {
+          "key": "C",
+          "text": "Đồng"
+        },
+        {
+          "key": "D",
+          "text": "Nhôm"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 23,
+      "page": 1,
+      "chapter": 1,
+      "question": "Để giảm tổn thất khi truyền tải điện, người ta thường dùng biện pháp:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Nâng điện áp truyền tải"
+        },
+        {
+          "key": "B",
+          "text": "Giảm điện trở, điện kháng dây dân"
+        },
+        {
+          "key": "C",
+          "text": "Giảm điện áp truyền tải"
+        },
+        {
+          "key": "D",
+          "text": "Tất cả đêu sai."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 24,
+      "page": 1,
+      "chapter": 2,
+      "question": "Một động cơ có Pđm = 5kW, cos φ = 0,8 khi hoạt động ở định mức sẽ sinh ra công suất phản kháng là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "3,65kVar"
+        },
+        {
+          "key": "B",
+          "text": "3,75kVar"
+        },
+        {
+          "key": "C",
+          "text": "3,85kVar"
+        },
+        {
+          "key": "D",
+          "text": "3,95kVar"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 25,
+      "page": 1,
+      "chapter": 2,
+      "question": "Một động cơ có Pđm = 5kW, cos φ = 0,8 khi hoạt động ở định mức sẽ có công suất toàn phần là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "6,25KVA"
+        },
+        {
+          "key": "B",
+          "text": "4,35kVA"
+        },
+        {
+          "key": "C",
+          "text": "6,45kVA"
+        },
+        {
+          "key": "D",
+          "text": "6,55KVA"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 26,
+      "page": 1,
+      "chapter": 2,
+      "question": "Công thức tính tổn thất điện áp là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "∆U= (PX+QR)/Uđm"
+        },
+        {
+          "key": "B",
+          "text": "∆U= (PX+QR)/U²đm"
+        },
+        {
+          "key": "C",
+          "text": "∆U= (PR+QX)/Uđm"
+        },
+        {
+          "key": "D",
+          "text": "Tất cả đều sai"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 29,
+      "page": 1,
+      "chapter": 2,
+      "question": "Đối với 1 phòng học chỉ gồm đèn huỳnh quang và quạt thì người ta lấy hệ số công suất cos φ là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "0,7"
+        },
+        {
+          "key": "B",
+          "text": "0,8"
+        },
+        {
+          "key": "C",
+          "text": "0,85"
+        },
+        {
+          "key": "D",
+          "text": "0,9"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 39,
+      "page": 1,
+      "chapter": 2,
+      "question": "Công suất cần bù cho xí nghiệp để nâng hệ số công suất từ cos φ1 lên hệ số công suất cos φ2, được tính theo công thức:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Qbù =P(tg φ2- tg φ1)"
+        },
+        {
+          "key": "B",
+          "text": "Qbù =P(tg φ1- tg φ2)"
+        },
+        {
+          "key": "C",
+          "text": "Qbù =S(tg φ2- tg φ1)"
+        },
+        {
+          "key": "D",
+          "text": "Qbù = S(tg φ1 − tg φ2)"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 40,
+      "page": 1,
+      "chapter": 2,
+      "question": "Dung lượng Công suất phản kháng cần bù để một xưởng có cos φ =0,7 tăng lên cos φ= 0,9 biết công suät tác dụng P = 100kW là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Qbù =51,1kVar"
+        },
+        {
+          "key": "B",
+          "text": "Qbù=52,3kVar"
+        },
+        {
+          "key": "C",
+          "text": "Qbù=53,6kVar"
+        },
+        {
+          "key": "D",
+          "text": "Qbù=54.7kVar"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 41,
+      "page": 1,
+      "chapter": 2,
+      "question": "Dung lượng Công suất phản kháng cần bù để một xưởng có P = 200kW, Q =150kVar có cos φ = 0,85 là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Qbù=25,1kVar"
+        },
+        {
+          "key": "B",
+          "text": "Qbù=25,3kVar"
+        },
+        {
+          "key": "C",
+          "text": "Qbù=26,05kVar"
+        },
+        {
+          "key": "D",
+          "text": "Qbù=26,7kVar"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 42,
+      "page": 1,
+      "chapter": 2,
+      "question": "Công thức tính dung lượng tụ bù từng nhánh là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Qbù=Qi—(Q∑— Qbù∑)Rtđ /Ri"
+        },
+        {
+          "key": "B",
+          "text": "Qbù= Qi—(Qbù∑— Q∑)Rtđ /Ri"
+        },
+        {
+          "key": "C",
+          "text": "Qbù= Pi—(P∑— Qbù∑)Rtđ /Ri"
+        },
+        {
+          "key": "D",
+          "text": "Qbù= Qi—(Qi— Qbù∑)Rtđ /Ri"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 43,
+      "page": 1,
+      "chapter": 2,
+      "question": "Nếu độ lệch điện áp cho phép δUcp= 2,5%Uđm với Uđm =400V thì giá trị điện áp cho phép Ucp sẽ là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "380 — 400V"
+        },
+        {
+          "key": "B",
+          "text": "390 — 400V"
+        },
+        {
+          "key": "C",
+          "text": "380 — 410V"
+        },
+        {
+          "key": "D",
+          "text": "390 — 410V"
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 44,
+      "page": 1,
+      "chapter": 2,
+      "question": "Nếu sụt điện áp cho phép ∆Ucp= 5%Uđm với Uđm =400V thì giá trị điện áp cho phép Ucp sẽ là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "380 — 400V"
+        },
+        {
+          "key": "B",
+          "text": "390 — 400V"
+        },
+        {
+          "key": "C",
+          "text": "380 —420V"
+        },
+        {
+          "key": "D",
+          "text": "390 — 420V"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 45,
+      "page": 1,
+      "chapter": 2,
+      "question": "Khi lựa chọn dây dẫn theo phương pháp mật độ dòng điện kinh tế, ta dùng công thức:",
+      "options": [
+        {
+          "key": "A",
+          "text": "F=Ilv x Jkt"
+        },
+        {
+          "key": "B",
+          "text": "F= Ilv / Jkt"
+        },
+        {
+          "key": "C",
+          "text": "FP= Ilv + Jkt"
+        },
+        {
+          "key": "D",
+          "text": "Một công thức khác"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 46,
+      "page": 1,
+      "chapter": 2,
+      "question": "Khi chọn tiết diện dây dẫn theo điều kiện sụt áp cho phép, giá trị ban đầu của x ta phải chọn trong khoảng:",
+      "options": [
+        {
+          "key": "A",
+          "text": "0.33 — 0.45 Ωkm"
+        },
+        {
+          "key": "B",
+          "text": "0.43 — 0,55 Ωkm"
+        },
+        {
+          "key": "C",
+          "text": "0.53 — 0,65 Ωkm"
+        },
+        {
+          "key": "D",
+          "text": "0,63 — 0,75 Ωkm"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 47,
+      "page": 1,
+      "chapter": 2,
+      "question": "Khi chọn tiết diện dây dẫn theo điều kiện sụt áp cho phép, ta sẽ dùng công thức nào để tính tiết diện dây dân?",
+      "options": [
+        {
+          "key": "A",
+          "text": "F=(p.P.l)/(Uđm. ∆U’)"
+        },
+        {
+          "key": "B",
+          "text": "F=(p.Q.l).(Uđm. ∆U)"
+        },
+        {
+          "key": "C",
+          "text": "F=(p.S.l)/(Uđm. ∆U’)"
+        },
+        {
+          "key": "D",
+          "text": "F=(p.P.I)/(Uđm.∆U)"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 49,
+      "page": 1,
+      "chapter": 2,
+      "question": "Cho thiết bị 1 pha có công suất định mức 2kW, 380V, cos φ = 0.6, n =0.85, vận hành trong hệ thống điện 3 pha 220/380V. Dòng điện tính toán của thiết bị:",
+      "options": [
+        {
+          "key": "A",
+          "text": "8.8"
+        },
+        {
+          "key": "B",
+          "text": "10.3"
+        },
+        {
+          "key": "C",
+          "text": "6.2"
+        },
+        {
+          "key": "D",
+          "text": "17.8"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 50,
+      "page": 1,
+      "chapter": 2,
+      "question": "Phụ tải tính toán chiếu sáng cho phân xưởng của xí nghiệp tính theo công suất chiếu sáng trên một đơn vị điện tích",
+      "options": [
+        {
+          "key": "A",
+          "text": "Pcs=Po.S"
+        },
+        {
+          "key": "B",
+          "text": "Pcs=Po/S"
+        },
+        {
+          "key": "C",
+          "text": "Pcs≥ Po/S"
+        },
+        {
+          "key": "D",
+          "text": "Pcs<Po/S"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 51,
+      "page": 1,
+      "chapter": 3,
+      "question": "Dây dẫn điện, các thiết bị điện và đồ dùng điện được gọi là những:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Kí hiệu điện của mạch điện."
+        },
+        {
+          "key": "B",
+          "text": "Phần tử của mạch điện."
+        },
+        {
+          "key": "C",
+          "text": "Mạch điện."
+        },
+        {
+          "key": "D",
+          "text": "Sơ đồ điện của mạch điện."
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 52,
+      "page": 1,
+      "chapter": 3,
+      "question": "Điện áp pha là điện áp đo giữa:",
+      "options": [
+        {
+          "key": "A",
+          "text": "2 dây pha"
+        },
+        {
+          "key": "B",
+          "text": "1 dây pha, 1 dây trung tính."
+        },
+        {
+          "key": "C",
+          "text": "3 dây pha"
+        },
+        {
+          "key": "D",
+          "text": "2 dây pha, 1 dây trung tính."
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 53,
+      "page": 1,
+      "chapter": 3,
+      "question": "Tại nơi tiêu thụ điện năng, điện áp thường được máy biến áp giảm xuống",
+      "options": [
+        {
+          "key": "A",
+          "text": "500 đến 1.000 V"
+        },
+        {
+          "key": "B",
+          "text": "110V"
+        },
+        {
+          "key": "C",
+          "text": "20 V đến 110 V"
+        },
+        {
+          "key": "D",
+          "text": "220 V đến 380 V"
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 54,
+      "page": 1,
+      "chapter": 3,
+      "question": "Nhà máy thủy điện là nhà máy sử dụng nguồn năng lượng ...... để sản xuất ra điện :",
+      "options": [
+        {
+          "key": "A",
+          "text": "Dâu hóa, than đá."
+        },
+        {
+          "key": "B",
+          "text": "Gió"
+        },
+        {
+          "key": "C",
+          "text": "Nước."
+        },
+        {
+          "key": "D",
+          "text": "Ánh sáng mật trời."
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 55,
+      "page": 1,
+      "chapter": 3,
+      "question": "Nhà máy nhiệt điện là nhà máy sử dụng nguồn năng lượng ...... để sản xuất ra điện :",
+      "options": [
+        {
+          "key": "A",
+          "text": "Dầu hỏa, than đá, Khí đốt"
+        },
+        {
+          "key": "B",
+          "text": "Nước."
+        },
+        {
+          "key": "C",
+          "text": "Gió."
+        },
+        {
+          "key": "D",
+          "text": "Ánh sáng mật trời."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 56,
+      "page": 1,
+      "chapter": 3,
+      "question": "Có 2 loại nguồn điện chủ yếu là :",
+      "options": [
+        {
+          "key": "A",
+          "text": "Nguồn điện 1 chiêu và nguồn điện 2 chiều"
+        },
+        {
+          "key": "B",
+          "text": "Điện 1 pha."
+        },
+        {
+          "key": "C",
+          "text": "Nguồn điện 1 chiều và nguồn điện xoay chiều"
+        },
+        {
+          "key": "D",
+          "text": "Điện 3 pha"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 57,
+      "page": 1,
+      "chapter": 3,
+      "question": "Điện năng có các ưu điểm sau :",
+      "options": [
+        {
+          "key": "A",
+          "text": "Sản xuất dễ dàng, sử dụng dễ dàng, dễ biến đổi sang các năng lượng khác."
+        },
+        {
+          "key": "B",
+          "text": "Sản xuất dễ dàng, sử dụng khó khăn, dễ biến đổi sang các năng lượng khác."
+        },
+        {
+          "key": "C",
+          "text": "Sản xuất dễ dàng, sử dụng dễ dàng, không biến đổi sang các năng lượng khác."
+        },
+        {
+          "key": "D",
+          "text": "Sản xuất dễ dàng, sử dụng khó khăn, không biến đổi sang các năng lượng khác."
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 58,
+      "page": 1,
+      "chapter": 3,
+      "question": "Đơn vị của độ rọi chiếu sáng là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Cd/m2"
+        },
+        {
+          "key": "B",
+          "text": "Lux"
+        },
+        {
+          "key": "C",
+          "text": "W/m2"
+        },
+        {
+          "key": "D",
+          "text": "Cả ba đáp án."
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 59,
+      "page": 1,
+      "chapter": 3,
+      "question": "Quang thông là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Mật độ phân bố quang thông trong không gian"
+        },
+        {
+          "key": "B",
+          "text": "Công suất phát sáng, được đánh giá bằng cảm giác dưới mắt thường của người"
+        },
+        {
+          "key": "C",
+          "text": "Mật độ phân bố cường độ sáng trên bề mặt theo phương cho trước."
+        },
+        {
+          "key": "D",
+          "text": "Cả ba đáp án"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 60,
+      "page": 1,
+      "chapter": 3,
+      "question": "Hệ số cực đại:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ksd = Ptb / Pđm"
+        },
+        {
+          "key": "B",
+          "text": "Kpt= Pthực tế / Pdm"
+        },
+        {
+          "key": "C",
+          "text": "Kmax = Ptt/Ptb"
+        },
+        {
+          "key": "D",
+          "text": "Cả ba đáp án"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 61,
+      "page": 1,
+      "chapter": 3,
+      "question": "Hệ số nhu cầu:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ksd = Ptb / Pđm"
+        },
+        {
+          "key": "B",
+          "text": "Kmax = Ptt/Ptb"
+        },
+        {
+          "key": "C",
+          "text": "Knc = Kmax.Ksd"
+        },
+        {
+          "key": "D",
+          "text": "Cả ba đáp án"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 62,
+      "page": 1,
+      "chapter": 3,
+      "question": "Phụ tải tính toán tính theo công suất phụ tải trên một đơn vị diện tích sản xuất là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ptt=Po.F"
+        },
+        {
+          "key": "B",
+          "text": "Ptt=M.Wo /Tmax"
+        },
+        {
+          "key": "C",
+          "text": "Ptt= Kmax. Ksd.Pđm"
+        },
+        {
+          "key": "D",
+          "text": "Cả ba đáp án"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 63,
+      "page": 1,
+      "chapter": 3,
+      "question": "Phụ tải tính toán tính theo suất tiêu hao trên một đơn vị sản phẩm là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ptt=Po.F"
+        },
+        {
+          "key": "B",
+          "text": "Ptt=M.Wo /Tmax"
+        },
+        {
+          "key": "C",
+          "text": "Ptt= Kmax. Ksd.Pđm"
+        },
+        {
+          "key": "D",
+          "text": "Cả ba đáp án"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 64,
+      "page": 1,
+      "chapter": 3,
+      "question": "Phụ tải tính toán tính theo hệ số Kmax và Ksd là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ptt=Po.F"
+        },
+        {
+          "key": "B",
+          "text": "Ptt=M.Wo /Tmax"
+        },
+        {
+          "key": "C",
+          "text": "Ptt= Kmax. Ksd.Pđm"
+        },
+        {
+          "key": "D",
+          "text": "Cả ba đáp án"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 65,
+      "page": 1,
+      "chapter": 3,
+      "question": "Phụ tải đỉnh nhọn là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Phụ tải cực tiểu"
+        },
+        {
+          "key": "B",
+          "text": "Phụ tải cực đại xuất hiện trong khoảng từ 1 đến 2 giây"
+        },
+        {
+          "key": "C",
+          "text": "Phụ tải trung binh"
+        },
+        {
+          "key": "D",
+          "text": "Cả ba đáp án"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 66,
+      "page": 1,
+      "chapter": 3,
+      "question": "Dòng điện đỉnh nhọn được tính theo công thức sau:",
+      "options": [
+        {
+          "key": "A",
+          "text": "I=Kmm*Iđm"
+        },
+        {
+          "key": "B",
+          "text": "I=K*Iđm²"
+        },
+        {
+          "key": "C",
+          "text": "I= K/Iđm²"
+        },
+        {
+          "key": "D",
+          "text": "Cả ba đáp án"
+        }
+      ],
+      "correctAnswer": "A"
+    },
+    {
+      "sourceId": 67,
+      "page": 1,
+      "chapter": 3,
+      "question": "Tâm phụ tải là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Không phải là nơi đề đặt trạm biến áp hay tủ phân phối"
+        },
+        {
+          "key": "B",
+          "text": "Các dạng tổn thất của các thiết bị điện đặt ở tâm phụ tải là lớn nhật"
+        },
+        {
+          "key": "C",
+          "text": "Một điểm quan trọng nằm trên mặt bằng phụ tải, nếu đặt TBA hay tủ phân phối ở đây thi các dạng tổn thất là min"
+        },
+        {
+          "key": "D",
+          "text": "Cả ba đáp án"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 68,
+      "page": 1,
+      "chapter": 3,
+      "question": "Yêu cầu khi chọn nguồn điện là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Gần phụ tải điện. Có nguồn dự phòng"
+        },
+        {
+          "key": "B",
+          "text": "Đảm bảo công suất cáp điện cho phụ tải"
+        },
+        {
+          "key": "C",
+          "text": "Ít người qua lại Thoáng mát"
+        },
+        {
+          "key": "D",
+          "text": "Cả ba đáp án"
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 69,
+      "page": 1,
+      "chapter": 3,
+      "question": "Mạng hạ áp có U:",
+      "options": [
+        {
+          "key": "A",
+          "text": "U>1KV"
+        },
+        {
+          "key": "B",
+          "text": "U<1KV"
+        },
+        {
+          "key": "C",
+          "text": "U=1KV"
+        },
+        {
+          "key": "D",
+          "text": "Cả ba đáp án"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 70,
+      "page": 1,
+      "chapter": 3,
+      "question": "Ưu điểm của sơ đồ hình tia là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Thường hay xảy ra sự cố"
+        },
+        {
+          "key": "B",
+          "text": "Độ tin cậy cung cấp điện thấp"
+        },
+        {
+          "key": "C",
+          "text": "Các phụ tải không phụ thuộc vào nhau"
+        },
+        {
+          "key": "D",
+          "text": "Cả ba đáp án"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 71,
+      "page": 1,
+      "chapter": 3,
+      "question": "Ưu điểm của sơ đồ phân nhánh nối hình vòng là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Vận hành đơn giản, cát đôi thành 2 nhánh riêng lẻ"
+        },
+        {
+          "key": "B",
+          "text": "Dùng cho mạng nông thôn"
+        },
+        {
+          "key": "C",
+          "text": "Giá thành rẻ"
+        },
+        {
+          "key": "D",
+          "text": "Cả ba đáp án"
+        }
+      ],
+      "correctAnswer": "D"
+    },
+    {
+      "sourceId": 72,
+      "page": 1,
+      "chapter": 3,
+      "question": "Đặc điểm của sơ đồ hình tia:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Vận hành khó"
+        },
+        {
+          "key": "B",
+          "text": "Độ tin cậy cao"
+        },
+        {
+          "key": "C",
+          "text": "Khó sửa chữa"
+        },
+        {
+          "key": "D",
+          "text": "Cả ba đáp án"
+        }
+      ],
+      "correctAnswer": "B"
+    },
+    {
+      "sourceId": 73,
+      "page": 1,
+      "chapter": 3,
+      "question": "Hệ thống thanh cái đơn là:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Nơi cất máy căt"
+        },
+        {
+          "key": "B",
+          "text": "Là nơi nhận điện năng từ tải"
+        },
+        {
+          "key": "C",
+          "text": "Nơi tiếp nhận điện năng từ nguồn rồi phân phối đến tải"
+        },
+        {
+          "key": "D",
+          "text": "Cả ba đáp án"
+        }
+      ],
+      "correctAnswer": "C"
+    },
+    {
+      "sourceId": 74,
+      "page": 1,
+      "chapter": 3,
+      "question": "Đặc điểm của hệ thống thanh cái đơn:",
+      "options": [
+        {
+          "key": "A",
+          "text": "Các phụ tải phụ thuộc vào nhau"
+        },
+        {
+          "key": "B",
+          "text": "Khó vận hành"
+        },
+        {
+          "key": "C",
+          "text": "Phức tạp"
+        },
+        {
+          "key": "D",
+          "text": "cả 3 đáp án"
+        }
+      ],
+      "correctAnswer": "A"
+    }
+  ]
+}

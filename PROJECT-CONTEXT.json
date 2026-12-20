@@ -19,7 +19,7 @@
     "recent_space_game": "docs/architecture-delta-44.43.0.md",
     "checks": "package.json",
     "build": "tools/build-suite.py",
-    "recent_suite_update": "docs/architecture-delta-44.88.0.md"
+    "recent_suite_update": "docs/architecture-delta-44.89.0.md"
   },
   "routes": {
     "LexicalSpace | học từ, thư viện, hồ sơ": [
@@ -143,7 +143,12 @@
       "apps/vocabulary-test/css/exam.css",
       "apps/vocabulary-test/assets/internet-tmdt.json",
       "apps/vocabulary-test/assets/vocabulary_test_bank.json",
-      "tests/vocabulary-test.test.js"
+      "tests/vocabulary-test.test.js",
+      "apps/vocabulary-test/assets/cung-cap-dien.json",
+      "apps/vocabulary-test/assets/quan-ly-du-toan-dien.json",
+      "apps/vocabulary-test/assets/van-hanh-he-thong-dien.json",
+      "apps/vocabulary-test/assets/tu-dong-hoa-tbd.json",
+      "tests/companion-subjects.test.js"
     ],
     "Khởi động và giao diện": [
       "index.html",
@@ -236,13 +241,19 @@
     "SPACE-APP mở trực tiếp từ chín thẻ, bỏ hàng nút lặp. Biểu trưng 8-bit mới cho LexicalSpace và Companion. Phiếu trả lời Listening thu gọn trên điện thoại."
   ],
   "checkpoint": {
-    "version": "44.88.0",
+    "version": "44.89.0",
     "release_date": "2026-12-20",
-    "cache": "33a18d3a90c330",
-    "validation": "323 kiểm thử Node và 15 kiểm thử Python đạt. Chromium kiểm tra liên kết riêng, các trạng thái giờ đến, bộ lọc tháng, sổ điểm danh và lộ trình trên màn hình máy tính và di động mô phỏng.",
+    "cache": "d0f1b7dda6ac93",
+    "validation": "330 kiểm thử Node và 15 kiểm thử Python đạt. Đã mở thử cả bốn môn, chọn phần, tạo đề 30 câu, khôi phục đáp án và dấu, nộp thử và xem lại hình ký hiệu trên trình duyệt cục bộ.",
     "deployment": "GitHub Pages · SpaceApps · main"
   },
   "recent_changes": [
+    {
+      "version": "44.89.0",
+      "scope": "Companion · Kỹ thuật điện",
+      "note": "Thêm bốn môn, chọn phần để luyện tập, xem ký hiệu điện và khôi phục đúng đề sau khi tải lại trang trong cùng phiên.",
+      "source": "docs/architecture-delta-44.89.0.md"
+    },
     {
       "version": "44.88.0",
       "scope": "Family · Giờ đến của học viên",
@@ -266,12 +277,6 @@
       "scope": "Tools · Đua ngựa",
       "note": "Ngựa có nhịp tăng giảm tốc riêng. Bẫy ngã làm ngựa dừng hẳn và chỉ lan sang ngựa chạy sát ở làn liền kề. Thòng lọng khóa ngựa dẫn đầu lúc ném và ghìm gần đứng yên.",
       "source": "docs/architecture-delta-44.85.0.md"
-    },
-    {
-      "version": "44.84.0",
-      "scope": "Test · Màn hình làm bài",
-      "note": "Màn hình Test dành toàn bộ diện tích dưới thanh điều khiển cho bài làm. Hàng số câu nằm cạnh đồng hồ, có bảng chọn khi đề dài và một nút nộp bài. Reading và Listening có hướng dẫn theo mẫu IELTS cho 19 dạng câu hỏi.",
-      "source": "docs/architecture-delta-44.84.0.md"
     }
   ]
 }
