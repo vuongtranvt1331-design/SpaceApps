@@ -19,7 +19,7 @@
     "recent_space_game": "docs/architecture-delta-44.43.0.md",
     "checks": "package.json",
     "build": "tools/build-suite.py",
-    "recent_suite_update": "docs/architecture-delta-44.90.0.md"
+    "recent_suite_update": "docs/architecture-delta-44.91.0.md"
   },
   "routes": {
     "LexicalSpace | học từ, thư viện, hồ sơ": [
@@ -244,13 +244,19 @@
     "SPACE-APP mở trực tiếp từ chín thẻ, bỏ hàng nút lặp. Biểu trưng 8-bit mới cho LexicalSpace và Companion. Phiếu trả lời Listening thu gọn trên điện thoại."
   ],
   "checkpoint": {
-    "version": "44.90.0",
+    "version": "44.91.0",
     "release_date": "2026-12-22",
-    "cache": "cf9cb7773f9939",
-    "validation": "333 kiểm thử Node và 15 kiểm thử Python đạt. Chromium kiểm tra ba câu có âm thanh thật, tự phát, lỗi và phương án nghe lại, Enter, khôi phục câu đã trả lời, lịch sử, cài đặt ở màn hình 320–1366 px và chuyển ngôn ngữ giữa SPACE-APP, LexicalSpace và Dictation Practice.",
+    "cache": "dff3bc4e6f5397",
+    "validation": "333 kiểm thử Node và 15 kiểm thử Python đạt. Chromium xác nhận số phiên bản và ngày cập nhật ở 12 tổ hợp gồm ba ngôn ngữ và bốn kích thước màn hình từ 320 đến 1280 px.",
     "deployment": "GitHub Pages · SpaceApps · main"
   },
   "recent_changes": [
+    {
+      "version": "44.91.0",
+      "scope": "SPACE-APP · Thông tin phiên bản",
+      "note": "Trong Cài đặt, hiển thị phiên bản và ngày cập nhật theo ngôn ngữ đã chọn. Dữ liệu gắn với bản cài đặt cả khi ngoại tuyến.",
+      "source": "docs/architecture-delta-44.91.0.md"
+    },
     {
       "version": "44.90.0",
       "scope": "Dictation Practice · Cài đặt SPACE-APP",
@@ -274,12 +280,6 @@
       "scope": "Family · Báo cáo phụ huynh",
       "note": "Family nhận liên kết riêng kèm mã mở, không yêu cầu tài khoản LexicalSpace. Giao diện có sổ điểm danh dọc, trạng thái bài cũ, tỷ lệ học từ và nội dung theo chặng.",
       "source": "docs/architecture-delta-44.87.0.md"
-    },
-    {
-      "version": "44.86.0",
-      "scope": "Family · Báo cáo phụ huynh",
-      "note": "Family nằm sau Tools trong SPACE-APP. Phụ huynh có thể xem từng buổi, mở chi tiết mỗi điểm, theo dõi bốn kỹ năng và các mục tiêu trong khóa học.",
-      "source": "docs/architecture-delta-44.86.0.md"
     }
   ]
 }

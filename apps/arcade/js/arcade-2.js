@@ -53,6 +53,7 @@
           ['#interface-language legend', 'Interface language', '界面语言'],
           ['#learning-language legend', 'Learning language · LexicalSpace', '学习语言 · LexicalSpace'],
           ['#effects-label', 'Sound effects volume', '音效音量'],
+          ['[data-updated-label]', 'Updated', '更新于'],
           ['[data-settings-error]', 'Could not save settings on this device.', '无法在此设备上保存设置。'],
           ['.settings-done', 'Done', '完成'],
           ['label[for="hubName"]', 'Username', '用户名'],
@@ -96,6 +97,7 @@
           ['interface-language', uiKey, 'vi'],
           ['learning-language', studyKey, 'en']
         ];
+        const releaseDate = document.querySelector('[data-hub-date]');
         function restore() {
           for (const [id, key, fallback] of controls) {
             const radios = [...document.getElementById(id).querySelectorAll('input')];
@@ -105,6 +107,9 @@
             if (key === uiKey) ui = value;
           }
           document.documentElement.lang = ui === 'zh' ? 'zh-Hans' : ui;
+          releaseDate.textContent = new Date(releaseDate.dateTime).toLocaleDateString(ui, {
+            year: 'numeric', month: ui === 'en' ? 'short' : '2-digit', day: '2-digit', timeZone: 'UTC'
+          });
           labels.forEach(render => render());
           onChange();
         }

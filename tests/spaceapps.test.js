@@ -55,6 +55,10 @@ test('SPACE-APP owns both language settings and a single effects slider includin
   w.eval(hub);
   await ready;
   assert.doesNotMatch(entry,/id="(?:interface|learning)-language"/);
+  const release=JSON.parse(await read('suite/release.json'));
+  assert.equal(find('[data-settings-dialog] [data-hub-version]').textContent,'v'+release.lexicalVersion);
+  assert.equal(find('[data-settings-dialog] time[data-hub-date]').dateTime,release.date);
+  assert.equal(find('[data-hub-date]').textContent,release.date.split('-').reverse().join('/'));
   assert.equal(find('#btnSoundToggle'),null);
   const slider=find('[data-hub-volume]');
   assert.equal(slider.value,'0');
@@ -64,6 +68,8 @@ test('SPACE-APP owns both language settings and a single effects slider includin
   assert.equal(w.localStorage.getItem('lexical_ui_language'),'vi');
   find('#interface-language input[value=zh]').click();
   assert.equal(d.documentElement.lang,'zh-Hans');
+  assert.equal(find('[data-updated-label]').textContent,'更新于');
+  assert.equal(find('[data-hub-date]').dateTime,release.date);
   assert.equal(find('#learning-language :checked').value,'fr');
   find('#learning-language input[value=en]').click();
   assert.equal(w.localStorage.getItem('lexical_learning_language'),'en');

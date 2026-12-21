@@ -23,6 +23,7 @@ def write_if_changed(path, text):
 
 
 def build():
+    release_day = datetime.now(timezone(timedelta(hours=7))).date()
     versioned = [*list((ROOT / 'suite').rglob('*.js')), *list((ROOT / 'suite').rglob('*.css'))]
     versioned += [ROOT / name for name in (
         'js/features/loading.js', 'js/features/appearance.js', 'js/features/interface-language.js', 'css/main.css', 'css/fonts.css', 'css/utilities.css', 'apps/poker/css/utilities.css', 'apps/sky-dominators/css/utilities.css', 'css/recall-ui.css', 'css/lexical-layout.css', 'css/theme.css', 'css/entry-ui.css', 'js/core/offline.js', 'apps/grammar/js/app.js', 'apps/grammar/css/style.css',
@@ -67,6 +68,16 @@ def build():
             return match.group('attribute') + '=' + match.group('quote') + value + match.group('quote')
 
         updated = re.sub(r'''(?P<attribute>\b(?:src|href))=(?P<quote>["'])(?P<url>[^"']+)(?P=quote)''', stamp, text)
+        # Stamp the installed shell itself so offline clients see their actual build.
+        if page == ROOT / 'apps/arcade/index.html':
+            for tag, value in [
+                (r'<span data-hub-version>[^<]*</span>', f'<span data-hub-version>v{VERSION}</span>'),
+                (r'<time data-hub-date datetime="[^"]+">[^<]*</time>',
+                 f'<time data-hub-date datetime="{release_day.isoformat()}">{release_day:%d/%m/%Y}</time>'),
+            ]:
+                updated, count = re.subn(tag, value, updated)
+                if count != 1:
+                    raise ValueError('Expected a single version and date in SPACE-APP settings')
         if updated != text:
             write_if_changed(page, updated)
 
@@ -103,7 +114,7 @@ def build():
     digest = hashlib.sha256((worker + '\n' + '\n'.join(fingerprints)).encode()).hexdigest()[:14]
     write_if_changed(ROOT / 'service-worker.js', worker.replace('__VERSION__', VERSION + '-' + digest).replace('__CORE__', json.dumps(core)).replace('__SHARED_LOGOS__', json.dumps(SHARED_LOGOS)))
     release = {'name': 'SpaceApps', 'lexicalVersion': VERSION,
-               'date': datetime.now(timezone(timedelta(hours=7))).date().isoformat(),
+               'date': release_day.isoformat(),
                'root': 'SpaceApps',
                'modules': ['lexical', 'grammar', 'arcade', 'quick-drawn', 'sky-dominators', 'space-dominators', 'poker', 'vocabulary-test', 'companion', 'quick-ears', 'tools', 'family'],
                'cacheVersion': digest}

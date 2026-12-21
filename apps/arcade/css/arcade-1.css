@@ -87,6 +87,13 @@ html[data-arcade-theme="pocket"], html[data-arcade-theme="ivory"] { --hub-on-pla
     width:16px; height:16px; background:var(--hub-card); border:4px solid var(--hub-play); border-radius:6px;
   }
 }
+.hub-release {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+  gap:4px 10px; margin:4px 0 14px; color:var(--hub-muted);
+  font-size:12px; line-height:1.5; font-variant-numeric:tabular-nums;
+}
+.hub-release strong { color:var(--hub-ink); }
+.hub-release > * { white-space:nowrap; }
 [data-settings-error] { color:var(--hub-danger); font-size:13px; }
 @media(max-width:390px),(max-height:630px) {
   .settings-dialog { padding:16px; width:min(420px,calc(100% - 18px)); max-height:calc(100svh - 18px); }
