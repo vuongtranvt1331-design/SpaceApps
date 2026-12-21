@@ -77,6 +77,8 @@ test('replay recovers blocked autoplay, stale rejections do not overwrite the ne
   el('open-picker').click();el('start').click();await settle();
   assert.equal(audio.volume,1);
   assert.equal(audio.muted,false);
+  assert.equal(el('volume').parentElement.textContent.trim(),'');
+  assert.equal(el('volume').getAttribute('aria-label'),'录音音量');
   audio.play=async()=>{};
   el('skip').click();
   rejectOld(new Error('stale'));await settle();
@@ -91,6 +93,9 @@ test('replay recovers blocked autoplay, stale rejections do not overwrite the ne
     el('volume').value=level;
     el('volume').dispatchEvent(new w.Event('input',{bubbles:true}));
     assert.equal(audio.muted,level===0);
+    assert.equal(el('volume').getAttribute('aria-valuetext'),level+'%');
+    assert.equal(el('volume').style.getPropertyValue('--level'),level+'%');
+    assert.equal(w.document.querySelector('.volume-row span').dataset.commonGameIcon,level ? 'sound-on' : 'sound-off');
     assert.equal(audio.volume,level/100);
     assert.equal(JSON.parse(w.localStorage.getItem('quick_ears_settings')).volume,level);
     assert.equal(w.localStorage.getItem('arcade_sound_muted'),'true');

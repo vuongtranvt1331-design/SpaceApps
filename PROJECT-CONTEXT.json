@@ -19,7 +19,7 @@
     "recent_space_game": "docs/architecture-delta-44.43.0.md",
     "checks": "package.json",
     "build": "tools/build-suite.py",
-    "recent_suite_update": "docs/architecture-delta-44.91.0.md"
+    "recent_suite_update": "docs/architecture-delta-44.92.0.md"
   },
   "routes": {
     "LexicalSpace | học từ, thư viện, hồ sơ": [
@@ -129,7 +129,8 @@
       "tools/build-suite.py",
       "suite/js/game-menu-audio.js",
       "apps/arcade/js/arcade-2.js",
-      "tests/spaceapps.test.js"
+      "tests/spaceapps.test.js",
+      "suite/css/volume-bar.css"
     ],
     "LexicalSpace | ngôn ngữ học, bản dịch và Firebase": [
       "js/core/study-language.js",
@@ -244,13 +245,19 @@
     "SPACE-APP mở trực tiếp từ chín thẻ, bỏ hàng nút lặp. Biểu trưng 8-bit mới cho LexicalSpace và Companion. Phiếu trả lời Listening thu gọn trên điện thoại."
   ],
   "checkpoint": {
-    "version": "44.91.0",
+    "version": "44.92.0",
     "release_date": "2026-12-22",
-    "cache": "dff3bc4e6f5397",
-    "validation": "333 kiểm thử Node và 15 kiểm thử Python đạt. Chromium xác nhận số phiên bản và ngày cập nhật ở 12 tổ hợp gồm ba ngôn ngữ và bốn kích thước màn hình từ 320 đến 1280 px.",
+    "cache": "54cf527ef3811e",
+    "validation": "333 kiểm thử Node và 15 kiểm thử Python đạt. Chromium kiểm tra hai thanh âm lượng ở bốn kích thước màn hình, thao tác chạm, kéo, bàn phím, lưu mức âm lượng và tắt tiếng.",
     "deployment": "GitHub Pages · SpaceApps · main"
   },
   "recent_changes": [
+    {
+      "version": "44.92.0",
+      "scope": "SPACE-APP · Âm lượng",
+      "note": "Thanh hiệu ứng và thanh bài nghe chiếm toàn bộ chiều cao nút, chỉ hiển thị biểu tượng loa và mức màu. Giữ nhãn cho trình đọc màn hình.",
+      "source": "docs/architecture-delta-44.92.0.md"
+    },
     {
       "version": "44.91.0",
       "scope": "SPACE-APP · Thông tin phiên bản",
@@ -274,12 +281,6 @@
       "scope": "Family · Giờ đến của học viên",
       "note": "Family hiển thị Đúng giờ và Muộn giờ theo từng buổi, thống kê theo tháng và giữ riêng ca nghỉ.",
       "source": "docs/architecture-delta-44.88.0.md"
-    },
-    {
-      "version": "44.87.0",
-      "scope": "Family · Báo cáo phụ huynh",
-      "note": "Family nhận liên kết riêng kèm mã mở, không yêu cầu tài khoản LexicalSpace. Giao diện có sổ điểm danh dọc, trạng thái bài cũ, tỷ lệ học từ và nội dung theo chặng.",
-      "source": "docs/architecture-delta-44.87.0.md"
     }
   ]
 }

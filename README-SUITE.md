@@ -1,4 +1,6 @@
-# SPACE-APP 44.91.0
+# SPACE-APP 44.92.0
+
+[Thanh âm lượng trong SPACE-APP và Dictation Practice](docs/architecture-delta-44.92.0.md)
 
 [SPACE-APP · Phiên bản và ngày cập nhật trong Cài đặt](docs/architecture-delta-44.91.0.md)
 

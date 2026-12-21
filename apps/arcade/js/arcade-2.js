@@ -52,7 +52,7 @@
           ['.theme-fieldset legend', 'Theme', '主题外观'],
           ['#interface-language legend', 'Interface language', '界面语言'],
           ['#learning-language legend', 'Learning language · LexicalSpace', '学习语言 · LexicalSpace'],
-          ['#effects-label', 'Sound effects volume', '音效音量'],
+          ['[data-hub-volume]', 'Sound effects volume', '音效音量', 'aria-label'],
           ['[data-updated-label]', 'Updated', '更新于'],
           ['[data-settings-error]', 'Could not save settings on this device.', '无法在此设备上保存设置。'],
           ['.settings-done', 'Done', '完成'],
@@ -262,20 +262,18 @@
         const wrap = index => ((index % tiles.length) + tiles.length) % tiles.length;
 
         const volumeSlider = dialog.querySelector('[data-hub-volume]');
-        const volumeValue = dialog.querySelector('[data-volume-value]');
         const soundClips = [...document.querySelectorAll('audio')];
         function renderSound() {
           const enabled = !audio.muted;
           volumeSlider.value = Math.round(audio.volume * 100);
-          volumeValue.textContent = volumeSlider.value + '%';
-          volumeSlider.style.setProperty('--level', volumeValue.textContent);
-          volumeSlider.setAttribute('aria-valuetext', volumeValue.textContent);
+          const level = volumeSlider.value + '%';
+          volumeSlider.style.setProperty('--level', level);
+          volumeSlider.setAttribute('aria-valuetext', level);
           for (const clip of soundClips) {
             clip.volume = SpaceEffects.gain(audio.volume) * (clip === switchSound ? 0.5 : 1.0);
             clip.muted = !enabled;
           }
-          soundIcon.classList.toggle('icon-sound-on', enabled);
-          soundIcon.classList.toggle('icon-sound-off', !enabled);
+          soundIcon.dataset.commonGameIcon = enabled ? 'sound-on' : 'sound-off';
         }
         // Position is measured in cards, so crossing the last index has no seam.
         let position = selected, destination = selected, frame = 0, layoutCenter, pitch = 1;

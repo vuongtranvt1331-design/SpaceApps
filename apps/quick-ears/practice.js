@@ -79,9 +79,10 @@ function applySettings() {
   $('#volume').value = volume;
   player.volume = $('#volume').valueAsNumber / 100;
   player.muted = volume === 0;
-  $('label[for="volume"]').dataset.commonGameIcon = volume === 0 ? 'sound-off' : 'sound-on';
-  $('#level').textContent = $('#volume').value + '%';
-  $('#volume').setAttribute('aria-valuetext', $('#level').textContent);
+  $('.volume-row [data-common-game-icon]').dataset.commonGameIcon = volume === 0 ? 'sound-off' : 'sound-on';
+  const level = $('#volume').value + '%';
+  $('#volume').setAttribute('aria-valuetext', level);
+  $('#volume').style.setProperty('--level', level);
 }
 $('#preferences').oninput = () => {
   volume = $('#volume').valueAsNumber;

@@ -61,6 +61,9 @@ test('SPACE-APP owns both language settings and a single effects slider includin
   assert.equal(find('[data-hub-date]').textContent,release.date.split('-').reverse().join('/'));
   assert.equal(find('#btnSoundToggle'),null);
   const slider=find('[data-hub-volume]');
+  assert.equal(slider.parentElement.textContent.trim(),'');
+  assert.equal(slider.getAttribute('aria-label'),'Âm lượng hiệu ứng');
+  assert.ok(cached.has('./suite/css/volume-bar.css'));
   assert.equal(slider.value,'0');
   assert.equal(slider.disabled,false);
   assert.equal(find('#learning-language :checked').value,'fr');
@@ -69,6 +72,7 @@ test('SPACE-APP owns both language settings and a single effects slider includin
   find('#interface-language input[value=zh]').click();
   assert.equal(d.documentElement.lang,'zh-Hans');
   assert.equal(find('[data-updated-label]').textContent,'更新于');
+  assert.equal(slider.getAttribute('aria-label'),'音效音量');
   assert.equal(find('[data-hub-date]').dateTime,release.date);
   assert.equal(find('#learning-language :checked').value,'fr');
   find('#learning-language input[value=en]').click();
@@ -77,7 +81,9 @@ test('SPACE-APP owns both language settings and a single effects slider includin
   for(const value of [27,0,100]){
     slider.value=value;
     slider.dispatchEvent(new w.Event('input'));
-    assert.equal(find('[data-volume-value]').textContent,value+'%');
+    assert.equal(slider.getAttribute('aria-valuetext'),value+'%');
+    assert.equal(slider.style.getPropertyValue('--level'),value+'%');
+    assert.equal(find('#soundIcon').dataset.commonGameIcon,value ? 'sound-on' : 'sound-off');
     assert.equal(w.localStorage.getItem('arcade_sound_muted'),String(!value));
     assert.equal(w.localStorage.getItem('arcade_sound_volume'),String(value));
     assert.equal(w.SpaceEffects.gain(),value/100*0.20);

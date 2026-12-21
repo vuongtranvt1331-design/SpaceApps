@@ -38,7 +38,7 @@
     'Results': ['Kết quả', '成绩'],
     'Try again': ['Làm lại', '重新练习'],
     'Choose another lesson': ['Chọn bài khác', '选择其他课程'],
-    'Volume': ['Âm lượng bài nghe', '录音音量'],
+    'Lesson volume': ['Âm lượng bài nghe', '录音音量'],
     'Show full answer': ['Hiện toàn bộ đáp án', '显示完整答案'],
     'Original lesson · DailyDictation': ['Bài gốc · DailyDictation', '原课程 · DailyDictation'],
     'English Conversations': ['Hội thoại tiếng Anh', '英语对话'],
