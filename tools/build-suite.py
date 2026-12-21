@@ -13,8 +13,7 @@ VERSION = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))['versi
 SHARED_LOGOS = ['./apps/arcade/assets/logo/' + name + '_logo.webp' for name in
                 ('sky_dominators', 'word_battles', 'wild_west_poker')] + ['./apps/arcade/assets/logo/dictation_practice.webp',
                  './apps/arcade/assets/logo/space_dominator_super_update.webp', './apps/arcade/assets/logo/152-studio.png',
-                 './apps/arcade/assets/logo/grammar_space.webp',
-                 './apps/arcade/assets/logo/vocabulary_test.webp']
+                 './apps/arcade/assets/logo/grammar_space.webp']
 
 
 def write_if_changed(path, text):
@@ -87,7 +86,10 @@ def build():
     core = ['./', './apps/arcade/assets/audio/game-open.mp3', './apps/arcade/assets/audio/menu-exit.mp3',
             './apps/arcade/assets/ui_spritesheet.png', './apps/arcade/assets/system-controls.png',
             './apps/arcade/assets/action-buttons.png', './apps/grammar/assets/matcha-logo.png',
-            './apps/tools/assets/west.webp', './apps/tools/assets/western.wav', './apps/arcade/assets/logo/tools.webp']
+            './apps/tools/assets/west.webp', './apps/tools/assets/western.wav',
+            './apps/arcade/assets/logo/lexicalspace.webp', './apps/arcade/assets/logo/companion.webp',
+            './apps/arcade/assets/logo/vocabulary_test.webp', './apps/arcade/assets/logo/tools.webp',
+            './apps/arcade/assets/logo/family.webp']
     on_demand = ('apps/quick-drawn/', 'apps/poker/', 'apps/sky-dominators/', 'apps/space-dominators/',
                  'apps/quick-ears/', 'apps/vocabulary-test/assets/', 'teacher/', 'docs/', 'tools/')
     excluded = {'tests', '.git', 'node_modules', 'firestore', '__pycache__'}
@@ -96,6 +98,11 @@ def build():
             continue
         relative = path.relative_to(ROOT).as_posix()
         if relative.startswith(on_demand):
+            continue
+        # Older releases can still request these SVGs. Only precache the current artwork.
+        if relative.startswith('apps/arcade/assets/logo/') and path.name in {
+            'lexicalspace.svg', 'companion.svg', 'tools.svg', 'family.svg'
+        }:
             continue
         if any(part in excluded for part in Path(relative).parts):
             continue

@@ -12,7 +12,7 @@ test('Home opens SPACE-APP while notebook links retain all layout and icon asset
   const {window:w}=new JSDOM(entry);
   assert.equal(w.document.documentElement.dataset.suiteModule,'lexical');
   for (const mark of ['.notebook-symbol', '.notebook-badge']) {
-    assert.equal(w.document.querySelector(mark).getAttribute('src'),'./assets/icons/icon-192.png');
+    assert.equal(w.document.querySelector(mark).getAttribute('src'),'./suite/wave/lexicalspace.webp');
   }
   assert.equal(w.document.querySelector('#btn-drawer-arcadespace').getAttribute('href'),'./apps/arcade/');
   assert.doesNotMatch(entry,/(cdn\.tailwindcss\.com|unpkg\.com|fonts\.googleapis\.com)/);
@@ -182,10 +182,26 @@ test('Hub offers exactly one carousel entry per app without duplicate shortcut b
   w.close();
 });
 
+test('Learning tiles keep readable captions and transparent WebP covers in the offline build', async()=>{
+  const {window:w}=new JSDOM(await read('apps/arcade/index.html'));
+  const covers={LexicalSpace:'lexicalspace', Companion:'companion', Test:'vocabulary_test', Tools:'tools', Family:'family'};
+  for (const [name,file] of Object.entries(covers)) {
+    const card=w.document.querySelector('[data-game-name="'+name+'"]');
+    assert.equal(card.querySelector('.game-caption strong').textContent,name);
+    const path='assets/logo/'+file+'.webp';
+    assert.equal(card.querySelector('img').getAttribute('src'),'./'+path);
+    assert.ok(cached.has('./apps/arcade/'+path),name);
+    const bytes=await readFile(new URL('../apps/arcade/'+path,import.meta.url));
+    assert.equal(bytes.toString('ascii',8,12),'WEBP');
+    assert.ok(bytes.includes(Buffer.from('ALPH')),name);
+  }
+  w.close();
+});
+
 test('Family is available offline from the Hub with its own report viewer and icon', async()=>{
   const {modules}=JSON.parse(await read('suite/release.json'));
   assert.ok(modules.includes('family'));
-  assert.ok(cached.has('./apps/arcade/assets/logo/family.svg'));
+  assert.ok(cached.has('./apps/arcade/assets/logo/family.webp'));
   for(const file of ['index.html','family.css','family.js','access.js','demo.js']){
     assert.ok(cached.has('./apps/family/'+file),file);
   }

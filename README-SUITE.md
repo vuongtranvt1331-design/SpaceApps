@@ -1,4 +1,6 @@
-# SPACE-APP 44.93.0
+# SPACE-APP 44.94.0
+
+[Bộ logo 8-bit cho năm ứng dụng học tập](docs/architecture-delta-44.94.0.md)
 
 [LexicalSpace · Ngôn ngữ học trong Cài đặt](docs/architecture-delta-44.93.0.md)
 

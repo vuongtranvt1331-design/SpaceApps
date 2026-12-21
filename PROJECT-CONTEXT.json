@@ -19,7 +19,7 @@
     "recent_space_game": "docs/architecture-delta-44.43.0.md",
     "checks": "package.json",
     "build": "tools/build-suite.py",
-    "recent_suite_update": "docs/architecture-delta-44.93.0.md"
+    "recent_suite_update": "docs/architecture-delta-44.94.0.md"
   },
   "routes": {
     "LexicalSpace | học từ, thư viện, hồ sơ": [
@@ -43,11 +43,12 @@
       "apps/arcade/css/arcade-1.css",
       "apps/arcade/js/space-chase.js",
       "index.html",
-      "apps/arcade/assets/logo/companion.svg",
-      "apps/arcade/assets/logo/lexicalspace.svg",
+      "apps/arcade/assets/logo/companion.webp",
+      "apps/arcade/assets/logo/lexicalspace.webp",
       "suite/js/core.js",
+      "apps/arcade/assets/logo/vocabulary_test.webp",
       "apps/arcade/assets/logo/tools.webp",
-      "apps/arcade/assets/logo/family.svg"
+      "apps/arcade/assets/logo/family.webp"
     ],
     "Word Battles | từ vựng và cờ vua": [
       "apps/quick-drawn/index.html",
@@ -178,7 +179,7 @@
     ],
     "Logo LexicalSpace và bộ chọn từ": [
       "assets/icons/icon-192.png",
-      "apps/arcade/assets/logo/lexicalspace.svg",
+      "apps/arcade/assets/logo/lexicalspace.webp",
       "suite/wave/lexicalspace.webp",
       "apps/arcade/index.html",
       "apps/arcade/js/arcade-2.js",
@@ -247,13 +248,19 @@
     "SPACE-APP mở trực tiếp từ chín thẻ, bỏ hàng nút lặp. Biểu trưng 8-bit mới cho LexicalSpace và Companion. Phiếu trả lời Listening thu gọn trên điện thoại."
   ],
   "checkpoint": {
-    "version": "44.93.0",
+    "version": "44.94.0",
     "release_date": "2026-12-22",
-    "cache": "beee9df73ef763",
-    "validation": "333 kiểm thử Node và 15 kiểm thử Python đạt. Chromium kiểm tra 320, 390 và 1280 px với hồ sơ khách. Đổi ngôn ngữ học và ngôn ngữ giao diện độc lập, giữ lựa chọn sau tải lại và chuyển ứng dụng.",
+    "cache": "604768c5446c60",
+    "validation": "334 kiểm thử Node và 15 kiểm thử Python đạt. Chromium kiểm tra 5 kích thước, 4 giao diện, 5 thẻ và 3 biểu tượng Wave khi ngoại tuyến, cùng logo trên bản Tools độc lập.",
     "deployment": "GitHub Pages · SpaceApps · main"
   },
   "recent_changes": [
+    {
+      "version": "44.94.0",
+      "scope": "SPACE-APP · Logo 8-bit",
+      "note": "LexicalSpace giữ viền kính và dùng biểu tượng không kèm tên. Companion, Test, Tools và Family giữ chữ trong hình. Cả năm logo có sẵn khi ngoại tuyến.",
+      "source": "docs/architecture-delta-44.94.0.md"
+    },
     {
       "version": "44.93.0",
       "scope": "LexicalSpace · Ngôn ngữ học",
@@ -277,12 +284,6 @@
       "scope": "Dictation Practice · Cài đặt SPACE-APP",
       "note": "Tự phát câu mới, Enter để kiểm tra và chuyển câu, ẩn Bỏ qua khi đúng. Chọn ngôn ngữ tại SPACE-APP, âm lượng hiệu ứng và bài nghe độc lập.",
       "source": "docs/architecture-delta-44.90.0.md"
-    },
-    {
-      "version": "44.89.0",
-      "scope": "Companion · Kỹ thuật điện",
-      "note": "Thêm bốn môn, chọn phần để luyện tập, xem ký hiệu điện và khôi phục đúng đề sau khi tải lại trang trong cùng phiên.",
-      "source": "docs/architecture-delta-44.89.0.md"
     }
   ]
 }

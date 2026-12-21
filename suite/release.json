@@ -1,6 +1,6 @@
 {
   "name": "SpaceApps",
-  "lexicalVersion": "44.93.0",
+  "lexicalVersion": "44.94.0",
   "date": "2026-12-22",
   "root": "SpaceApps",
   "modules": [
@@ -17,5 +17,5 @@
     "tools",
     "family"
   ],
-  "cacheVersion": "beee9df73ef763"
+  "cacheVersion": "604768c5446c60"
 }

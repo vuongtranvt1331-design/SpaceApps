@@ -8,7 +8,8 @@ const CORE=__CORE__;
 const SHARED_LOGOS=__SHARED_LOGOS__;
 // The versioned shell already contains the launch UI. Don't revalidate it on the critical path.
 const LAUNCH = new Set([...SHARED_LOGOS, ...CORE.filter(path =>
-  path.startsWith('./suite/wave/') || ['./suite/css/app-wave.css', './suite/css/loader.css',
+  path.startsWith('./suite/wave/') || path.startsWith('./apps/arcade/assets/logo/') ||
+  ['./suite/css/app-wave.css', './suite/css/loader.css',
     './suite/js/app-wave.js', './js/features/loading.js'].includes(path)
 )].map(path => new URL(path, BASE).href));
 const EXTERNAL = ['https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js', 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js'];
