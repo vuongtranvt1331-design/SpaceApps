@@ -20,10 +20,10 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
   <link rel="preload" as="image" href="./suite/wave/space-app.webp" fetchpriority="high">
-  <link rel="preload" as="script" href="./suite/js/app-wave.js?v=44.92.0-3e15ff0bf9">
-  <link rel="stylesheet" href="./suite/css/loader.css?v=44.92.0-43e5f2c566">
-  <link rel="stylesheet" href="./suite/css/app-wave.css?v=44.92.0-7af552ceea">
-  <script defer src="./js/features/loading.js?v=44.92.0-b12f63757e"></script>
+  <link rel="preload" as="script" href="./suite/js/app-wave.js?v=44.93.0-3e15ff0bf9">
+  <link rel="stylesheet" href="./suite/css/loader.css?v=44.93.0-43e5f2c566">
+  <link rel="stylesheet" href="./suite/css/app-wave.css?v=44.93.0-7af552ceea">
+  <script defer src="./js/features/loading.js?v=44.93.0-b12f63757e"></script>
 </head>
 <body class="flex flex-col antialiased selection:theme-primary selection:theme-on-primary overflow-hidden">
   <section id="space-loader" class="startup-loader space-launch" role="status" aria-label="Đang mở LexicalSpace">
@@ -32,23 +32,23 @@
       <div class="app-wave" data-app-wave></div>
     </div>
   </section>
-  <script src="./suite/js/app-wave.js?v=44.92.0-3e15ff0bf9"></script>
+  <script src="./suite/js/app-wave.js?v=44.93.0-3e15ff0bf9"></script>
   <!-- The launch screen can paint before application styles and scripts arrive. -->
-  <script src="suite/js/effects-volume.js?v=44.92.0-4bdd16f052"></script>
-  <script src="./suite/js/core.js?v=44.92.0-660b493cbc"></script>
-  <script defer src="./suite/js/game-menu-audio.js?v=44.92.0-ec6133cc70" data-exit-only></script>
-  <link rel="stylesheet" href="./suite/css/components.css?v=44.92.0-f54f4ae651">
-  <script src="./js/features/appearance.js?v=44.92.0-600e490765"></script>
-  <link rel="stylesheet" href="./css/utilities.css?v=44.92.0-657bdd454d">
-  <link rel="stylesheet" href="./css/fonts.css?v=44.92.0-059ff81702">
+  <script src="suite/js/effects-volume.js?v=44.93.0-4bdd16f052"></script>
+  <script src="./suite/js/core.js?v=44.93.0-660b493cbc"></script>
+  <script defer src="./suite/js/game-menu-audio.js?v=44.93.0-ec6133cc70" data-exit-only></script>
+  <link rel="stylesheet" href="./suite/css/components.css?v=44.93.0-f54f4ae651">
+  <script src="./js/features/appearance.js?v=44.93.0-600e490765"></script>
+  <link rel="stylesheet" href="./css/utilities.css?v=44.93.0-657bdd454d">
+  <link rel="stylesheet" href="./css/fonts.css?v=44.93.0-059ff81702">
   <script src="./js/features/loading-failsafe.js"></script>
-  <link rel="stylesheet" href="./css/main.css?v=44.92.0-9ee45442cc">
+  <link rel="stylesheet" href="./css/main.css?v=44.93.0-9ee45442cc">
   <link rel="stylesheet" href="./css/animations.css?v=43.8.0-light1">
-  <link rel="stylesheet" href="./css/recall-ui.css?v=44.92.0-ea0b8f7267">
-  <link rel="stylesheet" href="./css/entry-ui.css?v=44.92.0-e18a3d72b6">
-  <link rel="stylesheet" href="./css/theme.css?v=44.92.0-96ff498a10">
-  <link rel="stylesheet" href="./css/lexical-layout.css?v=44.92.0-8174780965">
-  <script defer src="./js/core/offline.js?v=44.92.0-263cb2c273"></script>
+  <link rel="stylesheet" href="./css/recall-ui.css?v=44.93.0-ea0b8f7267">
+  <link rel="stylesheet" href="./css/entry-ui.css?v=44.93.0-e18a3d72b6">
+  <link rel="stylesheet" href="./css/theme.css?v=44.93.0-075c3d75b8">
+  <link rel="stylesheet" href="./css/lexical-layout.css?v=44.93.0-8174780965">
+  <script defer src="./js/core/offline.js?v=44.93.0-263cb2c273"></script>
   <noscript><link rel="stylesheet" href="./css/no-script.css?v=43.8.0-light1"></noscript>
 
   <!-- Regular Alert Toast Notification -->
@@ -127,7 +127,7 @@
 
     <footer class="drawer-footer">
       <div class="drawer-build">
-          <p>LexicalSpace v44.92.0 <span class="drawer-build-ref">LexicalSpace-v44.92.0</span></p>
+          <p>LexicalSpace v44.93.0 <span class="drawer-build-ref">LexicalSpace-v44.93.0</span></p>
         <p>Updated <time datetime="2026-12-22">Dec 22, 2026</time></p>
       </div>
       <button id="btn-close-drawer" type="button" aria-label="Close menu" class="drawer-control drawer-icon-button">
@@ -629,6 +629,13 @@
         </button>
       </div>
       <div id="settings-main" class="settings-content">
+        <fieldset id="learning-language" class="lexical-appearance">
+          <legend>Learning language</legend>
+          <label lang="en"><input type="radio" name="learning-language" value="en" checked><span class="palette-strip" data-flag="en" aria-hidden="true"></span>English</label>
+          <label lang="fr"><input type="radio" name="learning-language" value="fr"><span class="palette-strip" data-flag="fr" aria-hidden="true"></span>Français</label>
+          <label lang="zh-Hans"><input type="radio" name="learning-language" value="zh"><span class="palette-strip" data-flag="zh" aria-hidden="true"></span>中文（普通话）</label>
+        </fieldset>
+        <p id="study-language-error" role="alert" hidden>Could not save this change.</p>
         <fieldset class="lexical-appearance">
           <legend>Giao diện</legend>
           <label title="Giấy ngà – Xanh mực"><input type="radio" name="lexical-theme" value="ivory" aria-label="Giấy ngà – Xanh mực" checked><span class="palette-strip" data-palette="ivory" aria-hidden="true"></span></label>
@@ -742,7 +749,7 @@
     </div>
   </div>
 
-  <script type="module" src="./js/features/interface-language.js?v=44.92.0-f85274dfdf"></script>
+  <script type="module" src="./js/features/interface-language.js?v=44.93.0-f402b0ac14"></script>
   <script id="lexicalspace-app" type="module" src="./js/main.js"></script>
 </body>
 </html>

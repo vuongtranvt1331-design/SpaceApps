@@ -36,7 +36,7 @@ test('Home opens SPACE-APP while notebook links retain all layout and icon asset
   w.close();
 });
 
-test('SPACE-APP owns both language settings and a single effects slider including legacy mute', {timeout:10000}, async t=>{
+test('SPACE-APP owns only the interface language and a single effects slider including legacy mute', {timeout:10000}, async t=>{
   const [html,effects,hub]=await Promise.all(['apps/arcade/index.html','suite/js/effects-volume.js','apps/arcade/js/arcade-2.js'].map(read));
   const {window:w}=new JSDOM(html,{runScripts:'outside-only',pretendToBeVisual:true,url:'https://example.test/SpaceApps/apps/arcade/'});
   t.after(()=>w.close());
@@ -54,7 +54,9 @@ test('SPACE-APP owns both language settings and a single effects slider includin
   });
   w.eval(hub);
   await ready;
-  assert.doesNotMatch(entry,/id="(?:interface|learning)-language"/);
+  assert.doesNotMatch(entry,/id="interface-language"/);
+  assert.match(entry,/id="learning-language"/);
+  assert.equal(find('#learning-language'),null);
   const release=JSON.parse(await read('suite/release.json'));
   assert.equal(find('[data-settings-dialog] [data-hub-version]').textContent,'v'+release.lexicalVersion);
   assert.equal(find('[data-settings-dialog] time[data-hub-date]').dateTime,release.date);
@@ -66,7 +68,6 @@ test('SPACE-APP owns both language settings and a single effects slider includin
   assert.ok(cached.has('./suite/css/volume-bar.css'));
   assert.equal(slider.value,'0');
   assert.equal(slider.disabled,false);
-  assert.equal(find('#learning-language :checked').value,'fr');
   find('#interface-language input[value=vi]').click();
   assert.equal(w.localStorage.getItem('lexical_ui_language'),'vi');
   find('#interface-language input[value=zh]').click();
@@ -74,9 +75,7 @@ test('SPACE-APP owns both language settings and a single effects slider includin
   assert.equal(find('[data-updated-label]').textContent,'更新于');
   assert.equal(slider.getAttribute('aria-label'),'音效音量');
   assert.equal(find('[data-hub-date]').dateTime,release.date);
-  assert.equal(find('#learning-language :checked').value,'fr');
-  find('#learning-language input[value=en]').click();
-  assert.equal(w.localStorage.getItem('lexical_learning_language'),'en');
+  assert.equal(w.localStorage.getItem('lexical_learning_language'),'fr');
   assert.equal(w.localStorage.getItem('lexical_ui_language'),'zh');
   for(const value of [27,0,100]){
     slider.value=value;

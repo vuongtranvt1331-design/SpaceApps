@@ -1,9 +1,10 @@
 // A page owns one study library for its lifetime, including pending async writes.
-// The hub selects the library for the next visit. Another tab cannot retarget this page.
+// Switching the library in LexicalSpace settings reloads this page.
+export const studyLanguageKey = 'lexical_learning_language';
 function readStudyLanguage() {
   if (globalThis.document?.documentElement?.dataset.suiteModule !== 'lexical') return 'en';
   try {
-    const saved = localStorage.getItem('lexical_learning_language');
+    const saved = localStorage.getItem(studyLanguageKey);
     return ['fr', 'zh'].includes(saved) ? saved : 'en';
   } catch { return 'en'; }
 }

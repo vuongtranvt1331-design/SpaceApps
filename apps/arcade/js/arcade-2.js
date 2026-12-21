@@ -3,8 +3,7 @@
       'use strict';
 
       // Keep the original Vietnamese home screen until an interface language is chosen.
-      // The study language controls the LexicalSpace library only, never the game deck.
-      const uiKey = 'lexical_ui_language', studyKey = 'lexical_learning_language';
+      const uiKey = 'lexical_ui_language';
       function preference(key) {
         try { return localStorage.getItem(key); } catch { return null; }
       }
@@ -51,7 +50,6 @@
           ['.close-settings span:last-child', 'Close', '关闭'],
           ['.theme-fieldset legend', 'Theme', '主题外观'],
           ['#interface-language legend', 'Interface language', '界面语言'],
-          ['#learning-language legend', 'Learning language · LexicalSpace', '学习语言 · LexicalSpace'],
           ['[data-hub-volume]', 'Sound effects volume', '音效音量', 'aria-label'],
           ['[data-updated-label]', 'Updated', '更新于'],
           ['[data-settings-error]', 'Could not save settings on this device.', '无法在此设备上保存设置。'],
@@ -93,19 +91,13 @@
             link.setAttribute('aria-label', text('Mở ', 'Open ', '打开 ') + tile.dataset.gameName);
           });
         }
-        const controls = [
-          ['interface-language', uiKey, 'vi'],
-          ['learning-language', studyKey, 'en']
-        ];
+        const field = document.getElementById('interface-language');
+        const radios = [...field.querySelectorAll('input')];
         const releaseDate = document.querySelector('[data-hub-date]');
         function restore() {
-          for (const [id, key, fallback] of controls) {
-            const radios = [...document.getElementById(id).querySelectorAll('input')];
-            const saved = preference(key);
-            const value = radios.some(el => el.value === saved) ? saved : fallback;
-            for (const radio of radios) radio.checked = radio.value === value;
-            if (key === uiKey) ui = value;
-          }
+          const saved = preference(uiKey);
+          ui = radios.some(el => el.value === saved) ? saved : 'vi';
+          for (const radio of radios) radio.checked = radio.value === ui;
           document.documentElement.lang = ui === 'zh' ? 'zh-Hans' : ui;
           releaseDate.textContent = new Date(releaseDate.dateTime).toLocaleDateString(ui, {
             year: 'numeric', month: ui === 'en' ? 'short' : '2-digit', day: '2-digit', timeZone: 'UTC'
@@ -113,26 +105,22 @@
           labels.forEach(render => render());
           onChange();
         }
-        for (const [id, key] of controls) {
-          const field = document.getElementById(id);
-          field.addEventListener('change', event => {
-            if (!event.target.checked) return;
-            if (savePreferences({[key]: event.target.value})) audio.playBlip();
-            restore();
-          });
-          // A click on the already-selected Vietnamese default produces no change
-          // event. Save an explicit choice so other apps can adopt it too.
-          if (key === uiKey) field.addEventListener('click', event => {
-            const radio = event.target;
-            if (radio.checked && radio.value === ui && preference(uiKey) !== ui) {
-              savePreferences({[uiKey]: ui});
-            }
-          });
-        }
+        field.addEventListener('change', event => {
+          if (!event.target.checked) return;
+          if (savePreferences({[uiKey]: event.target.value})) audio.playBlip();
+          restore();
+        });
+        // A click on the already-selected default produces no change event.
+        field.addEventListener('click', event => {
+          const radio = event.target;
+          if (radio.checked && radio.value === ui && preference(uiKey) !== ui) {
+            savePreferences({[uiKey]: ui});
+          }
+        });
         restore();
         window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
         window.addEventListener('storage', event => {
-          if (!event.key || event.key === uiKey || event.key === studyKey) restore();
+          if (!event.key || event.key === uiKey) restore();
         });
       }
 

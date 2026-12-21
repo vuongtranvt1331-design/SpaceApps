@@ -1,4 +1,4 @@
-import { chineseStudy, englishStudy, studyLanguage } from '../core/study-language.js';
+import { chineseStudy, englishStudy, studyLanguage, studyLanguageKey } from '../core/study-language.js';
 import { interfaceLanguage as ui, interfaceText as translate } from './interface-text.js';
 
 const uiLocale = ui === 'zh' ? 'zh-Hans' : ui;
@@ -9,7 +9,7 @@ document.getElementById('modal-settings').lang = uiLocale;
 // The original static DOM contains interface text only. Vocabulary is mounted by main.js afterwards.
 const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
 for (let node; (node = walker.nextNode());) {
-  if (node.parentElement.closest('script,style,svg,input,textarea')) continue;
+  if (node.parentElement.closest('script,style,svg,input,textarea,#learning-language label')) continue;
   const original = node.data.trim();
   if (original) {
     node.data = node.data.replace(original, () => translate(original));
@@ -21,6 +21,22 @@ for (const el of document.querySelectorAll('[aria-label],[title],[placeholder]')
     if (source) el.setAttribute(attr, translate(source));
   }
 }
+const libraryPicker = document.getElementById('learning-language');
+const currentLibrary = libraryPicker.querySelector('input[value="' + studyLanguage + '"]');
+currentLibrary.checked = true;
+libraryPicker.addEventListener('change', event => {
+  const radio = event.target;
+  if (!radio.checked || radio === currentLibrary) return;
+  try {
+    localStorage.setItem(studyLanguageKey, radio.value);
+  } catch {
+    currentLibrary.checked = true;
+    document.getElementById('study-language-error').hidden = false;
+    return;
+  }
+  // A library owns its database and pending writes for the full page lifetime.
+  location.reload();
+});
 if (!englishStudy) {
   const placeholders = chineseStudy ? { 'input-word':'学校、学习', 'input-phonetic':'xuéxiào', 'input-synonyms':'学习, 研习', 'input-collocations':'去学校', 'input-example':'我明天去学校。', 'input-cloze':'我明天去[ _____ ]。', 'ai-raw-words':'学校\n学习\n老师', 'import-raw-input':'学校 | trường học' } : {'input-word':'école, apprendre','input-phonetic':'/e.kɔl/','input-synonyms':'étudier, apprendre','input-collocations':'aller à l’école','input-example':'Je vais à l’école.','input-cloze':'Je vais à l’[ _____ ].','ai-raw-words':'livre\nécole\napprendre','import-raw-input':'livre | sách | n | Je lis un livre.'};
   for (const [id, value] of Object.entries(placeholders)) document.getElementById(id)?.setAttribute('placeholder', value);

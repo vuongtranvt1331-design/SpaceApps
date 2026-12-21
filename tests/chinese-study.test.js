@@ -25,6 +25,11 @@ test('Chinese study translates the settings independently, retains pinyin, and l
     assert.equal(document.documentElement.lang, 'zh-Hans');
     assert.equal(document.getElementById('input-phonetic-label').textContent, '拼音');
     assert.equal(document.getElementById('settings-heading').textContent.trim(), '设置');
+    const picker = document.querySelector('#modal-settings #learning-language');
+    assert.equal(picker.querySelector('legend').textContent, '学习语言');
+    assert.equal(picker.querySelector(':checked').value, 'zh');
+    assert.deepEqual([...picker.querySelectorAll('label')].map(el=>el.textContent), ['English','Français','中文（普通话）']);
+    assert.equal(document.getElementById('interface-language'), null);
     assert.equal(interfaceText('English → Vietnamese'), '中文 → 越南语');
     assert.equal(interfaceText('Synced'), '已同步');
     assert.equal(clozeText('我明天去学校。', '学校'), '我明天去[ _____ ]。');
@@ -85,5 +90,26 @@ test('Chinese study translates the settings independently, retains pinyin, and l
     await refresh;
     listener.stop();
     assert.equal((await storage.readUserWord('Pilot', 'zh1')).phonetic, 'xuéxiào');
+    let reloads = 0;
+    const originalLocation = globalThis.location;
+    try {
+      globalThis.location = {reload(){ reloads++; }};
+      const chooseFrench = () => picker.querySelector('input[value="fr"]').click();
+      globalThis.localStorage = {setItem(){ throw new Error('Storage unavailable'); }};
+      chooseFrench();
+      assert.equal(picker.querySelector(':checked').value,'zh');
+      assert.equal(document.getElementById('study-language-error').hidden,false);
+      assert.equal(reloads,0);
+      globalThis.localStorage = window.localStorage;
+      chooseFrench();
+      assert.equal(localStorage.getItem('lexical_learning_language'),'fr');
+      assert.equal(localStorage.getItem('lexical_ui_language'),'zh');
+      assert.equal(reloads,1);
+      assert.equal(storage.DB_NAME,'LexicalSpaceChineseDB');
+    } finally {
+      globalThis.localStorage = window.localStorage;
+      if (originalLocation === undefined) delete globalThis.location;
+      else globalThis.location = originalLocation;
+    }
   } finally { window.close(); }
 });

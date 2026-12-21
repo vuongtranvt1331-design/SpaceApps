@@ -1,4 +1,6 @@
-# SPACE-APP 44.92.0
+# SPACE-APP 44.93.0
+
+[LexicalSpace · Ngôn ngữ học trong Cài đặt](docs/architecture-delta-44.93.0.md)
 
 [Thanh âm lượng trong SPACE-APP và Dictation Practice](docs/architecture-delta-44.92.0.md)
 

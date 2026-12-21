@@ -61,7 +61,6 @@ html[data-arcade-theme="pocket"], html[data-arcade-theme="ivory"] { --hub-on-pla
   background:url("../../../assets/icons/language-flags.png") no-repeat left center / 300% 100%;
 }
 .flag-tile[data-flag="vi"] { background-position-x:50%; }
-.flag-tile[data-flag="fr"] { background-position-x:100%; }
 .flag-tile[data-flag="zh"] { background:#de2910 url("../../../assets/icons/language-flag-zh.png") no-repeat left center / contain; }
 .language-flags label:has(:checked) { color:var(--hub-ink); font-weight:800; }
 .language-flags input:checked + .flag-tile { box-shadow:inset 0 0 0 2px var(--hub-ink); }
