@@ -11,7 +11,7 @@
   const menu = exitOnly ? null : cue('menu-select.mp3'), exit = cue('menu-exit.mp3');
   const toggles = '[data-word-sound], [data-sky-sound], #soundToggleBtn';
   const exits = 'a[data-menu-hub], a[data-suite-return]';
-  const gameInputs = '#answers,[data-chess-board],#studentGrid,#opponentGrid,#inGameSkillBtn,main[data-quiet-exercise][data-scene="exercise"]';
+  const gameInputs = '#answers,[data-chess-board],#studentGrid,#opponentGrid,#inGameSkillBtn,main[data-quiet-exercise][data-scene="exercise"],[data-starts-audio]';
   let leaving = false;
   function handle(event) {
     if (!event.isTrusted || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;

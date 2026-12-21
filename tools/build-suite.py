@@ -31,7 +31,7 @@ def build():
         'apps/family/family.css', 'apps/family/family.js', 'apps/family/timeline.css', 'apps/family/progress.css',
         'apps/tools/tools.css', 'apps/tools/picker.js', 'apps/tools/stage.js', 'apps/tools/tools.js',
         'apps/tools/revolver.js', 'apps/tools/race.js', 'apps/tools/effects.js',
-        'apps/quick-ears/history.js', 'apps/quick-ears/practice.js', 'apps/arcade/js/arcade-2.js', 'apps/arcade/js/space-chase.js', 'apps/arcade/css/arcade-1.css', 'apps/arcade/css/action-frames.css',
+        'apps/quick-ears/practice.css', 'apps/quick-ears/i18n.js', 'apps/quick-ears/history.js', 'apps/quick-ears/practice.js', 'apps/arcade/js/arcade-2.js', 'apps/arcade/js/space-chase.js', 'apps/arcade/css/arcade-1.css', 'apps/arcade/css/action-frames.css',
         'apps/space-dominators/studio-intro.css', 'apps/space-dominators/station.css', 'apps/space-dominators/station.js', 'apps/space-dominators/flight-ranks.js',
         'apps/space-dominators/art.js', 'apps/space-dominators/inspecting-dock.js', 'apps/space-dominators/capital-art.js', 'apps/space-dominators/background.js', 'apps/space-dominators/game.js', 'apps/space-dominators/coop-room.js',
         'apps/space-dominators/coop-lobby.js', 'apps/space-dominators/boss-campaign.js',

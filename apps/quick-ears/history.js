@@ -5,6 +5,7 @@
 (function() {
   'use strict';
 
+  const {t, language} = window.DictationUI;
   const STORAGE_PREFIX = 'qe_run_';
 
   function resolveProfile() {
@@ -173,9 +174,9 @@
   }
 
   function getStatusLabel(status) {
-    if (status === 'completed') return '✓ Completed';
-    if (status === 'in_progress') return '⏸️ In progress';
-    return '✕ Not started';
+    if (status === 'completed') return '✓ '+t(t('Completed'));
+    if (status === 'in_progress') return '⏸️ '+t(t('In progress'));
+    return '✕ '+t('Not started');
   }
 
   function renderHistoryView(selectedProfile, openLesson) {
@@ -185,7 +186,7 @@
     if (profileSelect) {
       const allProfiles = getAllProfiles();
       profileSelect.replaceChildren(...allProfiles.map(p => {
-        const text = p === active ? `${p} (current)` : p;
+        const text = p === active ? `${p} (${t('current')})` : p;
         return new Option(text, p, false, p === profileToFilter);
       }));
     }
@@ -219,7 +220,7 @@
       const total = run.total || 0;
       const isCompleted = run.completed || (total > 0 && answered >= total);
       statusTag.className = 'history-tag ' + (isCompleted ? 'tag-completed' : 'tag-progress');
-      statusTag.textContent = isCompleted ? 'Completed' : 'In progress';
+      statusTag.textContent = isCompleted ? t('Completed') : t('In progress');
 
       if (profileToFilter === active && openLesson) {
         const open = document.createElement('button');
@@ -233,10 +234,10 @@
       meta.className = 'history-item-meta';
 
       const d = run.updated || run.start ? new Date(run.updated || run.start) : null;
-      const dateStr = d && !isNaN(d) ? d.toLocaleDateString(undefined, {
+      const dateStr = d && !isNaN(d) ? d.toLocaleDateString(language, {
         month: 'short', day: 'numeric', year: 'numeric',
         hour: '2-digit', minute: '2-digit'
-      }) : 'Recent';
+      }) : t('Recent');
 
       const firstCount = run.first || 0;
       const repCount = run.replayed || 0;
@@ -246,9 +247,9 @@
       const skipPct = total > 0 ? Math.round((skipCount / total) * 100) : 0;
       const remPct = Math.max(0, 100 - firstPct - repPct - skipPct);
 
-      const successLabel = run.grading === 'three-tries' ? 'Within 3 tries' : run.grading === 'mixed' ? 'Counted correct' : 'First-try';
-      const reviewLabel = run.grading === 'three-tries' ? 'After 3 tries' : run.grading === 'mixed' ? 'Needed practice' : 'Replayed or corrected';
-      const progressText = `Progress: ${answered}/${total} sentences · ${successLabel}: ${firstCount}/${total} (${firstPct}%)`;
+      const successLabel = run.grading === 'three-tries' ? t('Within 3 tries') : run.grading === 'mixed' ? t('Counted correct') : t('First-try');
+      const reviewLabel = run.grading === 'three-tries' ? t('After 3 tries') : run.grading === 'mixed' ? t('Needed practice') : t('Replayed or corrected');
+      const progressText = `${t('Progress')}: ${answered}/${total} · ${successLabel}: ${firstCount}/${total} (${firstPct}%)`;
       const dateSpan = document.createElement('span');
       dateSpan.textContent = dateStr;
       const countsSpan = document.createElement('span');
@@ -258,7 +259,7 @@
 
       const bar = document.createElement('div');
       bar.className = 'history-bar';
-      const accessibleSummary = `${successLabel}: ${firstCount}, ${reviewLabel}: ${repCount}, Skipped: ${skipCount}, Remaining: ${Math.max(0, total - answered)}`;
+      const accessibleSummary = `${successLabel}: ${firstCount}, ${reviewLabel}: ${repCount}, ${t('Skipped')}: ${skipCount}, ${t('Remaining')}: ${Math.max(0, total - answered)}`;
       bar.setAttribute('role', 'progressbar');
       bar.setAttribute('aria-label', `${cleanLessonTitle(run.title)}: ${accessibleSummary}`);
 
@@ -270,23 +271,23 @@
       const segYellow = document.createElement('div');
       segYellow.className = 'bar-seg seg-replayed';
       segYellow.style.width = repPct + '%';
-      segYellow.title = `Corrected/${reviewLabel}: ${repCount}`;
+      segYellow.title = `${reviewLabel}: ${repCount}`;
 
       const segRed = document.createElement('div');
       segRed.className = 'bar-seg seg-skipped';
       segRed.style.width = skipPct + '%';
-      segRed.title = `Skipped: ${skipCount}`;
+      segRed.title = `${t('Skipped')}: ${skipCount}`;
 
       const segGray = document.createElement('div');
       segGray.className = 'bar-seg seg-remaining';
       segGray.style.width = remPct + '%';
-      segGray.title = `Remaining: ${Math.max(0, total - answered)}`;
+      segGray.title = `${t('Remaining')}: ${Math.max(0, total - answered)}`;
 
       bar.append(segGreen, segYellow, segRed, segGray);
 
       const breakdown = document.createElement('div');
       breakdown.className = 'history-breakdown';
-      breakdown.textContent = `🟢 ${successLabel}: ${firstCount} · 🟡 ${reviewLabel}: ${repCount} · 🔴 Skipped: ${skipCount} · Remaining: ${total - answered}`;
+      breakdown.textContent = `🟢 ${successLabel}: ${firstCount} · 🟡 ${reviewLabel}: ${repCount} · 🔴 ${t('Skipped')}: ${skipCount} · ${t('Remaining')}: ${total - answered}`;
 
       card.append(header, meta, bar, breakdown);
       listContainer.append(card);

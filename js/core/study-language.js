@@ -1,5 +1,5 @@
 // A page owns one study library for its lifetime, including pending async writes.
-// Settings switches libraries by reloading. Another tab cannot retarget this page.
+// The hub selects the library for the next visit. Another tab cannot retarget this page.
 function readStudyLanguage() {
   if (globalThis.document?.documentElement?.dataset.suiteModule !== 'lexical') return 'en';
   try {

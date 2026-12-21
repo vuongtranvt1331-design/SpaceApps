@@ -13,13 +13,89 @@ async function open(storage = {}, profile = 'A') {
   const w = dom.window;
   Object.entries(storage).forEach(([k,v])=>w.localStorage.setItem(k,v));
   w.sessionStorage.setItem('ls_active_profile',profile);
+  const plays = [];
   w.HTMLMediaElement.prototype.pause = () => {};
+  w.HTMLMediaElement.prototype.play = async function() { plays.push(this.src); };
   w.fetch = async url => ({ok:true,json:async()=>url==='./lessons.json' ? [item] :
     url.endsWith('available.json') ? [item.slug] : url.includes('translated.net') ? {responseStatus:500} : rows});
-  w.eval(file('history.js'));w.eval(file('practice.js'));
+  w.eval(file('i18n.js'));w.eval(file('history.js'));w.eval(file('practice.js'));
   await new Promise(r=>setTimeout(r,0));
-  return {dom,w,el:id=>w.document.getElementById(id)};
+  return {dom,w,plays,el:id=>w.document.getElementById(id)};
 }
+
+const settle = () => new Promise(resolve => setTimeout(resolve,0));
+async function practice(storage, resume=false) {
+  const app = await open(storage);
+  app.el('open-picker').click();
+  app.el(resume ? 'continue-lesson' : 'start').click();
+  await settle();
+  return app;
+}
+
+test('autoplay and Enter operate on one sentence; a solved draft cannot be skipped after reopening', async t=>{
+  const app=await practice({lexical_ui_language:'vi'});
+  t.after(()=>app.w.close());
+  const {w, el, plays}=app, answer=el('answer');
+  const enter=init=>answer.dispatchEvent(new w.KeyboardEvent('keydown',{bubbles:true,cancelable:true,key:'Enter',...init}));
+  assert.equal(w.document.activeElement,answer);
+  assert.deepEqual(plays,[rows[0].audio]);
+  assert.equal(el('position').textContent,'Câu 1 / 21');
+  assert.equal(el('skip').hidden,false);
+  answer.value=rows[0].answer;
+  enter({isComposing:true});
+  enter({repeat:true});
+  assert.equal(el('next').hidden,true);
+  enter();
+  assert.equal(el('next').hidden,false);
+  assert.equal(w.document.activeElement,el('next'));
+  assert.ok(el('skip').hidden && el('skip').disabled);
+  assert.ok(w.document.querySelector('form [type=submit]').hidden);
+  el('skip').onclick();
+  assert.equal(plays.length,1);
+  const restored=await practice({...w.localStorage},true);
+  t.after(()=>restored.w.close());
+  assert.ok(restored.el('skip').hidden && restored.el('skip').disabled);
+  assert.equal(restored.el('next').hidden,false);
+  assert.equal(restored.plays.length,0);
+  restored.el('replay').click();
+  restored.el('next').click();
+  restored.el('next').onclick();
+  assert.deepEqual(restored.plays,[rows[0].audio,rows[1].audio]);
+  assert.equal(restored.el('sentence-progress').value,2);
+  assert.equal(restored.w.document.activeElement,restored.el('answer'));
+  assert.equal(restored.el('skip').hidden,false);
+  restored.el('skip').click();
+  assert.equal(restored.plays.at(-1),rows[2].audio);
+});
+
+test('replay recovers blocked autoplay, stale rejections do not overwrite the next prompt', async t=>{
+  const {w,el}=await open({lexical_ui_language:'zh',arcade_sound_muted:'true'});
+  t.after(()=>w.close());
+  const audio=w.document.querySelector('audio');
+  let rejectOld;
+  audio.play=()=>new Promise((_,reject)=>{rejectOld=reject;});
+  el('open-picker').click();el('start').click();await settle();
+  assert.equal(audio.volume,1);
+  assert.equal(audio.muted,false);
+  audio.play=async()=>{};
+  el('skip').click();
+  rejectOld(new Error('stale'));await settle();
+  assert.equal(el('status').textContent,'');
+  audio.play=async()=>{throw new w.DOMException('blocked','NotAllowedError');};
+  el('skip').click();await settle();
+  assert.match(el('status').textContent,/重听/);
+  audio.play=async()=>{};
+  el('replay').click();
+  assert.equal(el('status').textContent,'');
+  for (const level of [0,36,100]) {
+    el('volume').value=level;
+    el('volume').dispatchEvent(new w.Event('input',{bubbles:true}));
+    assert.equal(audio.muted,level===0);
+    assert.equal(audio.volume,level/100);
+    assert.equal(JSON.parse(w.localStorage.getItem('quick_ears_settings')).volume,level);
+    assert.equal(w.localStorage.getItem('arcade_sound_muted'),'true');
+  }
+});
 test('draft, attempts, block recap and final result survive navigation under the right profile',async()=>{
   let app=await open();
   const click=id=>app.el(id).click();

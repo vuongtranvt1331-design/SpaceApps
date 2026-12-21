@@ -2,19 +2,148 @@
     (function () {
       'use strict';
 
+      // Keep the original Vietnamese home screen until an interface language is chosen.
+      // The study language controls the LexicalSpace library only, never the game deck.
+      const uiKey = 'lexical_ui_language', studyKey = 'lexical_learning_language';
+      function preference(key) {
+        try { return localStorage.getItem(key); } catch { return null; }
+      }
+      function savePreferences(values) {
+        const error = document.querySelector('[data-settings-error]');
+        try {
+          for (const [key, value] of Object.entries(values)) localStorage.setItem(key, value);
+          error.hidden = true;
+          return true;
+        } catch {
+          error.hidden = false;
+          return false;
+        }
+      }
+      let ui = 'vi';
+      const text = (vi, en, zh) => ui === 'en' ? en : ui === 'zh' ? zh : vi;
+      function languageControls(onChange) {
+        // Capture only built-in captions, never usernames, vocabulary or custom topic names.
+        const labels = [
+          ['title', 'SPACE-APP · Apps', 'SPACE-APP · 应用'],
+          ['.hub-header', 'Student profile', '学习档案', 'aria-label'],
+          ['#headerProfile', 'SPACE-APP profile', 'SPACE-APP 个人档案', 'aria-label'],
+          ['.word-ready small', 'words', '词汇'],
+          ['.vocabulary-bar', 'Choose a game deck', '选择游戏词库', 'aria-label'],
+          ['label[for="arcadeVocabModeSelect"]', 'Vocabulary', '词汇'],
+          ['#arcadeVocabModeSelect [value="full"]', 'All words', '所有单词'],
+          ['#arcadeVocabModeSelect [value="topic"]', 'By topic', '按主题'],
+          ['label[for="arcadeTopicSelect"]', 'Topic', '主题'],
+          ['#modeWarningMsg', 'Choose a topic before playing.', '请先选择主题。'],
+          ['.game-library', 'App library', '应用库', 'aria-label'],
+          ['[data-game-carousel]', 'Use the arrow keys or swipe to choose an app', '按左右方向键或滑动选择应用', 'aria-label'],
+          ['.system-dock', 'Controls', '控制栏', 'aria-label'],
+          ['[data-game-previous]', 'Previous app', '上一个应用', 'aria-label'],
+          ['[data-game-next]', 'Next app', '下一个应用', 'aria-label'],
+          ['#profileButton', 'Switch profile', '切换档案', 'aria-label'],
+          ['#profileButton .dock-label', 'Profile', '档案'],
+          ['[data-open-settings]', 'Open settings', '打开设置', 'aria-label'],
+          ['[data-open-settings] .dock-label', 'Settings', '设置'],
+          ['.keyboard-hint span:first-child', '← → to select · Enter to open', '← → 选择 · 回车打开'],
+          ['.keyboard-hint span:last-child', 'Swipe to select · Tap to open', '滑动选择 · 轻触打开'],
+          ['[data-settings-dialog]', 'SPACE-APP settings', 'SPACE-APP 设置', 'aria-label'],
+          ['.settings-heading h2', 'Settings', '设置'],
+          ['.close-settings', 'Close settings', '关闭设置', 'aria-label'],
+          ['.close-settings span:last-child', 'Close', '关闭'],
+          ['.theme-fieldset legend', 'Theme', '主题外观'],
+          ['#interface-language legend', 'Interface language', '界面语言'],
+          ['#learning-language legend', 'Learning language · LexicalSpace', '学习语言 · LexicalSpace'],
+          ['#effects-label', 'Sound effects volume', '音效音量'],
+          ['[data-settings-error]', 'Could not save settings on this device.', '无法在此设备上保存设置。'],
+          ['.settings-done', 'Done', '完成'],
+          ['label[for="hubName"]', 'Username', '用户名'],
+          ['#hubName', 'Enter your username', '请输入用户名', 'placeholder'],
+          ['.profile-guest', 'Continue as a guest', '以访客身份继续'],
+          ['#hubSignOut', 'Sign out', '退出登录'],
+          ['#hubCancel', 'Cancel', '取消']
+        ].map(([selector, en, zh, attr]) => {
+          const el = document.querySelector(selector);
+          const vi = attr ? el.getAttribute(attr) : el.textContent;
+          return () => {
+            if (attr) el.setAttribute(attr, text(vi, en, zh));
+            else el.textContent = text(vi, en, zh);
+          };
+        });
+        const descriptions = {
+          lexicalspace: ['Learn and review words in your notebook.', '学习和复习生词本中的单词。'],
+          companion: ['Choose chapters and take practice tests.', '按学科选择章节并模拟考试。'],
+          'vocab-test': ['Take a test from your teacher.', '完成老师布置的测试。'],
+          tools: ['Pick a student at random.', '随机点名。'],
+          family: ['Track your child’s lessons and progress.', '查看孩子的每节课和学习进度。'],
+          grammar: ['Practise grammar by topic.', '按主题练习语法。'],
+          'quick-ears': ['Listen and type one sentence at a time.', '逐句听写。'],
+          'word-battles': ['Challenge friends to a word game or chess.', '挑战词汇对战或国际象棋。'],
+          sky: ['Fly a plane and review words.', '驾驶飞机，复习单词。'],
+          space: ['Team up to explore space on desktop.', '在电脑上组队探索太空。'],
+          poker: ['Match synonyms to win poker chips.', '匹配近义词，赢取筹码。']
+        };
+        for (const tile of document.querySelectorAll('[data-game-tile]')) {
+          const link = tile.querySelector('[data-game-launch]');
+          const translated = descriptions[link?.dataset.loaderGame];
+          const vi = tile.dataset.gameDescription;
+          if (!translated) continue;
+          labels.push(() => {
+            tile.dataset.gameDescription = text(vi, ...translated);
+            tile.querySelector('.game-caption span').textContent = tile.dataset.gameDescription;
+            link.setAttribute('aria-label', text('Mở ', 'Open ', '打开 ') + tile.dataset.gameName);
+          });
+        }
+        const controls = [
+          ['interface-language', uiKey, 'vi'],
+          ['learning-language', studyKey, 'en']
+        ];
+        function restore() {
+          for (const [id, key, fallback] of controls) {
+            const radios = [...document.getElementById(id).querySelectorAll('input')];
+            const saved = preference(key);
+            const value = radios.some(el => el.value === saved) ? saved : fallback;
+            for (const radio of radios) radio.checked = radio.value === value;
+            if (key === uiKey) ui = value;
+          }
+          document.documentElement.lang = ui === 'zh' ? 'zh-Hans' : ui;
+          labels.forEach(render => render());
+          onChange();
+        }
+        for (const [id, key] of controls) {
+          const field = document.getElementById(id);
+          field.addEventListener('change', event => {
+            if (!event.target.checked) return;
+            if (savePreferences({[key]: event.target.value})) audio.playBlip();
+            restore();
+          });
+          // A click on the already-selected Vietnamese default produces no change
+          // event. Save an explicit choice so other apps can adopt it too.
+          if (key === uiKey) field.addEventListener('click', event => {
+            const radio = event.target;
+            if (radio.checked && radio.value === ui && preference(uiKey) !== ui) {
+              savePreferences({[uiKey]: ui});
+            }
+          });
+        }
+        restore();
+        window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+        window.addEventListener('storage', event => {
+          if (!event.key || event.key === uiKey || event.key === studyKey) restore();
+        });
+      }
+
       // =========================================================================
       // 1. 8-BIT RETRO SOUND SYNTHESIZER (Pure Web Audio API)
       // =========================================================================
       class RetroAudioEngine {
         constructor() {
           this.ctx = null;
-          this.muted = false;
-          this.volume = 0.5;
-          try {
-            this.muted = localStorage.getItem('arcade_sound_muted') === 'true';
-            const saved = localStorage.getItem('arcade_sound_volume');
-            if (saved !== null && /^(100|[1-9]?\d)$/.test(saved)) this.volume = Number(saved) / 100;
-          } catch { /* Settings still work for this visit. */ }
+          this.restoreVolume();
+        }
+        get muted() { return this.volume === 0; }
+        restoreVolume() {
+          const saved = preference('arcade_sound_volume');
+          this.volume = preference('arcade_sound_muted') === 'true' ? 0 :
+            /^(100|[1-9]?\d)$/.test(saved) ? Number(saved) / 100 : 1;
         }
 
         init() {
@@ -120,9 +249,7 @@
         const summary = document.querySelector('[data-selection-summary]');
         const dialog = document.querySelector('[data-settings-dialog]');
         const settingsButton = document.querySelector('[data-open-settings]');
-        const soundButton = document.getElementById('btnSoundToggle');
         const soundIcon = document.getElementById('soundIcon');
-        const soundState = document.querySelector('[data-sound-state]');
         const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
         const switchInterval = 300;
         let nextSwitchAt = 0;
@@ -134,27 +261,16 @@
         const soundClips = [...document.querySelectorAll('audio')];
         function renderSound() {
           const enabled = !audio.muted;
-          volumeSlider.disabled = !enabled;
           volumeSlider.value = Math.round(audio.volume * 100);
           volumeValue.textContent = volumeSlider.value + '%';
+          volumeSlider.style.setProperty('--level', volumeValue.textContent);
           volumeSlider.setAttribute('aria-valuetext', volumeValue.textContent);
           for (const clip of soundClips) {
             clip.volume = SpaceEffects.gain(audio.volume) * (clip === switchSound ? 0.5 : 1.0);
-            clip.muted = !enabled || audio.volume === 0;
+            clip.muted = !enabled;
           }
           soundIcon.classList.toggle('icon-sound-on', enabled);
           soundIcon.classList.toggle('icon-sound-off', !enabled);
-          soundState.textContent = enabled ? 'Bật' : 'Tắt';
-          soundButton.setAttribute('aria-pressed', String(enabled));
-          soundButton.setAttribute('aria-label', enabled ? 'Tắt hiệu ứng âm thanh' : 'Bật hiệu ứng âm thanh');
-          soundButton.title = soundButton.getAttribute('aria-label');
-        }
-        function setSound(enabled) {
-          audio.muted = !enabled;
-          try { localStorage.setItem('arcade_sound_muted', String(audio.muted)); } catch {}
-          if (!enabled) { switchSound.pause(); unavailableSound.pause(); }
-          renderSound();
-          if (enabled) audio.playBlip();
         }
         // Position is measured in cards, so crossing the last index has no seam.
         let position = selected, destination = selected, frame = 0, layoutCenter, pitch = 1;
@@ -199,7 +315,7 @@
           topicSelect.disabled = !enabled || vocabModeSelect.value !== 'topic';
           if (topicSelect.disabled) modeWarningMsg.hidden = true;
           if (enabled || !ready) deckBar.removeAttribute('title');
-          else deckBar.title = 'Ứng dụng này không dùng bộ từ vựng.';
+          else deckBar.title = text('Ứng dụng này không dùng bộ từ vựng.', 'This app does not use a vocabulary deck.', '此应用不使用词库。');
         }
         function renderSelection() {
           const tile = tiles[selected];
@@ -215,16 +331,18 @@
           const currentLink = tile.querySelector('[data-game-launch]');
           const playable = !!currentLink;
           updateDeckControls();
-          counter.textContent = 'Ứng dụng ' + (selected + 1) + ' / ' + tiles.length;
+          counter.textContent = text('Ứng dụng ', 'App ', '应用 ') + (selected + 1) + ' / ' + tiles.length;
           const preview = tile.hasAttribute('data-space-chase');
           play.disabled = !ready && !preview;
           const icon = play.querySelector('.pixel-icon');
           icon.classList.toggle('icon-lock', !playable);
           icon.classList.toggle('icon-play', playable);
           play.toggleAttribute('data-coming-soon', !playable);
-          playLabel.textContent = preview ? 'Xem thử' : playable ? (usesDeck(currentLink) ? 'Chơi' : 'Mở') : 'Sắp có';
+          playLabel.textContent = preview ? text('Xem thử', 'Preview', '预览') :
+            !playable ? text('Sắp có', 'Soon', '敬请期待') :
+            usesDeck(currentLink) ? text('Chơi', 'Play', '开始') : text('Mở', 'Open', '打开');
           play.setAttribute('aria-label', playLabel.textContent + ' ' + tile.dataset.gameName);
-          summary.textContent = 'Đang chọn ' + tile.dataset.gameName + '. ' + tile.dataset.gameDescription;
+          summary.textContent = text('Đang chọn ', 'Selected ', '已选择 ') + tile.dataset.gameName + '. ' + tile.dataset.gameDescription;
         }
         function triggerTileLift(tile) {
           const cover = tile?.querySelector('.game-cover');
@@ -284,15 +402,21 @@
           unavailableSound.play().catch(() => {});
         }
 
-        volumeSlider.addEventListener('input', () => {
+        function setVolume() {
           audio.volume = Number(volumeSlider.value) / 100;
           renderSound();
-        });
+          savePreferences({arcade_sound_volume: volumeSlider.value, arcade_sound_muted: String(audio.muted)});
+        }
+        volumeSlider.addEventListener('input', setVolume);
         volumeSlider.addEventListener('change', () => {
-          try { localStorage.setItem('arcade_sound_volume', volumeSlider.value); } catch {}
+          if (Number(volumeSlider.value) !== Math.round(audio.volume * 100)) setVolume();
           audio.playBlip();
         });
-        soundButton.addEventListener('click', () => setSound(audio.muted));
+        function restoreSound() { audio.restoreVolume(); renderSound(); }
+        window.addEventListener('pageshow', event => { if (event.persisted) restoreSound(); });
+        window.addEventListener('storage', event => {
+          if (!event.key || event.key === 'arcade_sound_volume' || event.key === 'arcade_sound_muted') restoreSound();
+        });
         renderSound();
         settingsButton.addEventListener('click', () => { dialog.showModal(); audio.playBlip(); });
         document.querySelectorAll('[data-close-settings]').forEach(button => button.addEventListener('click', () => dialog.close()));
@@ -398,6 +522,7 @@
         renderSelection();
         return {
           updateDeckControls,
+          refreshLanguage() { renderSelection(); refreshLayout(); },
           setReady() { ready = true; renderSelection(); },
           showDeckFor(button) {
             const index = tiles.indexOf(button.closest('[data-game-tile]'));
@@ -412,7 +537,7 @@
 
       window.addEventListener('DOMContentLoaded', async () => {
         const profile = SpaceSuite.profile();
-        const activeUser = profile && profile!=='Guest' ? profile : 'Khách';
+        const signedIn = profile && profile !== 'Guest';
         const domName = document.getElementById('playerName');
         const domAvatar = document.getElementById('playerAvatar');
         const domWordCount = document.getElementById('playerWordCount');
@@ -420,10 +545,35 @@
         const topicSelect = document.getElementById('arcadeTopicSelect');
         const modeWarningMsg = document.getElementById('modeWarningMsg');
         const hub = createHubControls(vocabModeSelect, topicSelect, modeWarningMsg);
-        domName.textContent = activeUser;
-        domAvatar.textContent = (activeUser.charAt(0) || 'G').toUpperCase();
+        const profileDialog = document.getElementById('profileDialog');
+        const hubName = document.getElementById('hubName');
+        const profileForm = document.getElementById('profileForm');
+        let wordData;
+        function renderTopics() {
+          topicSelect.options[0].textContent = vocabModeSelect.value === 'full' ?
+            text('Tất cả chủ đề', 'All topics', '所有主题') : text('Chọn chủ đề', 'Choose a topic', '选择主题');
+          wordData?.sortedTopics.forEach((topic, i) => {
+            const count = wordData.topicMap.get(topic);
+            topicSelect.options[i + 1].textContent = topic + ' (' + count + text(' từ', count === 1 ? ' word' : ' words', ' 个单词') + ')';
+          });
+        }
+        languageControls(() => {
+          const activeUser = signedIn ? profile : text('Khách', 'Guest', '访客');
+          domName.textContent = activeUser;
+          domAvatar.textContent = (activeUser.charAt(0) || 'G').toUpperCase();
+          const signIn = text('Đăng nhập', 'Sign in', '登录');
+          document.getElementById('profileTitle').textContent = signedIn ? text('Đổi hồ sơ', 'Switch profile', '切换档案') : signIn;
+          document.getElementById('profileHint').textContent = signedIn ?
+            text('Bạn đang dùng hồ sơ '+profile+'. Nhập tên khác để chuyển hồ sơ.',
+              'Current profile: '+profile+'. Enter another name to switch.', '当前档案为 '+profile+'。输入其他用户名即可切换。') :
+            text('Dùng tên đăng nhập LexicalSpace để tiếp tục học trên SPACE-APP.',
+              'Use your LexicalSpace username to continue learning on SPACE-APP.', '使用 LexicalSpace 用户名在 SPACE-APP 继续学习。');
+          profileForm.querySelector('.profile-go').textContent = signedIn ? text('Mở hồ sơ', 'Open profile', '打开档案') : signIn;
+          renderTopics();
+          hub.refreshLanguage();
+        });
 
-        const wordData = await queryIndexedDBWordData(profile);
+        wordData = await queryIndexedDBWordData(profile);
         domWordCount.textContent = String(wordData.totalCount);
         const urlParams = new URLSearchParams(window.location.search);
         let selectedMode = (urlParams.get('mode') || sessionStorage.getItem('arcade_vocab_mode') || 'full').trim().toLowerCase();
@@ -433,11 +583,9 @@
         }
         vocabModeSelect.value = selectedMode;
         let selectedTopic = (urlParams.get('topic') || sessionStorage.getItem('arcade_selected_topic') || '').trim();
-        topicSelect.replaceChildren(new Option('Chọn chủ đề', ''));
-        wordData.sortedTopics.forEach(topic => {
-          const count = wordData.topicMap.get(topic) || 0;
-          topicSelect.appendChild(new Option(`${topic} (${count} từ)`, topic));
-        });
+        topicSelect.replaceChildren(new Option('', ''));
+        wordData.sortedTopics.forEach(topic => topicSelect.appendChild(new Option('', topic)));
+        renderTopics();
         // Restore the canonical option text after the existing case-insensitive lookup.
         selectedTopic = wordData.sortedTopics.find(topic => topic.toLowerCase() === selectedTopic.toLowerCase()) || '';
         topicSelect.value = selectedTopic;
@@ -453,7 +601,8 @@
           }
           modeWarningMsg.hidden = true;
           hub.updateDeckControls();
-          topicSelect.options[0].textContent = mode === 'full' ? 'Tất cả chủ đề' : 'Chọn chủ đề';
+          topicSelect.options[0].textContent = mode === 'full' ?
+            text('Tất cả chủ đề', 'All topics', '所有主题') : text('Chọn chủ đề', 'Choose a topic', '选择主题');
           topicSelect.value = mode === 'topic' ? topic : '';
         }
         updateGameLinks(selectedMode, selectedTopic);
@@ -535,20 +684,11 @@
             launchGame(button);
           });
         });
-        const profileDialog = document.getElementById('profileDialog');
-        const hubName = document.getElementById('hubName');
-        const signedIn=profile && profile!=='Guest';
-        const profileForm=document.getElementById('profileForm');
         const showProfile=()=>{
           if(profileDialog.open)return;
           profileDialog.returnValue='';
           hubName.setCustomValidity('');
           hubName.value=signedIn?profile:'';
-          document.getElementById('profileTitle').textContent=signedIn?'Đổi hồ sơ':'Đăng nhập';
-          document.getElementById('profileHint').textContent=signedIn?
-            'Bạn đang dùng hồ sơ '+profile+'. Nhập tên khác để chuyển hồ sơ.':
-            'Dùng tên đăng nhập LexicalSpace để tiếp tục học trên SPACE-APP.';
-          profileForm.querySelector('.profile-go').textContent=signedIn?'Mở hồ sơ':'Đăng nhập';
           document.getElementById('hubCancel').hidden=!profile;
           document.getElementById('hubSignOut').hidden=!signedIn;
           profileDialog.showModal();
@@ -560,7 +700,7 @@
         profileForm.onsubmit=e=>{
           if(e.submitter?.value==='save' && !hubName.value.trim()){
             e.preventDefault();
-            hubName.setCustomValidity('Hãy nhập tên đăng nhập của bạn.');
+            hubName.setCustomValidity(text('Hãy nhập tên đăng nhập của bạn.', 'Enter your username.', '请输入用户名。'));
             hubName.reportValidity();
           }
         };

@@ -1,6 +1,8 @@
 const $ = selector => document.querySelector(selector);
 const topic = $('#topic'), lesson = $('#lesson'), player = $('audio'), input = $('#answer'), result = $('#result');
 const panel = $('#panel');
+const main = $('main'), check = $('form [type=submit]'), skip = $('#skip'), next = $('#next');
+const {t, language} = window.DictationUI;
 const names = {'ielts-listening':'IELTS Listening','english-conversations':'English Conversations','short-stories':'Short Stories','toefl-listening':'TOEFL Listening',numbers:'Numbers','spelling-names':'Spelling Names'};
 const localPreview = ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
 let packedLessons = new Set();
@@ -20,7 +22,7 @@ function saveProgress(final = false) {
     draft:scene==='exercise' ? input.value : '',
     records:records.slice(0,index+1).map(r=>[r.attempts,
       Number(r.correct)+2*Number(r.first)+4*Number(r.skipped)+8*Number(r.heard)+16*Number(r.repeated)+32*Number(r.ended)])};
-  if (!historyStore.tracker.save(records,checkpoint,carry)) $('#status').textContent='Could not save progress. Check storage or reopen the latest saved run.';
+  if (!historyStore.tracker.save(records,checkpoint,carry)) $('#status').textContent=t('Could not save progress. Check storage or reopen the latest saved run.');
 }
 function flushProgress() {
   if(scene==='exercise' || (scene==='summary' && index<parts.length)) saveProgress();
@@ -61,12 +63,11 @@ function restoreProgress(run) {
     ['correct','first','skipped','heard','repeated','ended'].forEach((name,bit)=>{r[name]=Boolean(flags&(1<<bit));});
   });
   if(c.stage==='summary'){renderSummary(false);return true;}
-  show('exercise');showPart();input.value=c.draft;
-  if(records[index].correct){input.readOnly=true;result.textContent='Correct!';$('#next').hidden=false;translatePart();}
+  show('exercise');showPart(c.draft);
   return true;
 }
 
-let volume = 50;
+let volume = 100;
 let fullAnswer = false;
 try {
   const saved = JSON.parse(localStorage.getItem('quick_ears_settings'));
@@ -77,8 +78,10 @@ function applySettings() {
   $('#full-answer').checked = fullAnswer;
   $('#volume').value = volume;
   player.volume = $('#volume').valueAsNumber / 100;
+  player.muted = volume === 0;
+  $('label[for="volume"]').dataset.commonGameIcon = volume === 0 ? 'sound-off' : 'sound-on';
   $('#level').textContent = $('#volume').value + '%';
-
+  $('#volume').setAttribute('aria-valuetext', $('#level').textContent);
 }
 $('#preferences').oninput = () => {
   volume = $('#volume').valueAsNumber;
@@ -92,14 +95,26 @@ function show(sceneName) {
   for (const id of ['menu','picker','exercise','summary','history']) ($('#'+id) && ($('#'+id).hidden = scene !== id));
   $('#pause').hidden = scene !== 'exercise'; $('main').dataset.scene = scene;
 }
+let resumeAudio = false;
 function openPanel() {
-  player.pause();
+  const inLesson = scene === 'exercise';
+  $('#back-menu').hidden = !inLesson;
+  $('#resume').textContent = t(inLesson ? 'Continue' : 'Done');
+  $('#resume').dataset.commonGameIcon = inLesson ? 'play' : 'check';
+  resumeAudio = inLesson && !player.paused && !player.ended;
+  stopAudio();
   if (!panel.open) panel.showModal();
 }
 $('#menu-settings').onclick = $('#pause').onclick = openPanel;
 $('#resume').onclick = () => panel.close();
+panel.addEventListener('close', () => {
+  if (scene !== 'exercise' || panel.open) return;
+  if (resumeAudio) playAudio();
+  resumeAudio = false;
+  focusAnswer();
+});
 function menu() {
-  flushProgress(); ticket++; player.pause(); player.removeAttribute('src'); player.load();
+  flushProgress(); ticket++; resumeAudio = false; stopAudio(); player.removeAttribute('src'); player.load();
   if (panel.open) panel.close(); show('menu'); $('#status').textContent = ''; $('#retry').hidden = true;
   $('#start').disabled = !lesson.value; latest=historyStore.latestRuns();
 }
@@ -120,9 +135,9 @@ topic.focus(); };
 function groupOf(item) {
   const cam = item.title.match(/^(Cam\d+)\s*-\s*(Test\s*\d+)/i);
   if (cam) return [cam[1].replace('Cam','Cambridge '),cam[2]];
-  return ['Other IELTS lessons',item.title.split(/\s*-\s*Part\b/i)[0]];
+  return [t('Other IELTS lessons'),item.title.split(/\s*-\s*Part\b/i)[0]];
 }
-function options(select,items) {select.replaceChildren(...items.map(([value,text])=>new Option(text,value)));}
+function options(select,items) {select.replaceChildren(...items.map(([value,text])=>new Option(select===topic?t(text):text,value)));}
 function populate(stage=0) {
   let rows = catalog.filter(row=>row.topic===topic.value);
   const grouped = topic.value==='ielts-listening';
@@ -144,7 +159,7 @@ function populate(stage=0) {
 topic.onchange=()=>populate(); $('#book').onchange=()=>populate(1); $('#test').onchange=()=>populate(2);
 function openHistoryLesson(slug) {
   const item = catalog.find(row=>row.slug===slug);
-  if (!item) { $('#status').textContent='This lesson is unavailable.'; return; }
+  if (!item) { $('#status').textContent=t('This lesson is unavailable.'); return; }
   latest=historyStore.latestRuns();
   selectLesson(item); show('picker'); lesson.focus();
 }
@@ -154,13 +169,13 @@ function openSelectedLesson() {
   loadLesson(true);
 }
 function confirmRestart() {
-  return window.confirm('Start again from sentence 1? The new attempt will replace the progress shown for this lesson.');
+  return window.confirm(t('Start again from sentence 1? The new attempt will replace the progress shown for this lesson.'));
 }
 async function loadLesson(startOver = false) {
   const id=++ticket, slug=lesson.value;
   $('#retry').hidden=true; $('#start').disabled=true; $('#continue-lesson').disabled=true;
   $('#retry').onclick=()=>{if (slug===lesson.value) loadLesson(startOver);};
-  $('#status').textContent='Loading lesson…';
+  $('#status').textContent=t('Loading lesson…');
   try {
     const name = encodeURIComponent(slug);
     const packed = packedLessons.has(slug);
@@ -181,8 +196,8 @@ async function loadLesson(startOver = false) {
     const saved = historyStore.latestRuns().get(slug);
     if (startOver || !restoreProgress(saved)) {
       if (!startOver && historyStore.resumable(saved) &&
-          !window.confirm('This lesson has changed and the saved position cannot be restored. Start again from sentence 1?')) {
-        $('#status').textContent='Saved progress kept.';
+          !window.confirm(t('This lesson has changed and the saved position cannot be restored. Start again from sentence 1?'))) {
+        $('#status').textContent=t('Saved progress kept.');
         return;
       }
       historyStore.tracker.startNewRun(topic.value, slug, cleanTitle, parts.length);
@@ -190,11 +205,11 @@ async function loadLesson(startOver = false) {
     }
   } catch {
     if(id!==ticket || slug!==lesson.value) return;
-    $('#status').textContent='Couldn’t load the lesson. Check your connection or choose another lesson.';
+    $('#status').textContent=t('Couldn’t load the lesson. Check your connection or choose another lesson.');
     if(localPreview && location.port==='8000') {
       const link=document.createElement('a'), url=new URL(location.href);
       url.port='8011';url.searchParams.set('lesson',slug);
-      link.href=url.href;link.textContent='Open in the local app';$('#status').append(' ',link);
+      link.href=url.href;link.textContent=t('Open in the local app');$('#status').append(' ',link);
     }
     $('#retry').hidden=false;
   } finally { if(id===ticket) updatePickerActions(); }
@@ -207,10 +222,10 @@ async function translatePart() {
   const row=parts[index], label=$('#translation');
   const record=records[index];
   if(scene!=='exercise'||!record?.correct)return;
-  label.lang='en';label.hidden=false;label.textContent='Translating…';
+  label.lang=language;label.hidden=false;label.textContent=t('Translating…');
   let pending=translations.get(row.answer);
   if(!pending){
-    const params=new URLSearchParams({q:row.answer,langpair:'en|vi'});
+    const params=new URLSearchParams({q:row.answer,langpair:language==='zh'?'en|zh-CN':'en|vi'});
     pending=fetch('https://api.mymemory.translated.net/get?'+params,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(10000)})
       .then(async res=>{
         if(!res.ok)throw Error();
@@ -221,33 +236,91 @@ async function translatePart() {
     translations.set(row.answer,pending);
   }
   try {
-    const vi=await pending;
-    if(scene==='exercise' && record===records[index]){label.lang='vi';label.textContent=vi;}
+    const translated=await pending;
+    if(scene==='exercise' && record===records[index]){label.lang=language==='zh'?'zh-Hans':'vi';label.textContent=translated;}
   }catch{
     translations.delete(row.answer);
-    if(scene==='exercise' && record===records[index])label.textContent='Translation temporarily unavailable.';
+    if(scene==='exercise' && record===records[index])label.textContent=t('Translation temporarily unavailable.');
   }
 }
+// A delayed play() rejection must never replace the status of the next sentence.
+let playRequest = 0;
+function stopAudio() {
+  playRequest++;
+  player.pause();
+  main.dataset.playing = 'false';
+}
+// Keep the short check cue separate from the speaker's voice and lesson volume.
+let soundContext, cue;
+function checkCue(correct) {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!player.paused || !AudioCtx || !window.SpaceEffects?.gain()) return;
+  try {
+    soundContext ??= new AudioCtx();
+    const ctx = soundContext;
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    cue?.stop();
+    const tone = ctx.createOscillator();
+    const gain = ctx.createGain(), now = ctx.currentTime;
+    tone.type = 'triangle';
+    tone.frequency.setValueAtTime(correct ? 660 : 294, now);
+    tone.frequency.setValueAtTime(correct ? 988 : 220, now + 0.045);
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(0.28, now + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+    tone.connect(gain).connect(window.SpaceEffects.output(ctx));
+    tone.start(now);
+    tone.stop(now + 0.14);
+    cue = tone;
+    tone.onended = () => { if (cue === tone) cue = null; };
+  } catch { /* Sound effects are optional on browsers without Web Audio. */ }
+}
+async function playAudio() {
+  if (scene !== 'exercise' || panel.open) return;
+  cue?.stop();
+  const request = ++playRequest;
+  $('#status').textContent = '';
+  try {
+    await player.play();
+  } catch (error) {
+    if (request !== playRequest || player.error || error?.name === 'AbortError') return;
+    main.dataset.playing = 'false';
+    $('#status').textContent = t('Audio couldn’t play. Press Replay to try again.');
+  }
+}
+player.onpause=()=>{main.dataset.playing='false';};
 player.onplaying=()=>{
-  const r=records[index];if(scene!=='exercise'||!r)return;
+  const r=records[index];if(scene!=='exercise'||!r||panel.open||player.paused)return;
+  main.dataset.playing='true';
+  $('#status').textContent='';
   if(r.ended && !r.correct)r.repeated=true;
   r.ended=false;r.heard=true;
   saveProgress();
 };
-player.onended=()=>{if(scene==='exercise' && records[index]) {records[index].ended=true;saveProgress();}};
+player.onended=()=>{
+  main.dataset.playing='false';
+  if(scene==='exercise' && records[index]) {records[index].ended=true;saveProgress();}
+};
 player.ontimeupdate=()=>{const r=records[index];if(r && !player.seeking)r.lastTime=player.currentTime;};
 player.onseeking=()=>{
   const r=records[index];
   if(r?.heard&&!r.correct && player.currentTime+0.15<(r.lastTime||0))r.repeated=true;
 };
 $('#replay').onclick=()=>{
+  if (scene !== 'exercise' || panel.open) return;
   const r=records[index];
   if(r.heard&&!r.correct)r.repeated=true;
-  player.currentTime=0;player.play().catch(()=>{$('#status').textContent='Audio couldn’t play. Press Replay to try again.';});
+  if (player.error) player.load();
+  player.currentTime=0;
+  playAudio();
+  focusAnswer();
 };
 // Trigger on release so Ctrl+C, Ctrl+V and other shortcuts keep their usual behavior.
 let ctrlAlone = false;
 window.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && event.repeat && (scene === 'exercise' || scene === 'summary') && !panel.open) {
+    event.preventDefault();
+  }
   if (event.repeat) return;
   ctrlAlone = event.key === 'Control' && !event.altKey && !event.shiftKey &&
     !event.metaKey && scene === 'exercise' && !panel.open;
@@ -258,12 +331,33 @@ window.addEventListener('keyup', event => {
   ctrlAlone = false;
 });
 window.addEventListener('blur', () => { ctrlAlone = false; });
-function showPart() {
-  $('#status').textContent='';player.src=parts[index].audio;
+function focusAnswer() {
+  (records[index].correct ? next : input).focus();
+}
+function renderActions() {
+  const complete = records[index].correct;
+  main.dataset.completed = String(complete);
+  input.readOnly = complete;
+  for (const button of [skip, check]) button.hidden = button.disabled = complete;
+  next.hidden = next.disabled = !complete;
+  if (complete) {
+    result.textContent = t('Correct!');
+    translatePart();
+  }
+  focusAnswer();
+}
+function showPart(draft = '') {
+  $('#status').textContent='';
   $('#translation').hidden=true;$('#translation').textContent='';
-  input.readOnly=false;input.value='';result.replaceChildren();$('#next').hidden=true;
-  $('#position').textContent='Sentence '+(index+1)+' / '+parts.length;
-  $('#next').textContent=index+1===parts.length?'View results':'Next sentence';
+  input.value=draft;result.replaceChildren();
+  $('#position').textContent=t('Sentence')+' '+(index+1)+' / '+parts.length;
+  $('#sentence-progress').max=parts.length;
+  $('#sentence-progress').value=index+1;
+  $('#next-label').textContent=t(index+1===parts.length || (index+1)%blockSize===0 ? 'View results':'Next sentence');
+  player.src=parts[index].audio;
+  renderActions();
+  // Reopening an already answered sentence is review, not a new prompt.
+  if (!records[index].correct) playAudio();
 }
 const blockSize = 20;
 function stats(rows, previous = emptyCarry()) {
@@ -271,14 +365,14 @@ function stats(rows, previous = emptyCarry()) {
   const yellow = previous.replayed + rows.filter(r => r.correct && !r.first).length;
   const red = previous.skipped + rows.filter(r => r.skipped).length;
   const counts = [green, yellow, red];
-  const labels = ['🟢 Correct on first try', '🟡 Replayed or corrected', '🔴 Skipped'];
+  const labels = ['🟢 '+t('Within 3 tries'), '🟡 '+t('After 3 tries'), '🔴 '+t('Skipped')];
   const percentages = counts.map(count => 100 * count / rows.length);
   const text = labels.map((label,i) => label+': '+counts[i]+'/'+rows.length+' ('+Math.round(percentages[i])+'%)').join(' · ');
   return {percentages, text};
 }
 function advance() {
-  if (scene !== 'exercise') return;
-  player.pause();
+  if (scene !== 'exercise' || panel.open || !(records[index].correct || records[index].skipped)) return;
+  stopAudio();
   index++;
   const final = index === parts.length;
   if (!final && index % blockSize !== 0) { showPart(); saveProgress(); return; }
@@ -290,16 +384,16 @@ function renderSummary(final) {
   const blockStart = Math.floor((index-1)/blockSize)*blockSize;
   const cumulative = blockStart < carry.first + carry.replayed + carry.skipped;
   const block = cumulative ? stats(records.slice(0,index),carry) : stats(records.slice(blockStart,index));
-  const range = 'Sentences '+(cumulative ? 1 : blockStart+1)+'–'+index;
+  const range = t('Sentences')+' '+(cumulative ? 1 : blockStart+1)+'–'+index;
   const summary = final ? stats(records,carry) : block;
-  $('#summary-title').textContent = final ? 'Lesson results' : range;
+  $('#summary-title').textContent = final ? t('Lesson results') : range;
   summary.percentages.forEach((value,i) => $('#bar').children[i].style.width=value+'%');
   $('#bar').setAttribute('aria-label',summary.text);
   $('#scores').textContent = summary.text;
   $('#last-block').hidden = !final || blockStart === 0;
   $('#last-block').textContent = range+' · '+block.text;
   $('#continue').hidden = final;
-  $('#continue').textContent = 'Continue from sentence '+(index+1);
+  $('#continue').textContent = t('Continue from sentence')+' '+(index+1);
   $('#restart').hidden = $('#done').hidden = !final;
   (final ? $('#restart') : $('#continue')).focus();
 }
@@ -323,19 +417,45 @@ function feedback() {
   const correct = wrong === -1 && typed.length === target.length;
   const record=records[index];
   if(typed.length) {
+    checkCue(correct);
     if(correct) record.first=record.attempts < 3;
     record.attempts++; if(correct)record.correct=true;
   }
   if(typed.length || correct) saveProgress();
-  if(correct && record.correct){input.readOnly=true;result.textContent='Correct!';translatePart();$('#next').hidden=false;return;}
+  if(correct && record.correct){renderActions();return;}
+  focusAnswer();
   if (fullAnswer) result.textContent = parts[index].answer;
   else showHint(target, wrong);
-  if (wrong === -1 && typed.length > target.length) result.append(' · Extra word: '+typed[target.length]);
+  if (wrong === -1 && typed.length > target.length) result.append(' · '+t('Extra word')+': '+typed[target.length]);
 }
-$('form').onsubmit=e=>{e.preventDefault(); if(!$('#next').hidden)advance();else feedback();};
+function checkOrNext() {
+  if (scene !== 'exercise' || panel.open || composing) return;
+  if (records[index].correct) advance();
+  else feedback();
+}
+let composing = false;
+input.addEventListener('compositionstart', () => { composing = true; });
+input.addEventListener('compositionend', () => { composing = false; });
+input.addEventListener('blur', () => { composing = false; });
+input.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || composing || e.isComposing || e.keyCode === 229) return;
+  e.preventDefault();
+  if (!e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey) checkOrNext();
+});
+// Virtual keyboards can send just a line break without a keydown.
+input.addEventListener('beforeinput', e => {
+  if (e.isComposing || !['insertLineBreak','insertParagraph'].includes(e.inputType)) return;
+  e.preventDefault();
+  checkOrNext();
+});
+$('form').onsubmit=e=>{e.preventDefault();checkOrNext();};
 input.oninput = () => { result.replaceChildren(); clearTimeout(pendingSave); pendingSave=setTimeout(flushProgress,200); };
-$('#next').onclick=advance;
-$('#skip').onclick=()=>{if(!records[index].correct)records[index].skipped=true;advance();};
+next.onclick=()=>{if(records[index]?.correct)advance();};
+skip.onclick=()=>{
+  if(scene!=='exercise'||panel.open||records[index].correct)return;
+  records[index].skipped=true;
+  advance();
+};
 $('#start').onclick=openSelectedLesson;
 $('#continue-lesson').onclick=()=>loadLesson();
 $('#restart').onclick=()=>{
@@ -349,7 +469,11 @@ $('#restart').onclick=()=>{
   window.QuickEarsHistory?.tracker.startNewRun(topic.value, lesson.value, cleanTitle, parts.length);
   showPart(); saveProgress();
 };
-player.onerror=()=>{if(scene==='exercise'&&player.getAttribute('src'))$('#status').textContent='Audio unavailable. Skip this sentence or open the original lesson.';};
+player.onerror=()=>{
+  if(scene!=='exercise'||!player.getAttribute('src'))return;
+  main.dataset.playing='false';
+  $('#status').textContent=t('Audio unavailable. Try Replay or open the original lesson.');
+};
 async function init(){
   try{
     const res = await fetch('./lessons.json');
@@ -369,6 +493,6 @@ async function init(){
     const requested=catalog.find(x=>x.slug===new URLSearchParams(location.search).get('lesson'));
     latest=historyStore.latestRuns();
     if(requested)selectLesson(requested); else populate();
-  }catch{$('#status').textContent='Couldn’t load the lesson list.';}
+  }catch{$('#status').textContent=t('Couldn’t load the lesson list.');}
 }
 init().finally(() => document.dispatchEvent(new Event('spacesuite:ready')));

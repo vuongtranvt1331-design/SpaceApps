@@ -36,6 +36,48 @@ test('Home opens SPACE-APP while notebook links retain all layout and icon asset
   w.close();
 });
 
+test('SPACE-APP owns both language settings and a single effects slider including legacy mute', {timeout:10000}, async t=>{
+  const [html,effects,hub]=await Promise.all(['apps/arcade/index.html','suite/js/effects-volume.js','apps/arcade/js/arcade-2.js'].map(read));
+  const {window:w}=new JSDOM(html,{runScripts:'outside-only',pretendToBeVisual:true,url:'https://example.test/SpaceApps/apps/arcade/'});
+  t.after(()=>w.close());
+  const d=w.document, find=selector=>d.querySelector(selector);
+  w.matchMedia=()=>({matches:true});
+  w.ResizeObserver=class {observe(){}};
+  w.lexicalVocabulary={readWords:async()=>[],topicsOf:()=>[]};
+  w.eval(effects);
+  assert.equal(w.SpaceEffects.gain(),0.20);
+  w.localStorage.setItem('arcade_sound_muted','true');
+  w.localStorage.setItem('arcade_sound_volume','61');
+  w.localStorage.setItem('lexical_learning_language','fr');
+  const ready=new Promise(resolve=>{
+    w.SpaceSuite={profile:()=>'Guest',href:app=>'../'+app+'/?user=Guest',ready:resolve};
+  });
+  w.eval(hub);
+  await ready;
+  assert.doesNotMatch(entry,/id="(?:interface|learning)-language"/);
+  assert.equal(find('#btnSoundToggle'),null);
+  const slider=find('[data-hub-volume]');
+  assert.equal(slider.value,'0');
+  assert.equal(slider.disabled,false);
+  assert.equal(find('#learning-language :checked').value,'fr');
+  find('#interface-language input[value=vi]').click();
+  assert.equal(w.localStorage.getItem('lexical_ui_language'),'vi');
+  find('#interface-language input[value=zh]').click();
+  assert.equal(d.documentElement.lang,'zh-Hans');
+  assert.equal(find('#learning-language :checked').value,'fr');
+  find('#learning-language input[value=en]').click();
+  assert.equal(w.localStorage.getItem('lexical_learning_language'),'en');
+  assert.equal(w.localStorage.getItem('lexical_ui_language'),'zh');
+  for(const value of [27,0,100]){
+    slider.value=value;
+    slider.dispatchEvent(new w.Event('input'));
+    assert.equal(find('[data-volume-value]').textContent,value+'%');
+    assert.equal(w.localStorage.getItem('arcade_sound_muted'),String(!value));
+    assert.equal(w.localStorage.getItem('arcade_sound_volume'),String(value));
+    assert.equal(w.SpaceEffects.gain(),value/100*0.20);
+  }
+});
+
 test('The deck selector stays visible and remembers the topic across all apps', async t=>{
   const [html,script]=await Promise.all(['apps/arcade/index.html','apps/arcade/js/arcade-2.js'].map(read));
   const {window:w}=new JSDOM(html,{runScripts:'outside-only',pretendToBeVisual:true,url:'https://example.test/SpaceApps/apps/arcade/'});

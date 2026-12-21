@@ -1,6 +1,6 @@
 /**
  * SpaceSuite shared effects volume calibration.
- * Default visible Hub volume 50% (=0.10 actual effects master), slider 100% (=0.20).
+ * Default visible Hub volume 100% (=0.20 actual effects master).
  * Preserves speech, pronunciation, and Quick Ears lesson audio untouched.
  */
 (function(window) {
@@ -15,11 +15,11 @@
             var raw = localStorage.getItem('arcade_sound_volume');
             var val = parseInt(raw, 10);
             if (isNaN(val) || val < 0 || val > 100) {
-                val = 50;
+                val = 100;
             }
             return { muted: muted, volume: val };
         } catch (e) {
-            return { muted: false, volume: 50 };
+            return { muted: false, volume: 100 };
         }
     }
 
@@ -27,7 +27,7 @@
         /**
          * Returns calibrated gain multiplier (0..0.20 max).
          * @param {number} [level] Optional level in range 0..1.
-         * If omitted, reads localStorage arcade_sound_volume (0..100, default 50) and honors arcade_sound_muted.
+         * If omitted, reads localStorage arcade_sound_volume (0..100, default 100) and honors arcade_sound_muted.
          */
         gain: function(level) {
             if (typeof level === 'number' && !isNaN(level)) {

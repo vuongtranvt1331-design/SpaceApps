@@ -1,5 +1,5 @@
 import { chineseStudy, englishStudy, studyLanguage } from '../core/study-language.js';
-import { interfaceLanguage as ui, interfaceLanguageKey as uiKey, interfaceText as translate } from './interface-text.js';
+import { interfaceLanguage as ui, interfaceText as translate } from './interface-text.js';
 
 const uiLocale = ui === 'zh' ? 'zh-Hans' : ui;
 document.documentElement.lang = uiLocale;
@@ -46,21 +46,6 @@ if (chineseStudy) {
       event.stopImmediatePropagation();
     }, { capture: true });
   }
-}
-for (const [id, key, previous] of [
-  ['interface-language', uiKey, ui],
-  ['learning-language', 'lexical_learning_language', studyLanguage]
-]) {
-  const group = document.getElementById(id);
-  const selected = group.querySelector('input[value="' + previous + '"]');
-  selected.checked = true;
-  group.addEventListener('change', event => {
-    const radio = event.target;
-    if (!radio.checked || radio.value === previous) return;
-    try { localStorage.setItem(key, radio.value); }
-    catch { selected.checked = true; return; }
-    location.reload();
-  });
 }
 // These elements contain system labels only. Never translate user-created words, examples or topics.
 for (const id of ['check-pool-description','check-progress','check-status','check-history-status','recall-feedback','empty-state-subtitle','empty-state-title','session-continue-label','connection-status-text','sync-status','lib-count-status','review-topic-menu-count']) {
