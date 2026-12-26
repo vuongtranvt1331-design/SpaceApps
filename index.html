@@ -20,10 +20,10 @@
   <link rel="icon" type="image/webp" href="./suite/wave/lexicalspace.webp" />
   <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
   <link rel="preload" as="image" href="./suite/wave/space-app.webp" fetchpriority="high">
-  <link rel="preload" as="script" href="./suite/js/app-wave.js?v=44.94.0-3e15ff0bf9">
-  <link rel="stylesheet" href="./suite/css/loader.css?v=44.94.0-43e5f2c566">
-  <link rel="stylesheet" href="./suite/css/app-wave.css?v=44.94.0-7af552ceea">
-  <script defer src="./js/features/loading.js?v=44.94.0-b12f63757e"></script>
+  <link rel="preload" as="script" href="./suite/js/app-wave.js?v=0.0.1-3e15ff0bf9">
+  <link rel="stylesheet" href="./suite/css/loader.css?v=0.0.1-43e5f2c566">
+  <link rel="stylesheet" href="./suite/css/app-wave.css?v=0.0.1-7af552ceea">
+  <script defer src="./js/features/loading.js?v=0.0.1-b12f63757e"></script>
 </head>
 <body class="flex flex-col antialiased selection:theme-primary selection:theme-on-primary overflow-hidden">
   <section id="space-loader" class="startup-loader space-launch" role="status" aria-label="Đang mở LexicalSpace">
@@ -32,23 +32,23 @@
       <div class="app-wave" data-app-wave></div>
     </div>
   </section>
-  <script src="./suite/js/app-wave.js?v=44.94.0-3e15ff0bf9"></script>
+  <script src="./suite/js/app-wave.js?v=0.0.1-3e15ff0bf9"></script>
   <!-- The launch screen can paint before application styles and scripts arrive. -->
-  <script src="suite/js/effects-volume.js?v=44.94.0-4bdd16f052"></script>
-  <script src="./suite/js/core.js?v=44.94.0-660b493cbc"></script>
-  <script defer src="./suite/js/game-menu-audio.js?v=44.94.0-ec6133cc70" data-exit-only></script>
-  <link rel="stylesheet" href="./suite/css/components.css?v=44.94.0-f54f4ae651">
-  <script src="./js/features/appearance.js?v=44.94.0-600e490765"></script>
-  <link rel="stylesheet" href="./css/utilities.css?v=44.94.0-657bdd454d">
-  <link rel="stylesheet" href="./css/fonts.css?v=44.94.0-059ff81702">
+  <script src="suite/js/effects-volume.js?v=0.0.1-4bdd16f052"></script>
+  <script src="./suite/js/core.js?v=0.0.1-660b493cbc"></script>
+  <script defer src="./suite/js/game-menu-audio.js?v=0.0.1-ec6133cc70" data-exit-only></script>
+  <link rel="stylesheet" href="./suite/css/components.css?v=0.0.1-f54f4ae651">
+  <script src="./js/features/appearance.js?v=0.0.1-600e490765"></script>
+  <link rel="stylesheet" href="./css/utilities.css?v=0.0.1-657bdd454d">
+  <link rel="stylesheet" href="./css/fonts.css?v=0.0.1-059ff81702">
   <script src="./js/features/loading-failsafe.js"></script>
-  <link rel="stylesheet" href="./css/main.css?v=44.94.0-9ee45442cc">
+  <link rel="stylesheet" href="./css/main.css?v=0.0.1-013e3df37f">
   <link rel="stylesheet" href="./css/animations.css?v=43.8.0-light1">
-  <link rel="stylesheet" href="./css/recall-ui.css?v=44.94.0-ea0b8f7267">
-  <link rel="stylesheet" href="./css/entry-ui.css?v=44.94.0-e18a3d72b6">
-  <link rel="stylesheet" href="./css/theme.css?v=44.94.0-075c3d75b8">
-  <link rel="stylesheet" href="./css/lexical-layout.css?v=44.94.0-8174780965">
-  <script defer src="./js/core/offline.js?v=44.94.0-263cb2c273"></script>
+  <link rel="stylesheet" href="./css/recall-ui.css?v=0.0.1-7ac0b37c7e">
+  <link rel="stylesheet" href="./css/entry-ui.css?v=0.0.1-e18a3d72b6">
+  <link rel="stylesheet" href="./css/theme.css?v=0.0.1-9d56e90a33">
+  <link rel="stylesheet" href="./css/lexical-layout.css?v=0.0.1-8174780965">
+  <script defer src="./js/core/offline.js?v=0.0.1-263cb2c273"></script>
   <noscript><link rel="stylesheet" href="./css/no-script.css?v=43.8.0-light1"></noscript>
 
   <!-- Regular Alert Toast Notification -->
@@ -92,10 +92,16 @@
   <div id="drawer-backdrop" aria-hidden="true" class="fixed inset-0 z-40 theme-backdrop backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300"></div>
   <div id="drawer" role="dialog" aria-modal="true" aria-label="Navigation" inert class="fixed top-0 bottom-0 left-0 z-50 w-72 max-w-[85vw] theme-surface border-r theme-line theme-shadow transition-transform duration-300 ease-out -translate-x-full flex flex-col">
     <nav id="drawer-navigation" class="drawer-nav p-2.5 space-y-1.5 flex-1 overflow-y-auto" aria-label="Main navigation">
-      <button type="button" data-target="view-review" aria-current="page" class="nav-item">
+      <button id="nav-practice" type="button" data-target="view-review" data-practice-mode="learning" aria-current="page" class="nav-item">
         <i class="ph-bold ph-cards" aria-hidden="true"></i>
         <span class="drawer-nav-label">Practice</span>
-        <span id="badge-review-count" class="drawer-count" title="Words remaining in the selected practice mode and topic" aria-hidden="true">0</span>
+        <span id="badge-review-count" class="drawer-count" title="Practice words remaining today" aria-hidden="true">0</span>
+      </button>
+
+      <button id="nav-review" type="button" data-target="view-review" data-practice-mode="review" class="nav-item">
+        <i class="ph-bold ph-check-circle" aria-hidden="true"></i>
+        <span class="drawer-nav-label">Review</span>
+        <span id="badge-due-review-count" class="drawer-count" title="Due review cards remaining today" aria-hidden="true">0</span>
       </button>
 
       <button type="button" data-target="view-entry" class="nav-item">
@@ -127,8 +133,8 @@
 
     <footer class="drawer-footer">
       <div class="drawer-build">
-          <p>LexicalSpace v44.94.0 <span class="drawer-build-ref">LexicalSpace-v44.94.0</span></p>
-        <p>Updated <time datetime="2026-12-22">Dec 22, 2026</time></p>
+        <p>LexicalSpace <span data-lexical-version>v0.1.0</span> <span class="drawer-build-ref" data-lexical-build-ref>LexicalSpace-v0.1.0</span></p>
+        <p>Updated <time data-lexical-date datetime="2026-12-26T13:59:00+07:00">26/12/2026 13:59</time></p>
       </div>
       <button id="btn-close-drawer" type="button" aria-label="Close menu" class="drawer-control drawer-icon-button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
@@ -208,9 +214,6 @@
               <button id="btn-fc-previous" class="library-rail-button" data-action="previous" type="button" aria-label="Previous card" title="Previous card" disabled>
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
               </button>
-              <button id="btn-fc-fav" class="library-rail-button" data-action="favorite" type="button" aria-label="Favorite word" title="Favorite word" aria-pressed="false">
-                <svg id="fc-fav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
-              </button>
               <button id="btn-fc-sound" class="library-rail-button" data-action="audio" type="button" aria-label="Pronounce word (R)" title="Pronounce word (R)" aria-keyshortcuts="R">
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m11 5-6 4H2v6h3l6 4V5Zm4 3a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>
               </button>
@@ -281,8 +284,8 @@
         <div class="recall-action-bar" role="group" aria-label="Recall actions">
           <form id="reverse-recall-form" class="reverse-recall-form" hidden autocomplete="off">
             <label for="recall-answer-input" class="visually-hidden">English word or phrase</label>
-            <input id="recall-answer-input" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Type the English word…" maxlength="200">
-            <button type="submit" aria-label="Check English answer" title="Check answer (Enter)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></button>
+            <textarea id="recall-answer-input" rows="2" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Type the English word…" maxlength="200"></textarea>
+            <button type="submit" aria-label="Check English answer" title="Check answer (Enter)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg><span>Confirm</span></button>
           </form>
           <button type="button" class="grade-button grade-0" data-recall-grade="0" aria-keyshortcuts="1" disabled>Again <kbd>1</kbd></button>
           <button type="button" class="grade-button grade-1" data-recall-grade="1" aria-keyshortcuts="2" disabled>Hard <kbd>2</kbd></button>
@@ -291,13 +294,8 @@
           <button id="btn-fc-next" class="grade-button practice-next-button" type="button" hidden>Next card</button>
         </div>
       </div>
-      <!-- Favorites Collection View in Review Screen -->
-      <div id="review-favorites-container" class="hidden flex-1 overflow-y-auto space-y-2 py-1 pr-0.5 min-h-0"></div>
-
-      <!-- 2. TOPIC SELECTOR & MODE CONTROLS (matched to Library layout) -->
-      <div class="flex-shrink-0 space-y-2 pt-1 pb-1">
-
-        <!-- Topic selector appears above mode buttons, matching Library -->
+      <!-- 2. TOPIC SELECTOR -->
+      <div class="flex-shrink-0 pt-1 pb-1">
         <div class="relative w-full" id="review-topic-popover-container">
           <div id="review-topic-upward-menu" class="hidden absolute bottom-full mb-1.5 left-0 right-0 z-40 theme-surface border theme-line rounded-2xl theme-shadow overflow-hidden backdrop-blur-xl">
             <div class="px-3.5 py-2 border-b theme-line flex items-center justify-between text-[11px] font-black theme-muted uppercase tracking-wider theme-surface">
@@ -313,23 +311,6 @@
               <span id="review-selected-topic-label" class="truncate">Topic: All Topics</span>
             </div>
             <i id="review-topic-chevron" class="ph-bold ph-caret-up theme-muted transition-transform"></i>
-          </button>
-        </div>
-
-        <!-- Practice modes -->
-        <div class="flex items-center gap-2 w-full">
-          <button id="btn-mode-learning" type="button" aria-pressed="true" class="practice-mode-button flex-1 min-h-[46px] py-2 px-2.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all border flex items-center justify-center gap-1.5 active:scale-95 truncate" title="Daily practice" aria-label="Daily practice">
-            <i class="ph-bold ph-warning-circle text-base flex-shrink-0"></i>
-            <span class="truncate">Daily practice</span>
-          </button>
-
-          <button type="button" id="btn-bottom-fav" aria-label="Favorites Mode" title="Favorites Mode" aria-pressed="false" class="practice-mode-button w-[46px] h-[46px] min-w-[46px] min-h-[46px] aspect-square rounded-full flex-shrink-0 flex items-center justify-center transition-all active:scale-90 border relative">
-            <i id="bottom-fav-icon" class="ph-bold ph-heart text-xl"></i>
-          </button>
-
-          <button id="btn-mode-review" type="button" aria-pressed="false" class="practice-mode-button flex-1 min-h-[46px] py-2 px-2.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all border flex items-center justify-center gap-1.5 active:scale-95 truncate" title="Due reviews" aria-label="Due reviews">
-            <i class="ph-bold ph-check-circle text-base flex-shrink-0"></i>
-            <span class="truncate">Due reviews</span>
           </button>
         </div>
       </div>
@@ -475,15 +456,11 @@
           </button>
         </div>
 
-        <!-- Bottom Controls: [Unknown] [♡ Favorites Collection] [Known] -->
+        <!-- Bottom Controls: [Unknown] [Mastered] -->
         <div class="flex items-center gap-2 w-full">
           <button id="btn-lib-tab-unknown" type="button" aria-pressed="true" class="practice-mode-button flex-1 min-h-[46px] py-2 px-2.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all border flex items-center justify-center gap-1.5 theme-shadow active:scale-95 truncate" title="Unknown Vocabulary">
             <i class="ph-bold ph-warning-circle text-base flex-shrink-0 theme-warning-text"></i>
             <span class="truncate">Unknown</span>
-          </button>
-
-          <button type="button" id="btn-lib-tab-favorites" aria-label="Favorites Collection" aria-pressed="false" title="Favorites Collection" class="practice-mode-button w-[46px] h-[46px] min-w-[46px] min-h-[46px] aspect-square rounded-full flex-shrink-0 flex items-center justify-center theme-shadow transition-all active:scale-90 border relative">
-            <i id="lib-bottom-fav-icon" class="ph-bold ph-heart text-xl"></i>
           </button>
 
           <button id="btn-lib-tab-known" type="button" aria-pressed="false" class="practice-mode-button flex-1 min-h-[46px] py-2 px-2.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all border flex items-center justify-center gap-1.5 active:scale-95 truncate" title="Mastered Vocabulary">
@@ -652,13 +629,13 @@
           <h3 id="practice-preferences-heading">Practice Settings &amp; Preferences</h3>
           <section id="practice-daily-limits" class="profile-section settings-fields" tabindex="-1" aria-labelledby="daily-limits-heading">
             <h4 id="daily-limits-heading">Daily limits</h4>
-            <p id="settings-limit-help">Leave a limit blank for unlimited. Use 0 to skip that category. Repeating a reviewed card does not use another review slot.</p>
+            <p id="settings-limit-help">Leave a limit blank for unlimited. Use 0 to skip that section. Practice words cycle until marked Good or Easy.</p>
             <div class="settings-limit-grid">
-              <label>Maximum new words per day
+              <label>Maximum Practice words per day
                 <input id="setting-daily-new-limit" class="entry-input" type="number" min="0" step="1" max="9007199254740991"
                   inputmode="numeric" placeholder="Unlimited" aria-describedby="settings-limit-help">
               </label>
-              <label>Maximum review cards per day
+              <label>Maximum Review cards per day
                 <input id="setting-daily-review-limit" class="entry-input" type="number" min="0" step="1" max="9007199254740991"
                   inputmode="numeric" placeholder="Unlimited" aria-describedby="settings-limit-help">
               </label>
@@ -672,6 +649,10 @@
           </div>
         </section>
         <button id="btn-settings-guide" type="button" class="entry-secondary settings-guide-button" aria-controls="settings-guide" aria-expanded="false">Hướng dẫn nhanh</button>
+        <div class="drawer-build lexical-release-meta">
+          <p>LexicalSpace <span data-lexical-version>v0.1.0</span></p>
+          <p>Updated <time data-lexical-date datetime="2026-12-26T13:59:00+07:00">26/12/2026 13:59</time></p>
+        </div>
       </div>
       <section id="settings-guide" class="settings-content user-guide-dialog" aria-labelledby="settings-guide-heading" hidden>
         <button id="btn-back-settings" type="button" class="entry-secondary settings-guide-button">← Quay lại cài đặt</button>
@@ -749,7 +730,7 @@
     </div>
   </div>
 
-  <script type="module" src="./js/features/interface-language.js?v=44.94.0-f402b0ac14"></script>
+  <script type="module" src="./js/features/interface-language.js?v=0.0.1-842fbc96cd"></script>
   <script id="lexicalspace-app" type="module" src="./js/main.js"></script>
 </body>
 </html>

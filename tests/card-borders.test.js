@@ -55,10 +55,9 @@ test('new cards have red borders without review history, and dragging neither gr
       target.dispatchEvent(new window.MouseEvent('click', { bubbles: true, detail: 1 }));
       assert.deepEqual(flash.getSessionState(), before);
     }
-    context.reviewMode = 'favorites';
-    await flash.startNewSession();
     const currentId = flash.getSessionState().cardQueue[0].wordId;
     for (let grade = 0; grade < 4; grade++) {
+      context.reviewMode = grade < 2 ? 'learning' : 'review';
       await storage.mutateWords([{ id: currentId, username: user, patch: {
         lastGrade: grade, reviewCount: 1, dueDate: new Date(0).toISOString(),
         autoMastered: grade === 3, masteryOverride: null, goodReviewCount: 0, recallLevel: grade + 1

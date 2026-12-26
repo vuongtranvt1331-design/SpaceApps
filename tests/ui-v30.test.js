@@ -37,7 +37,7 @@ test('practice, library, and entry workflows', async t => {
       const labels = ['Again', 'Hard', 'Good', 'Easy'];
       assert.ok([...document.querySelectorAll('[data-recall-grade]')].every(button => button.disabled));
       assert.deepEqual([...document.querySelectorAll('.recall-card-tools button')].map(button => button.dataset.action),
-        ['flip', 'previous', 'favorite', 'audio', 'example-audio', 'edit', 'delete']);
+        ['flip', 'previous', 'audio', 'example-audio', 'edit', 'delete']);
       assert.ok($('btn-fc-previous').closest('.recall-card-tools'));
       assert.ok($('btn-fc-previous').disabled);
       assert.equal($('session-progress'), null);
@@ -151,7 +151,10 @@ test('practice, library, and entry workflows', async t => {
       const failed = flash.getSessionState();
       assert.equal(failed.cardQueue[before.queueIndex].grade, 0);
       assert.ok(failed.pendingMisses.includes(target.id));
-      assert.equal(failed.cardQueue.filter(item => item.wordId === target.id).length, 1);
+      // Way B: Again cycles the unmastered card to the end of the Practice queue.
+      assert.equal(failed.cardQueue.filter(item => item.wordId === target.id).length, 2);
+      assert.equal(failed.cardQueue.at(-1).wordId, target.id);
+      assert.equal(failed.cardQueue.at(-1).graded, false);
       assert.equal((await storage.readUserWord('UIFixture', target.id)).lastGrade, 0);
       assert.equal((await storage.idbGet('metadata', failed.key)).queueIndex, before.queueIndex + 1);
       assert.equal(spoken.length, count + 1);
@@ -204,7 +207,7 @@ test('practice, library, and entry workflows', async t => {
       assert.ok(!back.querySelector('.library-example'));
       assert.equal(card.querySelector('footer'), null);
       assert.equal(card.dataset.cardStatus, '0');
-      assert.deepEqual([...card.querySelectorAll('.library-toolbar button')].map(b => b.dataset.action), ['flip', 'mastery', 'favorite', 'audio', 'edit', 'delete']);
+      assert.deepEqual([...card.querySelectorAll('.library-toolbar button')].map(b => b.dataset.action), ['flip', 'mastery', 'audio', 'edit', 'delete']);
       assert.equal(card.querySelector('.library-card-back').hasAttribute('inert'), true);
       card.querySelector('[data-action="flip"]').click(); assert.equal(card.classList.contains('is-flipped'), true);
       assert.equal(card.querySelector('.library-card-front').hasAttribute('inert'), true);

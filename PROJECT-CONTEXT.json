@@ -248,13 +248,22 @@
     "SPACE-APP mở trực tiếp từ chín thẻ, bỏ hàng nút lặp. Biểu trưng 8-bit mới cho LexicalSpace và Companion. Phiếu trả lời Listening thu gọn trên điện thoại."
   ],
   "checkpoint": {
-    "version": "44.94.0",
-    "release_date": "2026-12-22",
-    "cache": "604768c5446c60",
-    "validation": "334 kiểm thử Node và 15 kiểm thử Python đạt. Chromium kiểm tra 5 kích thước, 4 giao diện, 5 thẻ và 3 biểu tượng Wave khi ngoại tuyến, cùng logo trên bản Tools độc lập.",
+    "version": "0.0.1",
+    "release_date": "2026-12-26",
+    "updated_at": "2026-12-26T09:53:00+07:00",
+    "lexical_version": "0.1.0",
+    "lexical_updated_at": "2026-12-26T13:59:00+07:00",
+    "cache": "7588ee580156f9",
+    "validation": "335 kiểm thử Node và 15 kiểm thử Python đạt. Tách phiên bản SPACE-APP v0.0.1 và LexicalSpace v0.1.0 kèm ngày giờ, kiểm thử lại cơ chế cycle Cách B 144 từ, tách Practice/Review lên sidebar, xóa Favorites, lưới nút 2x2 và ô nhập 2 dòng.",
     "deployment": "GitHub Pages · SpaceApps · main"
   },
   "recent_changes": [
+    {
+      "version": "LexicalSpace 0.1.0 · SPACE-APP 0.0.1",
+      "scope": "LexicalSpace · Practice/Review, Cách B, UI 2×2 & phiên bản độc lập",
+      "note": "Tách phiên bản độc lập SPACE-APP v0.0.1 và LexicalSpace v0.1.0 kèm ngày giờ. Tách Review ra sidebar menu, bỏ thanh mode đáy và xóa Favorites UI. Practice chỉ lấy từ chưa thuộc (new/1/2), cycle Again/Hard đến khi đạt Good/Easy (Cách B), cập nhật tức thì khi đổi hạn mức hoặc thêm từ. Đổi lưới chấm điểm thành 2×2 và ô nhập ngược thành textarea 2 dòng kèm nút Xác nhận.",
+      "source": "lexical-release.json"
+    },
     {
       "version": "44.94.0",
       "scope": "SPACE-APP · Logo 8-bit",
@@ -278,12 +287,6 @@
       "scope": "SPACE-APP · Thông tin phiên bản",
       "note": "Trong Cài đặt, hiển thị phiên bản và ngày cập nhật theo ngôn ngữ đã chọn. Dữ liệu gắn với bản cài đặt cả khi ngoại tuyến.",
       "source": "docs/architecture-delta-44.91.0.md"
-    },
-    {
-      "version": "44.90.0",
-      "scope": "Dictation Practice · Cài đặt SPACE-APP",
-      "note": "Tự phát câu mới, Enter để kiểm tra và chuyển câu, ẩn Bỏ qua khi đúng. Chọn ngôn ngữ tại SPACE-APP, âm lượng hiệu ứng và bài nghe độc lập.",
-      "source": "docs/architecture-delta-44.90.0.md"
     }
   ]
 }

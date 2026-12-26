@@ -1,15 +1,19 @@
-# LexicalSpace release conventions
+# SpaceApps & LexicalSpace release conventions
 
 For maintenance tasks, start with PROJECT-CONTEXT.json in this directory. Use its routes to select the affected files, then update its checkpoint and recent changes after verification.
 
-These instructions apply to this LexicalSpace project.
+These instructions apply to this SpaceApps / LexicalSpace project.
 
-- After every code update, refresh the last-updated date in the side-menu footer in index.html to the actual release/edit date, using Asia/Saigon time.
-- Use X.Y.z versions. Changes without a side-menu redesign are miniupdates: increment Y and reset z to 0.
-- For a release that changes the side menu and adds features, increment X and reset Y and z to 0.
-- Bug-fix-only releases increment z and show the word hotfix alongside the version in the footer/release notes. Keep package.json/package-lock.json versions numeric X.Y.z.
-- Keep the footer version, build/file reference, package version and lockfile root version consistent. Refresh service-worker cache VERSION/CORE when app-shell assets change.
-- Current release: 44.94.0. See docs/architecture-delta-44.94.0.md for the five 8-bit app logos and the offline shell.
+- **Independent versioning (starting from `0.0.1`)**:
+  - **SPACE-APP** (`package.json`, `package-lock.json`, `suite/release.json`, `apps/arcade/index.html`) and **LexicalSpace** (`lexical-release.json`, `index.html`) maintain **separate, independent** version numbers and update timestamps (date + hour/minute, Asia/Saigon `+07:00`).
+  - Updating SPACE-APP (`python tools/build-suite.py`) must **NOT** change LexicalSpace's version or date/time.
+  - Updating LexicalSpace explicitly uses `python tools/build-suite.py --update-lexical` (with `--lexical-version X.Y.Z` when bumping, and `--keep-hub-time` if SPACE-APP itself did not change).
+- **Version increment rules (`X.Y.Z`, starting at `0.0.1`)**:
+  - Small update (minor fix or single small change): increment `Z` (rightmost digit), e.g., `0.0.1 → 0.0.2`.
+  - Large update (more than one feature/change): increment `Y` (middle digit) and reset `Z` to `0`, e.g., `0.0.2 → 0.1.0`.
+  - Major rollover (when `Y` exceeds `10`, i.e., after `Y = 10` on the next middle-digit increment): increment `X` (leftmost digit) and reset `Y` and `Z` to `0`, e.g., `0.10.x → 1.0.0`.
+- Keep SPACE-APP's `package.json`, `package-lock.json`, `suite/release.json`, and `apps/arcade/index.html` consistent. Keep LexicalSpace's `lexical-release.json`, `index.html` footer/settings, and `suite/release.json` (`lexicalVersion`/`lexicalUpdatedAt`) consistent. Refresh service-worker cache via `tools/build-suite.py` when app-shell assets change.
+- Current releases: SPACE-APP `0.0.1` · LexicalSpace `0.1.0`.
 - Never clear user storage, unregister the service worker, or purge all origin caches as an update step.
 - Commit/push only when the user requests it.
 

@@ -27,12 +27,12 @@ await until(() => flash.getSessionState()?.cardQueue.length > 0);
 test('integrated recall flow, keyboard, exact resume, import and missed-card completion', async t => {
   try {
     await t.test('first card auto-pronounces once and answer/grades start hidden/disabled', () => {
-      assert.equal(flash.getSessionState().cardQueue.length, 40); assert.deepEqual(spoken, ['word30']);
+      assert.equal(flash.getSessionState().cardQueue.length, 40); assert.deepEqual(spoken, ['word0']);
       assert.equal($('fc-answer').classList.contains('hidden'), true);
       assert.ok([...document.querySelectorAll('[data-recall-grade]')].every(b => b.disabled));
       flash.renderActiveCard(); assert.equal(spoken.length, 1);
     });
-    await t.test('instant grading is rejected; Again advances without adding a duplicate', async () => {
+    await t.test('instant grading is rejected; Again cycles the word to the end of Practice queue', async () => {
       const first = flash.getSessionState().cardQueue[0].wordId;
       await flash.gradeRecall(2); assert.equal(flash.getSessionState().queueIndex, 0);
       document.body.dispatchEvent(new window.KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
@@ -41,8 +41,10 @@ test('integrated recall flow, keyboard, exact resume, import and missed-card com
       document.body.dispatchEvent(new window.KeyboardEvent('keydown', { key: '1', bubbles: true }));
       await until(() => flash.getSessionState().queueIndex === 1);
       const state = flash.getSessionState(); assert.equal(state.pendingMisses[0], first);
-      assert.equal(state.cardQueue.filter(item => item.wordId === first).length, 1);
-      assert.equal(state.cardQueue.length, 40); assert.equal(spoken.length, 2);
+      assert.equal(state.cardQueue.filter(item => item.wordId === first).length, 2);
+      assert.equal(state.cardQueue.at(-1).wordId, first);
+      assert.equal(state.cardQueue.at(-1).graded, false);
+      assert.equal(state.cardQueue.length, 41); assert.equal(spoken.length, 2);
       const stored = await storage.idbGet('metadata', state.key); assert.equal(stored.queueIndex, 1); assert.equal(stored.pendingMisses[0], first);
     });
     await t.test('navigation and reload restore the exact card and reveal state', async () => {
@@ -69,12 +71,12 @@ test('integrated recall flow, keyboard, exact resume, import and missed-card com
       $('setting-auto-pronounce').checked = false; $('setting-auto-pronounce').dispatchEvent(new window.Event('change', { bubbles: true }));
       await flash.gradeRecall(2); assert.equal(spoken.length, count + 1);
     });
-    await t.test('a round finishes even with misses and stays complete after reload', async () => {
+    await t.test('a Practice round clears misses once cycled words reach Good or Easy and stays complete after reload', async () => {
       let guard = 0;
       while (flash.getSessionState().queueIndex < flash.getSessionState().cardQueue.length && guard++ < 100) {
         await flash.revealCard(); await flash.gradeRecall(2);
       }
-      const done = flash.getSessionState(); assert.equal(done.pendingMisses.length, 1); assert.equal(done.queueIndex, done.cardQueue.length);
+      const done = flash.getSessionState(); assert.equal(done.pendingMisses.length, 0); assert.equal(done.queueIndex, done.cardQueue.length);
       assert.equal(context.sessionCompleted, true); assert.equal($('empty-state-title').textContent, 'Practice complete');
       flash.resetForUser(); await flash.startNewSession({ restore: true }); assert.equal(context.sessionCompleted, true);
       await flash.startNewSession({ fresh: true }); assert.equal(flash.getSessionState().sessionId, done.sessionId);
@@ -193,7 +195,7 @@ test('integrated recall flow, keyboard, exact resume, import and missed-card com
       await until(() => flash.getSessionState().recallDirection === 'vi-en');
       const reverse = flash.getSessionState();
       assert.equal(reverse.sessionId, before.sessionId);
-      assert.deepEqual(reverse.cardQueue.map(item => item.wordId), ['alpha', 'bravo', 'charlie']);
+      assert.deepEqual(reverse.cardQueue.map(item => item.wordId), ['alpha', 'bravo', 'charlie', 'alpha']);
       assert.deepEqual(reverse.cardQueue[0], before.cardQueue[0]);
       assert.equal(reverse.queueIndex, 1);
       assert.equal(reverse.cardQueue[1].revealed, false);
@@ -208,7 +210,7 @@ test('integrated recall flow, keyboard, exact resume, import and missed-card com
       assert.equal($('fc-front-word').textContent, 'charlie');
       assert.equal($('recall-answer-input').value, '');
       assert.equal($('fc-answer').hidden, true);
-      assert.deepEqual(switchedBack.cardQueue.map(item => item.wordId), ['alpha', 'charlie', 'bravo']);
+      assert.deepEqual(switchedBack.cardQueue.map(item => item.wordId), ['alpha', 'charlie', 'alpha', 'bravo']);
       assert.deepEqual(await storage.idbGet('metadata', switchedBack.key), switchedBack);
       flash.resetForUser();
       await flash.startNewSession({ restore: true });
@@ -252,9 +254,9 @@ test('integrated recall flow, keyboard, exact resume, import and missed-card com
       assert.equal(flash.getSessionState().recallDirection, 'en-vi');
       assert.equal($('fc-front-word').textContent, 'new');
     });
-    await t.test('a sole missed word can be retried in English to Vietnamese without losing progress', async () => {
+    await t.test('a sole missed word cycles back immediately in Practice and can switch to English to Vietnamese', async () => {
       const { saveSettings } = await import('../js/core/settings.js');
-      for (const miss of ['typed', 'continued', 'again']) {
+      for (const miss of ['typed', 'again']) {
         const user = `Single missed word fixture ${miss}`;
         saveSettings(user, { recallDirection: 'vi-en', autoPronounce: false });
         await storage.mutateWords([{ id: 'only', username: user, patch: { word: 'auditorium', meaning: 'hội trường' } }]);
@@ -272,34 +274,16 @@ test('integrated recall flow, keyboard, exact resume, import and missed-card com
         }
         const failed = flash.getSessionState();
         assert.equal(failed.cardQueue[0].grade, 0);
-        assert.equal(failed.cardQueue.length, 1);
-        assert.equal(context.sessionCompleted, true);
-        const ledger = await storage.idbGet('metadata', failed.ledgerKey);
-        if (miss === 'continued') {
-          $('btn-fc-next').click();
-          await until(() => flash.getSessionState().queueIndex === 1);
-        }
-        $('recall-en-vi').click();
-        await until(() => flash.getSessionState().recallDirection === 'en-vi');
-        const switched = flash.getSessionState();
-        assert.equal(switched.sessionId, failed.sessionId);
-        assert.equal(switched.completedAttempts, failed.completedAttempts);
-        assert.deepEqual(switched.pendingMisses, ['only']);
-        assert.equal(switched.queueIndex, 1);
-        assert.deepEqual(await storage.idbGet('metadata', failed.ledgerKey), ledger);
-
-        flash.resetForUser();
-        await flash.startNewSession({ restore: true });
-        assert.deepEqual(flash.getSessionState(), switched);
-        assert.equal($('btn-session-continue').hidden, true);
-        await storage.mutateWords([{ id: 'only', username: user, patch: { dueDate: new Date(Date.now() - 1).toISOString() } }]);
-        await context.refreshVocabulary(user);
-        $('btn-session-continue').click();
-        await until(() => flash.getSessionState().queueIndex === 0);
-        assert.equal($('fc-front-word').textContent, 'auditorium');
-        await flash.revealCard();
+        assert.equal(failed.cardQueue.length, 2);
+        assert.equal(failed.queueIndex, 1);
+        assert.equal(context.sessionCompleted, false);
+        assert.equal(failed.cardQueue[1].wordId, 'only');
+        assert.equal(failed.cardQueue[1].graded, false);
+        $('recall-answer-input').value = 'auditorium';
+        await flash.submitReverseAnswer();
         await flash.gradeRecall(2);
         assert.deepEqual(flash.getSessionState().pendingMisses, []);
+        assert.equal(context.sessionCompleted, true);
       }
     });
     await t.test('Mastered words leave saved Daily queues and open in Due Reviews when eligible', async () => {

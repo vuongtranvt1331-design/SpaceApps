@@ -1,4 +1,5 @@
 """Build static cache metadata; no network, database, or user-storage access."""
+import argparse
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
 from datetime import datetime, timezone, timedelta
@@ -7,6 +8,7 @@ import json
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
+SAIGON_TZ = timezone(timedelta(hours=7))
 VERSION = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))['version']
 # Reuse the same approved Hub logo bytes across game loading screens. They are
 # cached on first view, not downloaded as part of the installation precache.
@@ -21,8 +23,44 @@ def write_if_changed(path, text):
         path.write_text(text, encoding='utf-8')
 
 
-def build():
-    release_day = datetime.now(timezone(timedelta(hours=7))).date()
+def format_saigon_display(iso_str):
+    dt = datetime.fromisoformat(iso_str).astimezone(SAIGON_TZ)
+    return dt.strftime('%d/%m/%Y %H:%M')
+
+
+def load_lexical_release(now_dt, update_lexical=False, lexical_version=None):
+    path = ROOT / 'lexical-release.json'
+    if path.exists():
+        data = json.loads(path.read_text(encoding='utf-8'))
+    else:
+        data = {'name': 'LexicalSpace', 'version': '0.0.1', 'date': now_dt.date().isoformat(),
+                'updatedAt': now_dt.isoformat(timespec='seconds')}
+    if lexical_version:
+        data['version'] = lexical_version
+    if update_lexical or lexical_version or not path.exists():
+        data['date'] = now_dt.date().isoformat()
+        data['updatedAt'] = now_dt.isoformat(timespec='seconds')
+        write_if_changed(path, json.dumps(data, indent=2) + '\n')
+    return data
+
+
+def build(update_lexical=False, lexical_version=None, keep_hub_time=False):
+    now_dt = datetime.now(SAIGON_TZ).replace(second=0, microsecond=0)
+    release_path = ROOT / 'suite/release.json'
+    prev_release = json.loads(release_path.read_text(encoding='utf-8')) if release_path.exists() else {}
+    if keep_hub_time and prev_release.get('updatedAt'):
+        hub_updated_at = prev_release['updatedAt']
+        hub_day = prev_release.get('date') or datetime.fromisoformat(hub_updated_at).astimezone(SAIGON_TZ).date().isoformat()
+    else:
+        hub_updated_at = now_dt.isoformat(timespec='seconds')
+        hub_day = now_dt.date().isoformat()
+    hub_display = format_saigon_display(hub_updated_at)
+
+    lexical_release = load_lexical_release(now_dt, update_lexical=update_lexical, lexical_version=lexical_version)
+    lexical_ver = lexical_release['version']
+    lexical_updated_at = lexical_release['updatedAt']
+    lexical_day = lexical_release.get('date') or datetime.fromisoformat(lexical_updated_at).astimezone(SAIGON_TZ).date().isoformat()
+    lexical_display = format_saigon_display(lexical_updated_at)
     versioned = [*list((ROOT / 'suite').rglob('*.js')), *list((ROOT / 'suite').rglob('*.css'))]
     versioned += [ROOT / name for name in (
         'js/features/loading.js', 'js/features/appearance.js', 'js/features/interface-language.js', 'css/main.css', 'css/fonts.css', 'css/utilities.css', 'apps/poker/css/utilities.css', 'apps/sky-dominators/css/utilities.css', 'css/recall-ui.css', 'css/lexical-layout.css', 'css/theme.css', 'css/entry-ui.css', 'js/core/offline.js', 'apps/grammar/js/app.js', 'apps/grammar/css/style.css',
@@ -72,11 +110,23 @@ def build():
             for tag, value in [
                 (r'<span data-hub-version>[^<]*</span>', f'<span data-hub-version>v{VERSION}</span>'),
                 (r'<time data-hub-date datetime="[^"]+">[^<]*</time>',
-                 f'<time data-hub-date datetime="{release_day.isoformat()}">{release_day:%d/%m/%Y}</time>'),
+                 f'<time data-hub-date datetime="{hub_updated_at}">{hub_display}</time>'),
             ]:
                 updated, count = re.subn(tag, value, updated)
                 if count != 1:
                     raise ValueError('Expected a single version and date in SPACE-APP settings')
+        # LexicalSpace carries its own independent version and timestamp from lexical-release.json.
+        if page == ROOT / 'index.html':
+            for tag, value in [
+                (r'<span data-lexical-version>[^<]*</span>', f'<span data-lexical-version>v{lexical_ver}</span>'),
+                (r'<span class="drawer-build-ref" data-lexical-build-ref>[^<]*</span>',
+                 f'<span class="drawer-build-ref" data-lexical-build-ref>LexicalSpace-v{lexical_ver}</span>'),
+                (r'<time data-lexical-date datetime="[^"]+">[^<]*</time>',
+                 f'<time data-lexical-date datetime="{lexical_updated_at}">{lexical_display}</time>'),
+            ]:
+                updated, count = re.subn(tag, value, updated)
+                if count < 1:
+                    raise ValueError('Expected LexicalSpace version and date markers in index.html')
         if updated != text:
             write_if_changed(page, updated)
 
@@ -106,7 +156,7 @@ def build():
             continue
         if any(part in excluded for part in Path(relative).parts):
             continue
-        if relative in {'service-worker.js', 'suite/release.json', 'docs/suite-baseline.json', 'PROJECT-CONTEXT.json'} or relative.endswith('/service-worker.js'):
+        if relative in {'service-worker.js', 'suite/release.json', 'lexical-release.json', 'docs/suite-baseline.json', 'PROJECT-CONTEXT.json'} or relative.endswith('/service-worker.js'):
             continue
         # Sentence data is fetched only when the student opens that lesson.
         if relative.startswith('apps/quick-ears/lesson-packs/') and path.name != 'available.json':
@@ -120,15 +170,22 @@ def build():
     fingerprints = [name + '\0' + hashlib.sha256((ROOT / name.removeprefix('./')).read_bytes()).hexdigest() for name in [*core, *SHARED_LOGOS] if name != './']
     digest = hashlib.sha256((worker + '\n' + '\n'.join(fingerprints)).encode()).hexdigest()[:14]
     write_if_changed(ROOT / 'service-worker.js', worker.replace('__VERSION__', VERSION + '-' + digest).replace('__CORE__', json.dumps(core)).replace('__SHARED_LOGOS__', json.dumps(SHARED_LOGOS)))
-    release = {'name': 'SpaceApps', 'lexicalVersion': VERSION,
-               'date': release_day.isoformat(),
+    release = {'name': 'SpaceApps', 'version': VERSION, 'date': hub_day, 'updatedAt': hub_updated_at,
+               'lexicalVersion': lexical_ver, 'lexicalDate': lexical_day, 'lexicalUpdatedAt': lexical_updated_at,
                'root': 'SpaceApps',
                'modules': ['lexical', 'grammar', 'arcade', 'quick-drawn', 'sky-dominators', 'space-dominators', 'poker', 'vocabulary-test', 'companion', 'quick-ears', 'tools', 'family'],
                'cacheVersion': digest}
-    write_if_changed(ROOT / 'suite/release.json', json.dumps(release, indent=2))
-    print(json.dumps({'version': VERSION, 'cache': digest, 'coreFiles': len(core),
+    write_if_changed(release_path, json.dumps(release, indent=2))
+    print(json.dumps({'version': VERSION, 'updatedAt': hub_updated_at,
+                      'lexicalVersion': lexical_ver, 'lexicalUpdatedAt': lexical_updated_at,
+                      'cache': digest, 'coreFiles': len(core),
                       'coreMB': round(sum((ROOT / n.removeprefix('./')).stat().st_size for n in core if n != './') / 1048576, 2)}))
 
 
 if __name__ == '__main__':
-    build()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--update-lexical', action='store_true', help='Refresh lexical-release.json timestamp to now')
+    parser.add_argument('--lexical-version', default=None, help='Set LexicalSpace version in lexical-release.json')
+    parser.add_argument('--keep-hub-time', action='store_true', help='Keep existing SPACE-APP date/updatedAt unchanged')
+    args = parser.parse_args()
+    build(update_lexical=args.update_lexical, lexical_version=args.lexical_version, keep_hub_time=args.keep_hub_time)

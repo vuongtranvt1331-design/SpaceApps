@@ -316,6 +316,7 @@ function setupSettings() {
     if (focus) (open ? $('btn-back-settings') : guideButton).focus();
   }
   function dismiss() {
+    context.commitPendingSettings?.();
     dialog.hidden = true;
     trigger.setAttribute('aria-expanded', 'false');
     updateProfileLock();
@@ -411,7 +412,13 @@ export function setupNavigation({ retryStartup } = {}) {
       context.SoundManager.playSelect();
       setDrawer(false, { restoreFocus: false });
       focusNavigation();
-      switchView(button.dataset.target);
+      if (button.dataset.practiceMode) {
+        context.reviewMode = button.dataset.practiceMode;
+        context.activeSpecialCollection = null;
+        switchView('view-review', { forceSession: true });
+      } else {
+        switchView(button.dataset.target);
+      }
     });
   });
   navigation.querySelectorAll('a[href]').forEach(link => {
@@ -491,20 +498,24 @@ export function setupNavigation({ retryStartup } = {}) {
   });
 }
 
-export function switchView(viewId, { render = true } = {}) {
+export function switchView(viewId, { render = true, forceSession = false } = {}) {
   const target = $(viewId);
   if (!target?.classList.contains('view-panel')) return;
   if (target.classList.contains('hidden')) context.navigationGeneration = (context.navigationGeneration || 0) + 1;
   document.querySelectorAll('.view-panel').forEach(panel => panel.classList.toggle('hidden', panel !== target));
-  $('btn-open-drawer').innerHTML = icon(viewIcons[viewId] || 'cards');
+  const modeIcon = viewId === 'view-review' && context.reviewMode === 'review' ? 'check' : (viewIcons[viewId] || 'cards');
+  $('btn-open-drawer').innerHTML = icon(modeIcon);
   document.querySelectorAll('#drawer-navigation button[data-target]').forEach(button => {
-    const active = button.dataset.target === viewId;
+    const mode = button.dataset.practiceMode;
+    const active = mode
+      ? viewId === 'view-review' && (context.reviewMode === 'review' ? mode === 'review' : mode === 'learning')
+      : button.dataset.target === viewId;
     if (active) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
   });
   if (viewId !== 'view-entry') context.cancelQuickFill();
   if (viewId !== 'view-review') context.pausePracticeAudio();
-  if (!render || !context.currentUser) return;
+  if ((!render && !forceSession) || !context.currentUser) return;
 
   switch (viewId) {
     case 'view-review': void context.startNewSession(); break;

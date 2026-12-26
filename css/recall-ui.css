@@ -118,32 +118,38 @@
 .reverse-recall-form {
   display: grid;
   grid-column: 1 / -1;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: var(--recall-action-gap);
 }
 .reverse-recall-form[hidden] { display: none; }
-.reverse-recall-form input {
-  grid-column: span 3;
+.reverse-recall-form textarea {
   width: 100%;
   min-width: 0;
   min-height: var(--recall-action-height);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--surface);
   color: var(--ink);
   font-size: 16px;
-  padding: 8px 10px;
+  line-height: 1.35;
+  padding: 8px 12px;
+  resize: none;
+  overflow-y: auto;
 }
 .reverse-recall-form button {
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   min-height: var(--recall-action-height);
   border: 1px solid #1b3246;
-  border-radius: 10px;
+  border-radius: 12px;
   background: #1b3246;
   color: #fff;
+  font-size: 15px;
+  font-weight: 800;
 }
-.reverse-recall-form button svg { width: 22px; height: 22px; }
+.reverse-recall-form button svg { width: 20px; height: 20px; }
 .recall-feedback {
   min-width: 0;
   margin: 0;
@@ -165,24 +171,25 @@
   color: var(--on-primary);
 }
 .recall-action-bar {
-  --recall-action-gap: 6px;
-  --recall-action-height: 60px;
+  --recall-action-gap: 8px;
+  --recall-action-height: 54px;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  align-items: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
   gap: var(--recall-action-gap);
 }
 .grade-button {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   min-width: 0;
   min-height: var(--recall-action-height);
-  padding: 3px;
+  padding: 8px 10px;
   border: 1px solid;
-  border-radius: 10px;
-  font-size: clamp(10px, 3vw, 13px);
+  border-radius: 12px;
+  font-size: clamp(13px, 3.6vw, 15px);
   font-weight: 800;
   line-height: 1.2;
 }
@@ -283,8 +290,6 @@
 
 .startup-loader{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:var(--page-bg);opacity:1;transition:opacity .16s ease;pointer-events:auto}.startup-loader.is-ready{opacity:0;pointer-events:none}.startup-panel{text-align:center;color:var(--muted);font:12px system-ui,sans-serif}.startup-mark{width:64px;height:64px;border:1px solid var(--line);border-radius:16px;display:grid;place-items:center;margin:0 auto 18px;color:var(--primary);font-size:26px;font-weight:800;background:var(--surface)}.startup-type{height:32px;color:var(--ink);font:700 21px ui-monospace,monospace;margin-bottom:12px}.startup-caret{color:var(--primary)}
 
-.library-rail-button[data-action="favorite"][aria-pressed="true"] { color: var(--danger); }
-.library-rail-button[data-action="favorite"][aria-pressed="true"] svg { fill: var(--danger); }
 .library-rail-button[data-action="mastery"] { color: var(--success); }
 .library-rail-button[data-action="mastery"][aria-pressed="true"] { color: var(--danger); }
 
@@ -407,7 +412,7 @@
   .check-actions > button { flex: 1 1 100%; }
 }
 @media (max-width: 360px) {
-  .recall-action-bar { --recall-action-gap: 4px; --recall-action-height: 56px; }
+  .recall-action-bar { --recall-action-gap: 6px; --recall-action-height: 50px; }
 }
 @media (max-width: 360px), (max-height: 650px) {
   .vocab-card-column { padding: 12px 8px 12px 12px; gap: 8px; }

@@ -135,8 +135,6 @@ input, textarea, select { accent-color: var(--primary); }
 .library-rail-button[data-action="delete"], .topic-option-actions button[data-deck-action="delete"] { color: var(--danger); }
 .library-rail-button[data-action="mastery"] { color: var(--success); }
 .library-rail-button[data-action="mastery"][aria-pressed="true"] { color: var(--danger); }
-.library-rail-button[data-action="favorite"][aria-pressed="true"],
-.library-rail-button[data-action="favorite"][aria-pressed="true"] svg { color: var(--danger); fill: var(--danger); }
 .entry-primary, #btn-login-submit, #btn-fc-reveal, #btn-fc-previous,
 .profile-avatar-button {
   background: var(--primary);

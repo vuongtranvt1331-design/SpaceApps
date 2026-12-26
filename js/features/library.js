@@ -135,19 +135,20 @@ export async function commitVocabularyChanges(changes, metadata = [], user = con
 }
 export function updateBadges() {
   if ($('badge-library-count')) $('badge-library-count').textContent = context.wordsData.length;
+  void context.updateMenuBadges?.();
 }
 export function renderLibraryTopicUpwardMenu(topics) {
   const list = $('lib-topic-options-list'); if (!list) return;
   list.replaceChildren();
-  for (const topic of new Set(['ALL', 'FAVORITES', ...topics])) {
+  for (const topic of new Set(['ALL', ...topics])) {
     const row = document.createElement('div'); row.className = 'topic-option';
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'topic-option-label';
-    button.textContent = topic === 'ALL' ? interfaceText('All topics') : topic === 'FAVORITES' ? interfaceText('Favorites') : topic;
+    button.textContent = topic === 'ALL' ? interfaceText('All topics') : topic;
     button.addEventListener('click', () => { context.librarySelectedTopic = topic; $('lib-topic-upward-menu').classList.add('hidden'); renderLibrary(); updateTopicDropdowns(); });
     row.append(button);
-    if (!['ALL', 'FAVORITES'].includes(topic)) {
+    if (topic !== 'ALL') {
       const actions = document.createElement('div');
       actions.className = 'topic-option-actions';
       actions.setAttribute('role', 'group');
@@ -180,10 +181,6 @@ export function updateTopicDropdowns() {
   const topics = getAlphabeticalTopics(); saveUserTopics();
   context.renderReviewTopicUpwardMenu(topics); context.renderEntryTopicCards(topics); renderLibraryTopicUpwardMenu(topics);
 }
-export async function toggleWordFavorite(id) {
-  const word = context.wordsData.find(w => w.id === id); if (!word) return;
-  await commitVocabularyChanges([{ id, patch: { isFavorite: !word.isFavorite } }]);
-}
 export async function editWord(id, patch) {
   const word = context.wordsData.find(w => w.id === id); if (!word) throw new Error('Word not found.');
   const validation = validateVocabulary({ ...word, ...patch }); if (!validation.valid) throw new Error(validation.errors.join(' '));
@@ -197,7 +194,9 @@ export async function updateWordMemory(id, status) {
   await commitVocabularyChanges([{ id, expectedVersion: word, patch }]);
 }
 export function updateLibraryTabsUI() {
-  for (const [id, tab] of [['btn-lib-tab-known', 'known'], ['btn-lib-tab-unknown', 'unknown'], ['btn-lib-tab-favorites', 'favorites']]) $(id)?.setAttribute('aria-pressed', String(context.libraryTab === tab));
+  const tab = context.libraryTab === 'known' ? 'known' : 'unknown';
+  context.libraryTab = tab;
+  for (const [id, name] of [['btn-lib-tab-known', 'known'], ['btn-lib-tab-unknown', 'unknown']]) $(id)?.setAttribute('aria-pressed', String(tab === name));
 }
 export function renderVocabularyCardHtml(word) {
   const flipped = flippedCards.has(word.id), id = esc(word.id);
@@ -217,7 +216,6 @@ export function renderVocabularyCardHtml(word) {
     { action: 'flip', label: 'Flip library card', pressed: flipped, controls: `library-flip-${id}` },
     { action: 'mastery', symbol: mastered ? 'again' : 'check', label: 'Mastered',
       title: mastered ? 'Mark as Unknown' : 'Mark as Mastered', pressed: mastered },
-    { action: 'favorite', symbol: 'heart', label: 'Favorite word', pressed: Boolean(word.isFavorite) },
     { action: 'audio', label: 'Pronounce word' },
     { action: 'edit', label: 'Edit word' },
     { action: 'delete', label: 'Delete word' }
@@ -270,9 +268,8 @@ export function renderLibrary() {
   $('btn-lib-clear-search')?.classList.toggle('hidden', !query);
   const activeButton = container.contains(document.activeElement) ? document.activeElement.closest('button[data-action]') : null;
   const filtered = context.wordsData.filter(w => (context.libraryTab !== 'known' || isLibraryMastered(w)) &&
-    (context.libraryTab !== 'unknown' || !isLibraryMastered(w)) && (context.libraryTab !== 'favorites' || w.isFavorite) &&
-    (context.librarySelectedTopic !== 'FAVORITES' || w.isFavorite) &&
-    (['ALL', 'FAVORITES'].includes(context.librarySelectedTopic) || wordTopics(w).includes(context.librarySelectedTopic)) &&
+    (context.libraryTab !== 'unknown' || !isLibraryMastered(w)) &&
+    (context.librarySelectedTopic === 'ALL' || wordTopics(w).includes(context.librarySelectedTopic)) &&
     [w.word, w.meaning, w.sense, w.pos].some(v => v.toLowerCase().includes(query))).sort((a, b) => {
       const levelA = recallLevelFor(a) ?? 0;
       const levelB = recallLevelFor(b) ?? 0;
@@ -291,7 +288,7 @@ export function renderLibrary() {
   }
 }
 export function setupLibraryModule() {
-  for (const [id, tab] of [['btn-lib-tab-known', 'known'], ['btn-lib-tab-unknown', 'unknown'], ['btn-lib-tab-favorites', 'favorites']]) $(id)?.addEventListener('click', () => { context.libraryTab = tab; renderLibrary(); });
+  for (const [id, tab] of [['btn-lib-tab-known', 'known'], ['btn-lib-tab-unknown', 'unknown']]) $(id)?.addEventListener('click', () => { context.libraryTab = tab; renderLibrary(); });
   $('btn-lib-create-topic')?.addEventListener('click', () => $('lib-topic-create-box').classList.toggle('hidden'));
   $('btn-close-lib-topic-box')?.addEventListener('click', () => $('lib-topic-create-box').classList.add('hidden'));
   $('btn-save-lib-topic')?.addEventListener('click', () => { if (addUserTopic($('input-lib-topic-name').value)) { $('input-lib-topic-name').value = ''; $('lib-topic-create-box').classList.add('hidden'); } });
@@ -316,7 +313,6 @@ export function setupLibraryModule() {
     const user = context.currentUser, generation = context.accountGeneration;
     try {
       if (button.dataset.action === 'mastery') await updateWordMemory(word.id, isLibraryMastered(word) ? 'not_remembered' : 'mastered');
-      if (button.dataset.action === 'favorite') await toggleWordFavorite(word.id);
       if (button.dataset.action === 'flip') flipLibraryCard(word.id);
       if (button.dataset.action === 'audio') context.playAudio(word);
       if (button.dataset.action === 'delete') await window.deleteWordDirectly(word.id);

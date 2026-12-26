@@ -143,7 +143,7 @@ test('login, profile switch and sign-out restore only the selected profile’s q
     assert.equal(footer.tagName, 'FOOTER');
     assert.match(footer.textContent, /LexicalSpace v\d+\.\d+\.\d+/);
     assert.match(footer.textContent, /LexicalSpace-v\d+/);
-    assert.match(footer.querySelector('time').dateTime, /^\d{4}-\d{2}-\d{2}$/);
+    assert.match(footer.querySelector('time').dateTime, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+07:00$/);
     assert.equal($('drawer').inert, true);
     $('btn-open-drawer').click();
     assert.equal(document.activeElement, nav('view-review'));

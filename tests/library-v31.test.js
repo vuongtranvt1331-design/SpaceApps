@@ -37,7 +37,7 @@ test('library flips from either face, preserves rail focus, and clears profile-l
     $('view-library').classList.remove('hidden');
     renderLibrary();
     assert.deepEqual([...card().querySelectorAll('.library-toolbar button')].map(button => button.dataset.action),
-      ['flip', 'mastery', 'favorite', 'audio', 'edit', 'delete']);
+      ['flip', 'mastery', 'audio', 'edit', 'delete']);
     assert.ok(card().classList.contains('grade-1'));
     const sample = document.createElement('div');
     for (const grade of [undefined, 0, 1, 2, 3]) {
@@ -67,15 +67,6 @@ test('library flips from either face, preserves rail focus, and clears profile-l
     assert.equal(pronunciations[0].audioUrl, 'https://recording.test/adapt.mp3');
     assert.equal(card().classList.contains('is-flipped'), true);
 
-    const favorite = card().querySelector('[data-action="favorite"]');
-    favorite.focus();
-    const saved = new Promise(resolve => { context.updateStatusBadge = resolve; });
-    favorite.click();
-    await saved;
-    assert.equal(card().classList.contains('is-flipped'), true);
-    assert.equal(document.activeElement, card().querySelector('[data-action="favorite"]'));
-    assert.equal((await readUserWords(user))[0].isFavorite, true);
-
     async function toggleMastery(pressed, title, expectedLevel) {
       const button = card().querySelector('[data-action="mastery"]');
       assert.equal(button.getAttribute('aria-label'), 'Mastered');
@@ -97,11 +88,11 @@ test('library flips from either face, preserves rail focus, and clears profile-l
     }
 
     assert.equal(await toggleMastery(false, 'Mark as Mastered', 4), 'mastered');
-    const tabs = ['unknown', 'favorites', 'known'].map(tab => $(`btn-lib-tab-${tab}`));
+    const tabs = ['unknown', 'known'].map(tab => $(`btn-lib-tab-${tab}`));
     assert.ok(tabs.every(tab => tab.classList.contains('practice-mode-button') && !tab.classList.contains('bg-indigo-600')));
     const selectedTabs = () => tabs.filter(tab => tab.getAttribute('aria-pressed') === 'true');
     $('btn-lib-tab-known').click();
-    assert.deepEqual(selectedTabs(), [tabs[2]]);
+    assert.deepEqual(selectedTabs(), [tabs[1]]);
     assert.equal(card().querySelector('[data-action="mastery"]').getAttribute('aria-pressed'), 'true');
     assert.ok(card().classList.contains('grade-3'));
     assert.equal(await toggleMastery(true, 'Mark as Unknown', 2), 'not_remembered');

@@ -233,7 +233,8 @@ test('recall levels group every mastered word with Easy and return demoted words
   assert.equal(firstRealReview.dueDate, addCalendarDays(now, 1));
   const demoted = normalize({ ...manual, masteryOverride: 'not_remembered' });
   assert.equal(demoted.recallLevel, 3);
-  assert.deepEqual(selectPracticeWords([demoted], { now }).review, [demoted]);
+  assert.deepEqual(selectPracticeWords([demoted], { now, mode: 'review' }).review, [demoted]);
+  assert.deepEqual(selectPracticeWords([demoted], { now }).fresh, []);
   const secondMiss = scheduleReview(scheduleReview(learned, 0, now), 0, now);
   assert.equal(secondMiss.recallLevel, 1);
 });
@@ -275,16 +276,20 @@ test('a card promoted in Due Reviews satisfies its immediate review in the same 
   assert.deepEqual(selectPracticeWords([dailyPromotion], { now, mode: 'review' }).review, [dailyPromotion]);
   assert.deepEqual(selectPracticeWords([dailyPromotion], { now, repeat: true }).review, []);
 });
-test('practice queues the full eligible backlog and prioritizes oldest due reviews', () => {
+test('practice queues unmastered words and review prioritizes oldest due level 3-4 words', () => {
   const now = 5000;
-  const words = Array.from({ length: 1000 }, (_, i) => normalize({ id: String(i).padStart(4, '0'), word: 'word', meaning: 'meaning', reviewCount: i < 900 ? 1 : 0, dueDate: new Date(i).toISOString() }));
-  words.push(normalize({ id: 'future', word: 'future', reviewCount: 1, dueDate: new Date(now + 1).toISOString() }));
+  const words = Array.from({ length: 1000 }, (_, i) => normalize({
+    id: String(i).padStart(4, '0'), word: 'word', meaning: 'meaning',
+    reviewCount: i < 900 ? 1 : 0, recallLevel: i < 900 ? 3 : null, dueDate: new Date(i).toISOString()
+  }));
+  words.push(normalize({ id: 'future', word: 'future', reviewCount: 1, recallLevel: 3, dueDate: new Date(now + 1).toISOString() }));
   const chosen = selectPracticeWords(words, { now });
-  assert.equal(chosen.review.length, 900); assert.equal(chosen.fresh.length, 100); assert.equal(chosen.review[0].id, '0000');
+  assert.equal(chosen.review.length, 0); assert.equal(chosen.fresh.length, 100);
   const reviewOnly = selectPracticeWords(words, { mode: 'review', now });
   assert.equal(reviewOnly.review.length, 900); assert.equal(reviewOnly.fresh.length, 0);
+  assert.equal(reviewOnly.review[0].id, '0000');
 });
-test('Daily practice gives Hard and Good review priority and budgets early reviews separately from new words', () => {
+test('Practice selects unmastered words (new, level 1, level 2) and Review selects due level 3-4 words', () => {
   const now = new Date(2026, 10, 6, 9).getTime();
   const card = (id, lastGrade, days, extra = {}) => normalize({
     ...patch, id, lastGrade, reviewCount: 1, lastReviewedAt: now - 60_000, dueDate: addCalendarDays(now, days), ...extra
@@ -292,45 +297,38 @@ test('Daily practice gives Hard and Good review priority and budgets early revie
   const words = [
     card('easy-due', 3, -10), card('easy-future', 3, 3, { masteredReviewPending: false }),
     card('again-due', 0, -9), card('good-due', 2, -8), card('good-future', 2, 1),
-    card('hard-due', 1, -2), card('hard-new-today', 1, 2), card('hard-future', '1', 4), card('already-reviewed', 2, 3),
+    card('hard-due', 1, -2), card('hard-future', '1', 4),
     card('retry', 1, 5), card('fresh', null, 0, { reviewCount: 0, lastReviewedAt: null })
   ];
-  const ledger = { dailyNewIds: ['hard-new-today'], dailyReviewIds: ['already-reviewed'] };
-  const ids = words => words.map(word => word.id);
-  const daily = selectPracticeWords(words, { now, ledger, retryIds: ['retry'] });
-  assert.deepEqual(ids(daily.fresh), ['fresh']);
-  assert.deepEqual(ids(daily.review), ['hard-due', 'hard-new-today', 'hard-future', 'good-due', 'good-future', 'again-due']);
-  assert.equal(daily.limited, false);
-  const limited = selectPracticeWords(words, { now, ledger, settings: { dailyReviewLimit: 2 }, preferredIds: ['good-due', 'hard-new-today'] });
-  assert.deepEqual(ids(limited.review), ['hard-new-today']);
-  assert.equal(limited.limited, true);
-  const exhausted = selectPracticeWords(words, { now, ledger, settings: { dailyReviewLimit: 1 } });
-  assert.deepEqual(ids(exhausted.review), []);
+  const ledger = { dailyNewIds: ['done-1'], dailyReviewIds: ['already-reviewed'] };
+  const ids = list => list.map(word => word.id);
+  const practice = selectPracticeWords(words, { now, ledger, retryIds: ['retry'] });
+  assert.deepEqual(ids(practice.review), []);
+  assert.deepEqual(ids(practice.fresh), ['hard-due', 'hard-future', 'again-due', 'fresh']);
+  assert.equal(practice.limited, false);
+  const limitedPractice = selectPracticeWords(words, { now, ledger, settings: { dailyNewLimit: 3 }, preferredIds: ['fresh'] });
+  assert.deepEqual(ids(limitedPractice.fresh), ['fresh', 'hard-due']);
+  assert.equal(limitedPractice.limited, true);
   const dueOnly = selectPracticeWords(words, { now, ledger, mode: 'review' });
-  assert.deepEqual(ids(dueOnly.review), ['easy-due', 'again-due', 'good-due', 'hard-due']);
+  assert.deepEqual(ids(dueOnly.review), ['easy-due', 'good-due']);
   assert.deepEqual(dueOnly.fresh, []);
-  const favoriteWords = words.map(word => ({ ...word, isFavorite: true }));
-  const favorites = selectPracticeWords(favoriteWords, { now, ledger, mode: 'favorites', favorites: true });
-  assert.deepEqual(ids(favorites.review), ids(dueOnly.review));
-  assert.deepEqual(ids(favorites.fresh), ['fresh']);
-  assert.deepEqual(ids(selectPracticeWords(favoriteWords, { now, ledger, favorites: true }).review), ['again-due', 'good-due', 'hard-due']);
+  const limitedReview = selectPracticeWords(words, { now, ledger, mode: 'review', settings: { dailyReviewLimit: 1 } });
+  assert.deepEqual(ids(limitedReview.review), []);
+  assert.equal(limitedReview.limited, true);
 });
-test('manual Daily practice rounds can repeat counted cards without adding new cards or bypassing a zero review cap', () => {
+test('manual Review rounds respect zero caps while Practice only uses dailyNewLimit', () => {
   const now = new Date(2026, 10, 6, 9).getTime();
   const card = (id, lastGrade, reviewCount = 1) => normalize({
-    ...patch, id, lastGrade, reviewCount, lastReviewedAt: reviewCount ? now - 60_000 : null, dueDate: lastGrade === 0 ? new Date(now).toISOString() : addCalendarDays(now, 1)
+    ...patch, id, lastGrade, reviewCount, lastReviewedAt: reviewCount ? now - 60_000 : null,
+    dueDate: lastGrade === 0 ? new Date(now).toISOString() : addCalendarDays(now, 1)
   });
   const words = [card('again-counted', 0), card('easy', 3), card('hard', 1), card('good', 2), card('fresh', null, 0)];
-  const options = { now, repeat: true, ledger: { dailyNewIds: ['hard'], dailyReviewIds: ['again-counted'] } };
-  const reviewIds = settings => selectPracticeWords(words, { ...options, settings }).review.map(word => word.id);
-  assert.deepEqual(selectPracticeWords(words, options).fresh, []);
-  assert.ok(!selectPracticeWords(words, { ...options, now: now - 1 }).review.some(word => word.id === 'again-counted'));
-  assert.deepEqual(reviewIds({}), ['hard', 'good', 'again-counted']);
-  assert.deepEqual(reviewIds({ dailyReviewLimit: 2 }), ['hard', 'good', 'again-counted']);
-  assert.deepEqual(reviewIds({ dailyReviewLimit: 1 }), ['hard']);
-  assert.deepEqual(reviewIds({ dailyReviewLimit: 0 }), ['hard']);
-  assert.equal(selectPracticeWords(words, { ...options, settings: { dailyReviewLimit: 0 } }).limited, true);
-  assert.deepEqual(selectPracticeWords(words, { ...options, mode: 'review' }).review.map(word => word.id).sort(), ['again-counted', 'easy', 'hard']);
+  const ledger = { dailyNewIds: [], dailyReviewIds: ['easy'] };
+  const practiceWithZeroReview = selectPracticeWords(words, { now, ledger, settings: { dailyReviewLimit: 0 } });
+  assert.deepEqual(practiceWithZeroReview.fresh.map(w => w.id), ['hard', 'again-counted', 'fresh']);
+  assert.equal(practiceWithZeroReview.limited, false);
+  const reviewRepeat = selectPracticeWords(words, { now, repeat: true, mode: 'review', ledger });
+  assert.deepEqual(reviewRepeat.review.map(w => w.id), ['easy']);
 });
 test('successful early reviews record a grade without moving scheduled repetition or due date', () => {
   const now = new Date(2026, 10, 6, 9).getTime();

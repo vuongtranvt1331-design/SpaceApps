@@ -7,9 +7,13 @@ export function addCalendarDays(now, days) { const d = new Date(now); d.setDate(
 const hasReviewHistory = word => Number(word.reviewCount) > 0 || timestamp(word.lastReviewedAt) > 0;
 const hasPendingMasteredReview = word => recallLevelFor(word) === 4 && word.masteredReviewPending !== false;
 export const isNewWord = word => !hasReviewHistory(word) && recallLevelFor(word) === null;
-export const isDailyPracticeWord = word => recallLevelFor(word) !== 4;
+export const isDailyPracticeWord = word => {
+  const level = recallLevelFor(word);
+  return level === null || level === 1 || level === 2;
+};
 const isScheduledDue = (word, now) => (hasReviewHistory(word) || isNewWord(word)) && timestamp(word.dueDate ?? word.due) <= now;
-export const isDue = (word, now = Date.now()) => !word.deleted && (hasPendingMasteredReview(word) || isScheduledDue(word, now));
+export const isDue = (word, now = Date.now()) => !word.deleted &&
+  (hasPendingMasteredReview(word) || (recallLevelFor(word) === 3 && !hasReviewHistory(word)) || isScheduledDue(word, now));
 // SM-2-inspired intervals advance after scheduled successes on distinct calendar days.
 export function scheduleReview(record, grade, now = Date.now(), { earlyReview = false, inDueReview = false } = {}) {
   if (![0, 1, 2, 3].includes(grade)) throw new Error('Invalid recall grade.');
@@ -67,43 +71,67 @@ export function shufflePracticeWords(words) {
   return shuffled;
 }
 
-export function selectPracticeWords(words, { mode = 'learning', topic = 'ALL', favorites = false, repeat = false, now = Date.now(),
+export function countMenuBudgets(words, { ledger, settings = {}, now = Date.now() } = {}) {
+  const active = words.filter(word => !word.deleted);
+  const practicePool = active.filter(isDailyPracticeWord).length;
+  const reviewPool = active.filter(word => !isNewWord(word) && !isDailyPracticeWord(word) && isDue(word, now)).length;
+  const learnedCount = Array.isArray(ledger?.dailyNewIds) ? ledger.dailyNewIds.length : 0;
+  const reviewedCount = Array.isArray(ledger?.dailyReviewIds) ? ledger.dailyReviewIds.length : 0;
+  const practiceRemaining = settings.dailyNewLimit == null
+    ? practicePool
+    : Math.min(practicePool, Math.max(0, settings.dailyNewLimit - learnedCount));
+  const reviewRemaining = settings.dailyReviewLimit == null
+    ? reviewPool
+    : Math.min(reviewPool, Math.max(0, settings.dailyReviewLimit - reviewedCount));
+  return { practiceRemaining, reviewRemaining, practicePool, reviewPool };
+}
+
+export function selectPracticeWords(words, { mode = 'learning', topic = 'ALL', repeat = false, now = Date.now(),
   ledger, settings = {}, preferredIds = [], retryIds = [], randomize = false } = {}) {
   const retries = new Set(retryIds);
   const eligible = words.filter(word => !word.deleted && !retries.has(word.id) &&
-    (mode !== 'learning' || isDailyPracticeWord(word)) && (topic === 'ALL' || wordTopics(word).includes(topic)) &&
-    (!favorites || word.isFavorite));
+    (topic === 'ALL' || wordTopics(word).includes(topic)));
   const reviewed = new Set(Array.isArray(ledger?.dailyReviewIds) ? ledger.dailyReviewIds : []);
   const learned = new Set(Array.isArray(ledger?.dailyNewIds) ? ledger.dailyNewIds : []);
-  const counted = new Set([...reviewed, ...learned]), preferred = new Set(preferredIds);
-  const dailyPractice = mode === 'learning' && !favorites;
-  const repeatPractice = repeat;
-  const dueInMode = word => mode === 'review' ? isDue(word, now) : isScheduledDue(word, now);
-  const comparePriority = dailyPractice && !randomize ? (a, b) => reviewTier(a) - reviewTier(b) : null;
-  const reviews = eligible.filter(word => !isNewWord(word) &&
-    ((repeatPractice && (mode !== 'review' || counted.has(word.id))) || dueInMode(word) ||
-      (dailyPractice && reviewTier(word) < 4 && !reviewed.has(word.id))))
-    .sort((a, b) => (comparePriority?.(a, b) ?? 0) ||
-      timestamp(a.dueDate ?? a.due) - timestamp(b.dueDate ?? b.due) || a.id.localeCompare(b.id));
-  const fresh = mode === 'review' || repeatPractice ? [] : eligible.filter(isNewWord).sort((a, b) => a.id.localeCompare(b.id));
-  const repeatWithinCap = word => {
-    if (mode === 'review' && counted.has(word.id)) return true;
-    const used = learned.has(word.id) ? learned : reviewed;
-    const limit = learned.has(word.id) ? settings.dailyNewLimit : settings.dailyReviewLimit;
-    return limit == null || used.size < limit;
-  };
-  const allowedReviews = repeatPractice ? reviews.filter(repeatWithinCap) : reviews;
-  let nextRetryAt = Infinity;
-  const readyReviews = allowedReviews.filter(word => {
-    const due = timestamp(word.dueDate ?? word.due);
-    if (!repeatPractice || word.lastGrade !== 0 || due <= now) return true;
-    nextRetryAt = Math.min(nextRetryAt, due);
-    return false;
-  });
-  const selectedReview = withinDailyLimit(randomize ? shufflePracticeWords(readyReviews) : readyReviews,
-    settings.dailyReviewLimit, reviewed,
-    word => (repeatPractice || dueInMode(word) ? counted : reviewed).has(word.id), preferred, comparePriority);
-  const selectedNew = withinDailyLimit(randomize ? shufflePracticeWords(fresh) : fresh,
-    settings.dailyNewLimit, learned, word => counted.has(word.id), preferred);
-  return { review: selectedReview, fresh: selectedNew, ...(Number.isFinite(nextRetryAt) && { nextRetryAt }), limited: selectedReview.length < readyReviews.length || allowedReviews.length < reviews.length || selectedNew.length < fresh.length };
+  const preferred = new Set(preferredIds);
+
+  if (mode === 'review') {
+    const reviews = eligible.filter(word => !isNewWord(word) &&
+      (repeat ? (reviewed.has(word.id) || (isDue(word, now) && !isDailyPracticeWord(word)))
+        : (!isDailyPracticeWord(word) && isDue(word, now))))
+      .sort((a, b) => timestamp(a.dueDate ?? a.due) - timestamp(b.dueDate ?? b.due) || a.id.localeCompare(b.id));
+    let nextRetryAt = Infinity;
+    const allowedReviews = repeat
+      ? reviews.filter(word => reviewed.has(word.id) || settings.dailyReviewLimit == null || reviewed.size < settings.dailyReviewLimit)
+      : reviews;
+    const readyReviews = allowedReviews.filter(word => {
+      const due = timestamp(word.dueDate ?? word.due);
+      if (!repeat || word.lastGrade !== 0 || due <= now) return true;
+      nextRetryAt = Math.min(nextRetryAt, due);
+      return false;
+    });
+    const selectedReview = withinDailyLimit(randomize ? shufflePracticeWords(readyReviews) : readyReviews,
+      settings.dailyReviewLimit, reviewed, word => reviewed.has(word.id), preferred);
+    return {
+      review: selectedReview,
+      fresh: [],
+      ...(Number.isFinite(nextRetryAt) && { nextRetryAt }),
+      limited: selectedReview.length < readyReviews.length || allowedReviews.length < reviews.length
+    };
+  }
+
+  // Practice mode (Way B): eligible pool is unmastered words (new + level 1 + level 2).
+  // Words remain eligible and cycle until they reach level 3 (Good) or 4 (Easy).
+  const pool = eligible.filter(isDailyPracticeWord);
+  const byId = new Map(pool.map(word => [word.id, word]));
+  const kept = preferredIds.map(id => byId.get(id)).filter(Boolean);
+  const keptSet = new Set(kept.map(word => word.id));
+  const rest = pool.filter(word => !keptSet.has(word.id));
+  const orderedRest = randomize
+    ? shufflePracticeWords(rest)
+    : rest.sort((a, b) => (reviewTier(a) - reviewTier(b)) || a.id.localeCompare(b.id));
+  const ordered = kept.concat(orderedRest);
+  const limit = settings.dailyNewLimit;
+  const selected = limit == null ? ordered : ordered.slice(0, Math.max(0, limit - learned.size));
+  return { review: [], fresh: selected, limited: selected.length < pool.length };
 }

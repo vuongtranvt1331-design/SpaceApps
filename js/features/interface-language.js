@@ -9,11 +9,23 @@ document.getElementById('modal-settings').lang = uiLocale;
 // The original static DOM contains interface text only. Vocabulary is mounted by main.js afterwards.
 const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
 for (let node; (node = walker.nextNode());) {
-  if (node.parentElement.closest('script,style,svg,input,textarea,#learning-language label')) continue;
+  if (node.parentElement.closest('script,style,svg,input,textarea,#learning-language label,time[data-lexical-date],[data-lexical-version],[data-lexical-build-ref]')) continue;
   const original = node.data.trim();
   if (original) {
     node.data = node.data.replace(original, () => translate(original));
   }
+}
+for (const el of document.querySelectorAll('time[data-lexical-date]')) {
+  const iso = el.dateTime || el.getAttribute('datetime') || '';
+  const dt = new Date(iso);
+  if (!iso || Number.isNaN(dt.getTime())) continue;
+  const datePart = dt.toLocaleDateString(ui, {
+    year: 'numeric', month: ui === 'en' ? 'short' : '2-digit', day: '2-digit',
+    timeZone: iso.includes('T') ? 'Asia/Ho_Chi_Minh' : 'UTC'
+  });
+  el.textContent = iso.includes('T')
+    ? `${datePart} ${dt.toLocaleTimeString(ui, { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Ho_Chi_Minh' })}`
+    : datePart;
 }
 for (const el of document.querySelectorAll('[aria-label],[title],[placeholder]')) {
   for (const attr of ['aria-label','title','placeholder']) {

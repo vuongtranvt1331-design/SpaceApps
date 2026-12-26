@@ -58,9 +58,10 @@ test('SPACE-APP owns only the interface language and a single effects slider inc
   assert.match(entry,/id="learning-language"/);
   assert.equal(find('#learning-language'),null);
   const release=JSON.parse(await read('suite/release.json'));
-  assert.equal(find('[data-settings-dialog] [data-hub-version]').textContent,'v'+release.lexicalVersion);
-  assert.equal(find('[data-settings-dialog] time[data-hub-date]').dateTime,release.date);
-  assert.equal(find('[data-hub-date]').textContent,release.date.split('-').reverse().join('/'));
+  const expectedTime=new Date(release.updatedAt).toLocaleTimeString('vi',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Ho_Chi_Minh'});
+  assert.equal(find('[data-settings-dialog] [data-hub-version]').textContent,'v'+release.version);
+  assert.equal(find('[data-settings-dialog] time[data-hub-date]').dateTime,release.updatedAt);
+  assert.equal(find('[data-hub-date]').textContent,release.date.split('-').reverse().join('/')+' '+expectedTime);
   assert.equal(find('#btnSoundToggle'),null);
   const slider=find('[data-hub-volume]');
   assert.equal(slider.parentElement.textContent.trim(),'');
@@ -74,7 +75,7 @@ test('SPACE-APP owns only the interface language and a single effects slider inc
   assert.equal(d.documentElement.lang,'zh-Hans');
   assert.equal(find('[data-updated-label]').textContent,'更新于');
   assert.equal(slider.getAttribute('aria-label'),'音效音量');
-  assert.equal(find('[data-hub-date]').dateTime,release.date);
+  assert.equal(find('[data-hub-date]').dateTime,release.updatedAt);
   assert.equal(w.localStorage.getItem('lexical_learning_language'),'fr');
   assert.equal(w.localStorage.getItem('lexical_ui_language'),'zh');
   for(const value of [27,0,100]){
@@ -278,4 +279,26 @@ test('Hub hands the five icons to the selected app for one navigation', async t=
   assert.deepEqual(order(),icons);
   assert.match(d.querySelector('.app-wave').style.getPropertyValue('--elapsed'),/^\d+ms$/);
   assert.equal(w.sessionStorage.length,0);
+});
+
+test('SPACE-APP and LexicalSpace maintain independent versions with date and hour/minute timestamps', async()=>{
+  const pkg=JSON.parse(await read('package.json'));
+  const release=JSON.parse(await read('suite/release.json'));
+  const lexical=JSON.parse(await read('lexical-release.json'));
+  assert.equal(release.version,pkg.version);
+  assert.match(release.updatedAt,/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+07:00$/);
+  assert.equal(release.lexicalVersion,lexical.version);
+  assert.equal(release.lexicalUpdatedAt,lexical.updatedAt);
+  assert.match(lexical.updatedAt,/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+07:00$/);
+  const {window:w}=new JSDOM(entry);
+  const versions=[...w.document.querySelectorAll('[data-lexical-version]')];
+  const dates=[...w.document.querySelectorAll('time[data-lexical-date]')];
+  assert.ok(versions.length>=1);
+  assert.ok(dates.length>=1);
+  for(const el of versions) assert.equal(el.textContent,'v'+lexical.version);
+  for(const el of dates) {
+    assert.equal(el.dateTime,lexical.updatedAt);
+    assert.match(el.textContent,/\d{2}:\d{2}/);
+  }
+  w.close();
 });

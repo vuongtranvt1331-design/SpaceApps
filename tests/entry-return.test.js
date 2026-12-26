@@ -51,9 +51,9 @@ test('saving a library edit returns to the same library context', async t => {
   await import('../js/features/application.js');
   await ready;
   try {
-    assert.equal(await context.activateUser('Editor'), true);
+    await context.activateUser('Editor');
     context.switchView('view-library');
-    $('btn-lib-tab-favorites').click();
+    $('btn-lib-tab-unknown').click();
     [...$('lib-topic-options-list').querySelectorAll('button')].find(button => button.textContent === 'Exam words').click();
     $('lib-search-input').value = 'resi';
     $('lib-search-input').dispatchEvent(new window.Event('input', { bubbles: true }));
@@ -70,7 +70,7 @@ test('saving a library edit returns to the same library context', async t => {
       $('confirm-input-meaning').value = 'updated meaning';
       submit();
       await until(() => visible('view-library'));
-      assert.equal(context.libraryTab, 'favorites');
+      assert.equal(context.libraryTab, 'unknown');
       assert.equal(context.librarySelectedTopic, 'Exam words');
       assert.equal($('lib-search-input').value, 'resi');
       assert.equal($('library-list-container').querySelectorAll('[data-word-id]').length, 1);

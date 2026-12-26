@@ -3,7 +3,7 @@ import { studyLanguage, studyName } from '../core/study-language.js';
 import { context } from '../core/context.js';
 import { idbGet, updateMetadata } from '../core/idb-manager.js';
 import { exampleSourceUrl, newId, normalizeTerm, recallLevelFor } from '../core/vocabulary.js';
-import { scheduleReview, selectPracticeWords, shufflePracticeWords, calendarDay, isDailyPracticeWord, isDue, isNewWord } from '../core/srs.js';
+import { scheduleReview, selectPracticeWords, countMenuBudgets, shufflePracticeWords, calendarDay, isDailyPracticeWord, isDue, isNewWord } from '../core/srs.js';
 import { loadSettings, saveSettings } from '../core/settings.js';
 import { pronunciation } from '../core/pronunciation.js';
 import { targetSegments, clozeText, matchesRecallAnswer } from '../core/recall-utils.js';
@@ -12,28 +12,80 @@ import { bindMenuScrollDismiss, trackIntentionalClicks } from '../utils/intentio
 const $ = id => document.getElementById(id);
 let session = null, generation = 0, busy = false, loading = false, refreshRequested = false, dailyLimitReached = false, canContinue = false;
 let nextRetryAt = 0;
-let writes = Promise.resolve(), rollover, lastSpokenEntry = '', lastRenderedEntry = '', lastFocusedEntry = '';
+let writes = Promise.resolve(), rollover, lastSpokenEntry = '', lastRenderedEntry = '', lastFocusedEntry = '', badgeTicket = 0;
 const clone = value => JSON.parse(JSON.stringify(value));
 const ledgerKey = (user, day) => `practice:v2:${encodeURIComponent(user)}:${day}`;
 const activePointerKey = user => `session:active:${encodeURIComponent(user)}`;
 const scopeKey = (user, day, scope) => `session:v2:${JSON.stringify([user, day, ...scope])}`;
 const scopePointerKey = (user, scope) => `session:scope:${JSON.stringify([user, ...scope])}`;
-const currentScope = () => [context.reviewMode, context.activeTopic, context.activeSpecialCollection];
+const currentScope = () => [context.reviewMode === 'review' ? 'review' : 'learning', context.activeTopic, null];
 const actionsBlocked = () => busy || loading;
 const practiceIsVisible = card => card && $('view-review')?.classList.contains('hidden') === false && !card.closest('[inert]');
 const entry = (wordId, repeat = false) => ({ wordId, entryId: newId(), revealed: false, graded: false, ...(repeat && { repeat }) });
 const limitFields = { 'setting-daily-new-limit': 'dailyNewLimit', 'setting-daily-review-limit': 'dailyReviewLimit' };
+const limitTimers = new Map();
+function commitLimitField(id, field, { reportInvalid = true } = {}) {
+  clearTimeout(limitTimers.get(id));
+  limitTimers.delete(id);
+  const user = context.currentUser, input = $(id);
+  if (!user || !input) return false;
+  const previous = loadSettings(user);
+  const raw = input.value.trim();
+  const limit = raw === '' ? null : input.valueAsNumber;
+  if (!input.checkValidity() || (limit !== null && (!Number.isSafeInteger(limit) || limit < 0))) {
+    if (reportInvalid) {
+      input.value = previous[field] ?? '';
+      context.showToast('Enter a whole number from zero, or leave it blank for unlimited.', 'error');
+    }
+    return false;
+  }
+  if (previous[field] === limit) return false;
+  try {
+    saveSettings(user, { ...previous, [field]: limit });
+    void updateMenuBadges();
+    void reconcileSession();
+    return true;
+  } catch (error) {
+    input.value = previous[field] ?? '';
+    notifyFailure(error);
+    return false;
+  }
+}
+export function commitPendingSettings() {
+  let changed = false;
+  for (const [id, field] of Object.entries(limitFields)) {
+    const input = $(id);
+    if (!input) continue;
+    if (limitTimers.has(id) || input === document.activeElement) {
+      changed = commitLimitField(id, field, { reportInvalid: true }) || changed;
+    }
+  }
+  return changed;
+}
+export async function updateMenuBadges() {
+  const user = context.currentUser;
+  const ticket = ++badgeTicket;
+  if (!user) {
+    setText('badge-review-count', 0);
+    setText('badge-due-review-count', 0);
+    return;
+  }
+  const ledger = await idbGet('metadata', ledgerKey(user, calendarDay())).catch(() => null);
+  if (ticket !== badgeTicket || user !== context.currentUser) return;
+  const counts = countMenuBudgets(context.wordsData.filter(word => word.username === user && !word.deleted), {
+    ledger: !ledger?.username || ledger.username === user ? ledger : null,
+    settings: loadSettings(user),
+    now: Date.now()
+  });
+  setText('badge-review-count', counts.practiceRemaining);
+  setText('badge-due-review-count', counts.reviewRemaining);
+}
 export function getSessionState() { return session && clone(session); }
 function syncLegacyState() {
   const byId = new Map(context.wordsData.map(word => [word.id, word]));
   context.activeSessionWords = session ? session.cardQueue.map(item => byId.get(item.wordId)).filter(Boolean) : [];
   context.sessionCurrentIndex = session?.queueIndex || 0;
   context.sessionCompleted = !!session && session.queueIndex >= session.cardQueue.length;
-  const remaining = new Set();
-  for (const item of session?.cardQueue.slice(session.queueIndex) ?? []) {
-    if (!item.graded && byId.has(item.wordId)) remaining.add(item.wordId);
-  }
-  setText('badge-review-count', remaining.size);
 }
 function persist(next) {
   const ticket = generation;
@@ -53,6 +105,8 @@ function notifyFailure(error) { console.error(error); context.showToast(error.me
 export function resetForUser() {
   generation++; session = null; busy = false; loading = false; refreshRequested = false;
   dailyLimitReached = false; canContinue = false; nextRetryAt = 0;
+  for (const timer of limitTimers.values()) clearTimeout(timer);
+  limitTimers.clear();
   const checkMore = $('btn-session-restart');
   if (checkMore) checkMore.disabled = false;
   lastSpokenEntry = ''; lastRenderedEntry = ''; lastFocusedEntry = '';
@@ -62,7 +116,7 @@ export function resetForUser() {
     'fc-prompt-collocations', 'fc-answer-target', 'fc-answer-pos', 'fc-back-phonetic',
     'fc-back-meaning', 'fc-answer-context', 'fc-back-synonyms-list', 'fc-collocations', 'fc-usage-notes', 'recall-feedback']) {
     const element = $(id);
-    if (element?.tagName === 'INPUT') element.value = '';
+    if (element?.tagName === 'INPUT' || element?.tagName === 'TEXTAREA') element.value = '';
     else if (element) element.textContent = '';
   }
   renderActiveCard();
@@ -102,26 +156,37 @@ function adjustDirection(next, direction, activeWordId, wordsById) {
 function reconcileQueue(saved, words, candidates, { mode, repeat, day, direction, inClassMisses, priorityIds }) {
   const byId = new Map(words.map(word => [word.id, word]));
   const eligibleIds = new Set(candidates.map(word => word.id));
-  const canQueue = word => word && (mode !== 'learning' || isDailyPracticeWord(word));
+  const isPractice = mode !== 'review';
+  const canQueue = word => word && (!isPractice || isDailyPracticeWord(word));
   const pendingMisses = [...new Set([...saved.pendingMisses.filter(id => {
     const word = byId.get(id);
     return canQueue(word) && !(word.lastGrade > 0);
   }), ...inClassMisses])];
-  const seen = new Set(saved.cardQueue.filter(item => item.graded).map(item => item.wordId));
-  const retained = new Set();
+  const seen = isPractice ? new Set() : new Set(saved.cardQueue.filter(item => item.graded).map(item => item.wordId));
+  const retainedHistory = new Set();
+  const retainedPending = new Set();
   const cardQueue = [];
   let queueIndex = 0;
   saved.cardQueue.forEach((item, index) => {
     const word = byId.get(item.wordId);
-    if (!word || retained.has(item.wordId) || (!item.graded && seen.has(item.wordId))) return;
-    if (index < saved.queueIndex) queueIndex++;
-    else if (!item.graded && (!canQueue(word) || !eligibleIds.has(item.wordId) || (item.repeat && !repeat))) return;
+    if (!word) return;
+    if (index < saved.queueIndex) {
+      if (!isPractice && retainedHistory.has(item.wordId)) return;
+      cardQueue.push(item);
+      retainedHistory.add(item.wordId);
+      queueIndex++;
+      return;
+    }
+    if (!item.graded && (retainedPending.has(item.wordId) || (!isPractice && seen.has(item.wordId)))) return;
+    if (!item.graded && (!canQueue(word) || !eligibleIds.has(item.wordId) || (item.repeat && !repeat))) return;
+    if (item.graded && !isPractice && retainedHistory.has(item.wordId)) return;
     cardQueue.push(item);
-    retained.add(item.wordId);
+    if (item.graded) retainedHistory.add(item.wordId);
+    else retainedPending.add(item.wordId);
   });
   const queued = new Set(cardQueue.slice(queueIndex).filter(item => !item.graded).map(item => item.wordId));
   for (const id of eligibleIds) {
-    if (!queued.has(id) && !seen.has(id)) { cardQueue.push(entry(id, repeat)); queued.add(id); }
+    if (!queued.has(id) && (isPractice || !seen.has(id))) { cardQueue.push(entry(id, repeat)); queued.add(id); }
   }
   if (priorityIds.length) {
     const priority = new Set(priorityIds);
@@ -151,16 +216,17 @@ export async function startNewSession(options = {}) {
     if (options.restore) {
       const active = await idbGet('metadata', activePointerKey(user));
       if (!isCurrent()) return;
-      if (active && (!active.username || active.username === user) && ['learning', 'review', 'favorites'].includes(active.mode)) {
-        context.reviewMode = active.mode;
+      if (active && (!active.username || active.username === user)) {
+        context.reviewMode = active.mode === 'review' ? 'review' : 'learning';
         context.activeTopic = typeof active.topic === 'string' ? active.topic : 'ALL';
-        context.activeSpecialCollection = active.special === 'FAVORITES' ? active.special : null;
+        context.activeSpecialCollection = null;
       }
     }
     await writes.catch(() => {});
     if (!isCurrent()) return;
     const now = Date.now(), day = calendarDay(now), scope = requestedMisses.length ? ['review', 'ALL', null] : currentScope();
     const [mode, topic, special] = scope;
+    const isPractice = mode !== 'review';
     const key = scopeKey(user, day, scope), scopeId = scopePointerKey(user, scope), dayLedgerKey = ledgerKey(user, day);
     const pointer = await idbGet('metadata', scopeId);
     if (!isCurrent()) return;
@@ -175,38 +241,38 @@ export async function startNewSession(options = {}) {
       const priorityIds = requestedMisses.filter(id => availableIds.has(id));
       if (requestedMisses.length && !priorityIds.length) return { records: [], result: null };
       let inClassMisses = [...new Set([...(saved?.inClassMisses || []), ...priorityIds])].filter(id => availableIds.has(id));
-      const seen = new Set(saved?.cardQueue.filter(item => item.graded).map(item => item.wordId));
-      const studied = new Set([...(saved?.studiedIds || []), ...seen]);
+      const seen = isPractice ? new Set() : new Set(saved?.cardQueue.filter(item => item.graded).map(item => item.wordId));
+      const studied = isPractice ? new Set() : new Set([...(saved?.studiedIds || []), ...seen]);
       const pending = saved?.cardQueue.slice(saved.queueIndex).filter(item => !item.graded && !seen.has(item.wordId)) || [];
       const preferredIds = pending.map(item => item.wordId);
       const settings = loadSettings(user), ledger = values[dayLedgerKey];
-      const selectionOptions = { mode, topic, favorites: mode === 'favorites' || special === 'FAVORITES', now,
+      const selectionOptions = { mode, topic, now,
         ledger: !ledger?.username || ledger.username === user ? ledger : null, settings, preferredIds, randomize: true };
-      const unseen = words.filter(word => !studied.has(word.id));
-      const selection = selectPracticeWords(unseen, selectionOptions);
+      const sourceWords = isPractice ? words : words.filter(word => !studied.has(word.id));
+      const selection = selectPracticeWords(sourceWords, selectionOptions);
       let candidates = [...selection.fresh, ...selection.review];
-      const repeatIds = new Set(pending.filter(item => item.repeat).map(item => item.wordId));
+      const repeatIds = isPractice ? new Set() : new Set(pending.filter(item => item.repeat).map(item => item.wordId));
       const repeatOptions = { ...selectionOptions, repeat: true };
-      const nextRound = selectPracticeWords(words, repeatOptions);
-      let repeat = repeatIds.size > 0;
+      const nextRound = isPractice ? { review: [], limited: false, nextRetryAt: 0 } : selectPracticeWords(words, repeatOptions);
+      let repeat = !isPractice && repeatIds.size > 0;
       if (repeat) {
         const resumed = selectPracticeWords(words.filter(word => repeatIds.has(word.id)), repeatOptions);
         candidates = resumed.review;
       }
       const finished = saved && !pending.length && saved.cardQueue.every(item => item.graded || !availableIds.has(item.wordId));
-      const startingRound = finished && options.continueLearning && (candidates.length || nextRound.review.length);
+      const startingRound = !isPractice && finished && options.continueLearning && (candidates.length || nextRound.review.length);
       if (startingRound) inClassMisses = priorityIds;
       if (startingRound && !candidates.length) { candidates = nextRound.review; repeat = true; }
-      const moreRounds = candidates.length > 0 || nextRound.review.length > 0;
-      const repeatLimited = !moreRounds && nextRound.limited;
+      const moreRounds = !isPractice && (candidates.length > 0 || nextRound.review.length > 0);
+      const repeatLimited = !isPractice && !moreRounds && nextRound.limited;
       const direction = settings.recallDirection;
       const previous = startingRound ? { ...saved, queueIndex: 0, cardQueue: [], pendingMisses: [], inClassMisses: [],
         studiedIds: [...studied], successfulIds: [], completedAttempts: 0, sessionId: `${encodeURIComponent(user)}:${newId()}` } : saved;
-      candidates = shufflePracticeWords(candidates);
+      if (!isPractice) candidates = shufflePracticeWords(candidates);
       const candidateIds = new Set(candidates.map(word => word.id));
       for (const id of inClassMisses) if (!seen.has(id) && !candidateIds.has(id)) {
         const word = words.find(word => word.id === id);
-        candidates.push(word); candidateIds.add(id);
+        if (word) { candidates.push(word); candidateIds.add(id); }
       }
       const result = previous ? reconcileQueue(previous, words, candidates, { mode, repeat, day, direction, inClassMisses, priorityIds }) : {
         key, scopeId, schemaVersion: 2, sessionId: `${encodeURIComponent(user)}:${newId()}`, username: user, day, ledgerKey: dayLedgerKey,
@@ -240,6 +306,7 @@ export async function startNewSession(options = {}) {
   finally {
     if (isCurrent()) {
       loading = false; renderActiveCard(); renderSettings();
+      void updateMenuBadges();
       runRequestedRefresh();
     }
   }
@@ -320,7 +387,21 @@ function renderCardFaces(card, word, item, reverse) {
   show('fc-back-example', reverse);
   show('fc-usage-field', !reverse);
 
-  setText('card-num-front', `${session.queueIndex + 1} / ${session.cardQueue.length}`);
+  if (context.reviewMode === 'review') {
+    setText('card-num-front', `${session.queueIndex + 1} / ${session.cardQueue.length}`);
+  } else {
+    const byId = new Map(context.wordsData.map(record => [record.id, record]));
+    const pendingIds = new Set(session.cardQueue.slice(session.queueIndex).filter(entryItem => !entryItem.graded).map(entryItem => entryItem.wordId));
+    const doneIds = new Set(session.cardQueue.slice(0, session.queueIndex)
+      .filter(entryItem => {
+        if (!entryItem.graded || pendingIds.has(entryItem.wordId)) return false;
+        const record = byId.get(entryItem.wordId);
+        return record ? !isDailyPracticeWord(record) : Number(entryItem.grade) >= 2;
+      })
+      .map(entryItem => entryItem.wordId));
+    const displayTotal = doneIds.size + pendingIds.size;
+    setText('card-num-front', `${Math.min(doneIds.size + 1, displayTotal)} / ${displayTotal}`);
+  }
   setText('fc-front-word', reverse ? word.meaning : word.word);
   $('fc-front-word').lang = reverse ? 'vi' : studyLanguage;
   const pos = word.pos ? `(${word.pos})` : '';
@@ -427,7 +508,7 @@ export function renderActiveCard() {
   wordButton.disabled = flip.disabled;
   wordButton.title = flipLabel;
   wordButton.setAttribute('aria-expanded', String(!!item.revealed));
-  for (const id of ['btn-fc-fav', 'btn-fc-sound', 'btn-fc-edit', 'btn-fc-delete']) $(id).disabled = actionsBlocked();
+  for (const id of ['btn-fc-sound', 'btn-fc-edit', 'btn-fc-delete']) $(id).disabled = actionsBlocked();
   for (const button of document.querySelectorAll('[data-recall-grade]')) {
     button.hidden = inputVisible || Boolean(item.graded) || (reviewingWrongAnswer(item) && Number(button.dataset.recallGrade) > 1);
     button.disabled = !canGradeRecall(Number(button.dataset.recallGrade));
@@ -435,7 +516,6 @@ export function renderActiveCard() {
   $('btn-fc-previous').disabled = actionsBlocked() || adjacentCardIndex(-1) < 0;
   $('btn-fc-next').hidden = !item.graded;
   $('btn-fc-next').disabled = actionsBlocked();
-  updateCardFavoriteVisual(word.isFavorite);
   if (visibleView && !reverse && lastSpokenEntry !== renderedKey) {
     lastSpokenEntry = renderedKey;
     if (loadSettings(context.currentUser).autoPronounce) void pronunciation.say(word);
@@ -542,13 +622,15 @@ export async function gradeRecall(grade) {
     if (ticket !== generation || user !== context.currentUser) return;
     const now = Date.now();
     if (next.day !== calendarDay(now)) { refreshRequested = true; return; }
-    const kind = isNewWord(word) ? 'new' : 'review';
+    const isPractice = context.reviewMode !== 'review';
+    const kind = isPractice ? 'new' : 'review';
     const settings = loadSettings(user);
-    const limit = (kind === 'new' ? settings.dailyNewLimit : settings.dailyReviewLimit) ?? null;
-    const retry = next.inClassMisses?.includes(word.id) === true;
-    const repeat = kind === 'review' && !retry && graded.repeat === true;
-    const earlyReview = kind === 'review' && !retry && context.reviewMode === 'learning' && !isDue(word, now);
-    const scheduled = scheduleReview(word, grade, now, { earlyReview, inDueReview: context.reviewMode === 'review' });
+    const limit = (isPractice ? settings.dailyNewLimit : settings.dailyReviewLimit) ?? null;
+    const retry = !isPractice && next.inClassMisses?.includes(word.id) === true;
+    const repeat = !isPractice && !retry && graded.repeat === true;
+    const graduated = isPractice ? grade >= 2 : true;
+    const earlyReview = false;
+    const scheduled = scheduleReview(word, grade, now, { earlyReview, inDueReview: !isPractice });
     graded.graded = true; graded.grade = grade; graded.revealed = true; next.completedAttempts++;
     if (grade === 0) {
       if (!next.pendingMisses.includes(word.id)) next.pendingMisses.push(word.id);
@@ -558,13 +640,19 @@ export async function gradeRecall(grade) {
       if (!next.successfulIds.includes(word.id)) next.successfulIds.push(word.id);
     }
     next.queueIndex++;
+    if (isPractice && !graduated) {
+      const alreadyPending = next.cardQueue.slice(next.queueIndex).some(entryItem => !entryItem.graded && entryItem.wordId === word.id);
+      if (!alreadyPending) next.cardQueue.push(entry(word.id));
+    }
     const ledger = { key: next.ledgerKey, username: user, recallAttempt: {
-      wordId: word.id, success: grade > 0, kind, limit, retry, extraReview: earlyReview || repeat, repeat
+      wordId: word.id, success: grade > 0, kind, limit, retry, extraReview: earlyReview || repeat, repeat,
+      ...(isPractice && { completed: graduated })
     } };
     // No cloud wait: the word, outbox record and exact next card are one commit.
     await context.commitVocabularyChanges([{ id: word.id, patch: { ...scheduled, lastRecallDirection: next.recallDirection || 'en-vi' }, expectedVersion: word }], [next, ledger], user);
     if (ticket !== generation || user !== context.currentUser) return;
     session = next; context.recordLearningActivity('recall_attempt');
+    void updateMenuBadges();
     finishedRound = !current();
     if (finishedRound) refreshRequested = true;
   } catch (error) {
@@ -625,9 +713,6 @@ async function deleteCurrentWord() {
   finally { finishAction(ticket); }
 }
 export function isWordEligibleForReview(word) { return isDue(word); }
-export function updateCardFavoriteVisual(favorite) {
-  $('btn-fc-fav')?.setAttribute('aria-pressed', String(favorite));
-}
 export function updateQuickCollectionButtonsUI() {}
 export function playAudio(word) {
   context.SoundManager?.stopPracticeCue();
@@ -640,7 +725,6 @@ export function pausePracticeAudio() {
   pronunciation.cancel();
 }
 function updatePracticeScope() {
-  for (const [id, mode] of [['btn-mode-learning', 'learning'], ['btn-mode-review', 'review'], ['btn-bottom-fav', 'favorites']]) $(id)?.setAttribute('aria-pressed', String(context.reviewMode === mode));
   setText('review-selected-topic-label', interfaceText('Topic') + ': ' + (context.activeTopic === 'ALL' ? interfaceText('All topics') : context.activeTopic));
 }
 export function renderReviewTopicUpwardMenu(topics) {
@@ -693,12 +777,6 @@ export function setupPracticeControls() {
     if (!$('view-review').classList.contains('hidden') && !card.closest('[inert]')) context.openWordEditor(word);
   }));
   $('btn-fc-delete')?.addEventListener('click', () => void deleteCurrentWord());
-  $('btn-fc-fav')?.addEventListener('click', () => {
-    if (!current() || actionsBlocked()) return;
-    const ticket = generation;
-    context.toggleWordFavorite(current().wordId).catch(error => { if (ticket === generation) notifyFailure(error); });
-  });
-  for (const [id, mode] of [['btn-mode-learning', 'learning'], ['btn-mode-review', 'review'], ['btn-bottom-fav', 'favorites']]) $(id)?.addEventListener('click', () => { if (busy) return; context.reviewMode = mode; void startNewSession(); });
   $('btn-review-topic-selector')?.addEventListener('click', () => $('review-topic-upward-menu').classList.toggle('hidden'));
   bindMenuScrollDismiss($('view-review'), $('review-topic-upward-menu'), $('btn-review-topic-selector'));
   document.addEventListener('keydown', event => {
@@ -713,6 +791,12 @@ export function setupPracticeControls() {
     else if (event.key.toLowerCase() === 'r') { event.preventDefault(); void replayCurrentAudio(); }
   });
   $('reverse-recall-form')?.addEventListener('submit', event => { event.preventDefault(); void submitReverseAnswer(); });
+  $('recall-answer-input')?.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {
+      event.preventDefault();
+      void submitReverseAnswer();
+    }
+  });
   $('recall-direction')?.addEventListener('change', event => {
     const input = event.target;
     if (input.matches('input[name="recall-direction"]:checked')) void setRecallDirection(input.value);
@@ -750,23 +834,23 @@ export function setupPracticeControls() {
     }
   });
   for (const [id, field] of Object.entries(limitFields)) {
-    $(id)?.addEventListener('change', event => {
-      const user = context.currentUser, input = event.target;
-      if (!user) return;
-      const previous = loadSettings(user);
-      const limit = input.value === '' ? null : input.valueAsNumber;
-      if (!input.checkValidity() || (limit !== null && (!Number.isSafeInteger(limit) || limit < 0))) {
-        input.value = previous[field] ?? '';
-        context.showToast('Enter a whole number from zero, or leave it blank for unlimited.', 'error');
-        return;
-      }
-      try {
-        saveSettings(user, { ...previous, [field]: limit });
-        void reconcileSession();
-      } catch (error) {
-        input.value = previous[field] ?? '';
-        notifyFailure(error);
-      }
+    const input = $(id);
+    if (!input) continue;
+    input.addEventListener('input', () => {
+      if (!context.currentUser) return;
+      clearTimeout(limitTimers.get(id));
+      limitTimers.set(id, setTimeout(() => {
+        commitLimitField(id, field, { reportInvalid: false });
+      }, 250));
+    });
+    input.addEventListener('keydown', event => {
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      commitLimitField(id, field, { reportInvalid: true });
+      input.blur();
+    });
+    input.addEventListener('change', () => {
+      commitLimitField(id, field, { reportInvalid: true });
     });
   }
 }

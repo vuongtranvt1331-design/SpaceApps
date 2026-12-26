@@ -540,6 +540,18 @@ button:disabled{opacity:.4;cursor:not-allowed}button:focus-visible,summary:focus
 }
 .drawer-build p:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
 .drawer-build-ref { padding: 0 5px; border: 1px solid var(--line); border-radius: 5px; }
+.lexical-release-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
 
 .drawer-nav .nav-item {
   display: flex;

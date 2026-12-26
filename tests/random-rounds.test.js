@@ -8,11 +8,10 @@ const require = createRequire(process.env.LEXICALSPACE_TEST_MODULES || import.me
 const { JSDOM } = require('jsdom');
 const { IDBFactory, IDBKeyRange } = require('fake-indexeddb');
 
-test('rounds shuffle once, preserve resume, finish with misses and restart only on request', async () => {
+test('rounds shuffle once, preserve resume, cycle misses in Practice and replay due cards in Review', async () => {
   const html = await fs.readFile(new URL('../index.html', import.meta.url), 'utf8');
   const { window } = new JSDOM(html, { url: 'http://localhost:8787/', pretendToBeVisual: true });
   const realNow = Date.now;
-  const advanceCooldown = async () => { const due = Date.now() + 600001; Date.now = () => due; await flash.reconcileSession(); };
   const originalRandom = Math.random;
   let seed = 121;
   Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -27,7 +26,7 @@ test('rounds shuffle once, preserve resume, finish with misses and restart only 
   const user = 'Random rounds';
   const records = ['one', 'two', 'three', 'four'].map((id, i) => ({ id, username: user,
     patch: { word: id, meaning: id, topic: 'Round', ...(i > 1 ? { reviewCount: 1 } : {}) } }));
-  saveSettings(user, { dailyNewLimit: 3, dailyReviewLimit: 3, autoPronounce: false });
+  saveSettings(user, { dailyNewLimit: 4, dailyReviewLimit: 3, autoPronounce: false });
   await storage.mutateWords(records);
   localStorage.setItem('vocab_user', user);
   await import('../js/features/application.js');
@@ -40,67 +39,32 @@ test('rounds shuffle once, preserve resume, finish with misses and restart only 
   }
   const state = () => flash.getSessionState();
   const ids = () => state().cardQueue.map(item => item.wordId);
-  const failCard = async () => { await flash.revealCard(); await flash.gradeRecall(0); };
+  const gradeCard = async grade => { await flash.revealCard(); await flash.gradeRecall(grade); };
   try {
     await until(() => state() && !context.profileLoading);
     assert.equal(new Set(ids()).size, 4);
     assert.deepEqual(new Set(ids()), new Set(records.map(record => record.id)));
     const original = ids();
-    await failCard();
+    await gradeCard(0); // Again cycles first card to the end
     assert.equal(state().queueIndex, 1);
-    assert.deepEqual(ids(), original);
-    const firstMiss = original[0];
-    const legacy = state();
-    legacy.cardQueue.push({ ...legacy.cardQueue[0], entryId: 'old-retry', graded: false, revealed: false });
-    await storage.idbPut('metadata', legacy);
+    assert.deepEqual(ids(), [...original, original[0]]);
+    const resumed = state();
     flash.resetForUser();
     await flash.startNewSession({ restore: true });
-    assert.deepEqual(ids(), original);
+    assert.deepEqual(ids(), resumed.cardQueue.map(item => item.wordId));
     assert.equal(state().queueIndex, 1);
-    const resumed = state();
-    await flash.startNewSession({ restore: true });
-    assert.deepEqual(state(), resumed);
-    while (state().queueIndex < state().cardQueue.length) await failCard();
-    assert.equal(state().completedAttempts, 4);
-    assert.equal(state().pendingMisses.length, 4);
-    assert.equal($('btn-session-continue').hidden,true);
-    await advanceCooldown();
+
+    // Finish all 4 remaining pending cards with Good (level 3) to graduate them.
+    while (state().queueIndex < state().cardQueue.length) await gradeCard(2);
+    assert.equal(state().completedAttempts, 5);
+    assert.equal(state().pendingMisses.length, 0);
     assert.equal(context.sessionCompleted, true);
-    assert.equal($('btn-session-continue').hidden, false);
-    const done = state();
-    await context.refreshVocabulary(user);
-    assert.deepEqual(state(), done);
-    assert.ok(state().pendingMisses.includes(firstMiss));
-    $('btn-session-continue').click();
-    await until(() => state().sessionId !== done.sessionId);
-    assert.equal(state().queueIndex, 0);
-    assert.equal(new Set(ids()).size, 4);
-    assert.deepEqual(new Set(ids()), new Set(original));
-    assert.notDeepEqual(ids(), original);
-    while (state().queueIndex < state().cardQueue.length) await failCard();
     const ledger = await storage.idbGet('metadata', state().ledgerKey);
-    assert.equal(ledger.completedAttempts, 8);
-    assert.equal(ledger.dailyNewIds.length, 2);
-    assert.equal(ledger.dailyReviewIds.length, 2);
+    assert.equal(ledger.completedAttempts, 5);
+    assert.equal(ledger.dailyNewIds.length, 4);
+    assert.equal(ledger.dailyReviewIds.length, 0);
 
-    const cappedUser = 'Capped rounds';
-    saveSettings(cappedUser, { dailyNewLimit: 2, dailyReviewLimit: 0, autoPronounce: false });
-    await storage.mutateWords(['a', 'b'].map(id => ({ id, username: cappedUser, patch: { word: id, meaning: id } })));
-    await context.activateUser(cappedUser);
-    await failCard(); await failCard();
-    assert.equal(context.sessionCompleted, true);
-    assert.equal($('btn-session-continue').hidden, true);
-    assert.equal($('empty-state-title').textContent, 'Daily limit reached');
-    await advanceCooldown();
-    saveSettings(cappedUser, { dailyNewLimit: 3, dailyReviewLimit: 0, autoPronounce: false });
-    await flash.reconcileSession();
-    assert.equal(state().queueIndex, 2);
-    assert.equal($('btn-session-continue').hidden, false);
-    $('btn-session-continue').click();
-    await until(() => state().queueIndex === 0);
-    await failCard(); await failCard();
-    assert.equal((await storage.idbGet('metadata', state().ledgerKey)).dailyReviewIds.length, 0);
-
+    // Review mode replays due level 3-4 cards without consuming extra review slots.
     const reviewUser = 'Unlimited due replay';
     saveSettings(reviewUser, { dailyNewLimit: 0, dailyReviewLimit: 1, autoPronounce: false });
     await storage.mutateWords([
@@ -113,7 +77,7 @@ test('rounds shuffle once, preserve resume, finish with misses and restart only 
     await flash.startNewSession();
     assert.deepEqual(ids(), ['blue']);
     for (let round = 0; round < 4; round++) {
-      await flash.revealCard(); await flash.gradeRecall(2);
+      await gradeCard(2);
       assert.equal(context.sessionCompleted, true);
       assert.equal($('btn-session-continue').hidden, false);
       const doneId = state().sessionId;
@@ -127,13 +91,14 @@ test('rounds shuffle once, preserve resume, finish with misses and restart only 
     assert.deepEqual(reviewLedger.dailyReviewIds, ['blue']);
     assert.equal(reviewLedger.completedAttempts, 4);
 
+    // Reopening the app starts a fresh shuffled round without resetting ledger or word history.
     const reloadUser = 'Fresh round after app entry';
     saveSettings(reloadUser, { dailyNewLimit: null, dailyReviewLimit: null, autoPronounce: false });
     await storage.mutateWords(['r1', 'r2', 'r3', 'r4', 'r5', 'r6'].map(id => ({
       id, username: reloadUser, patch: { word: id, meaning: id }
     })));
     await context.activateUser(reloadUser);
-    await failCard();
+    await gradeCard(0);
     await flash.revealCard();
     const unfinished = state();
     const beforeWords = await storage.readUserWords(reloadUser);
@@ -149,7 +114,7 @@ test('rounds shuffle once, preserve resume, finish with misses and restart only 
     const newRound = state();
     await context.refreshVocabulary(reloadUser);
     assert.deepEqual(state(), newRound, 'background refresh must not restart the round');
-    await failCard();
+    await gradeCard(0);
     assert.equal(state().queueIndex, 1, 'the restarted session must remain writable');
   } finally {
     flash.resetForUser();

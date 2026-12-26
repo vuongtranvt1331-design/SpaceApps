@@ -94,14 +94,26 @@
         const field = document.getElementById('interface-language');
         const radios = [...field.querySelectorAll('input')];
         const releaseDate = document.querySelector('[data-hub-date]');
+        function formatReleaseTime(iso, locale) {
+          if (!iso) return '';
+          const date = new Date(iso);
+          if (Number.isNaN(date.getTime())) return iso;
+          const datePart = date.toLocaleDateString(locale, {
+            year: 'numeric', month: locale === 'en' ? 'short' : '2-digit', day: '2-digit',
+            timeZone: iso.includes('T') ? 'Asia/Ho_Chi_Minh' : 'UTC'
+          });
+          if (!iso.includes('T')) return datePart;
+          const timePart = date.toLocaleTimeString(locale, {
+            hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Ho_Chi_Minh'
+          });
+          return `${datePart} ${timePart}`;
+        }
         function restore() {
           const saved = preference(uiKey);
           ui = radios.some(el => el.value === saved) ? saved : 'vi';
           for (const radio of radios) radio.checked = radio.value === ui;
           document.documentElement.lang = ui === 'zh' ? 'zh-Hans' : ui;
-          releaseDate.textContent = new Date(releaseDate.dateTime).toLocaleDateString(ui, {
-            year: 'numeric', month: ui === 'en' ? 'short' : '2-digit', day: '2-digit', timeZone: 'UTC'
-          });
+          releaseDate.textContent = formatReleaseTime(releaseDate.dateTime, ui);
           labels.forEach(render => render());
           onChange();
         }
