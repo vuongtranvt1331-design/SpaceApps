@@ -69,11 +69,32 @@ function restoreProgress(run) {
 
 let volume = 100;
 let fullAnswer = false;
+const ratePicker = $('#playback-rate');
+let playbackRate = 1;
 try {
   const saved = JSON.parse(localStorage.getItem('quick_ears_settings'));
   if (Number.isFinite(saved?.volume)) volume = Math.max(0, Math.min(100, saved.volume));
   fullAnswer = saved?.fullAnswer === true;
+  if (Array.from(ratePicker.options).some(option => Number(option.value) === saved?.playbackRate)) {
+    playbackRate = saved.playbackRate;
+  }
 } catch {}
+function saveSettings() {
+  try { localStorage.setItem('quick_ears_settings', JSON.stringify({volume, fullAnswer, playbackRate})); } catch {}
+}
+function applySpeed() {
+  // The default survives a source change. The current rate takes effect without seeking.
+  player.defaultPlaybackRate = playbackRate;
+  player.playbackRate = playbackRate;
+  player.preservesPitch = true;
+}
+ratePicker.value = String(playbackRate);
+applySpeed();
+ratePicker.onchange = () => {
+  playbackRate = Number(ratePicker.value);
+  applySpeed();
+  saveSettings();
+};
 function applySettings() {
   $('#full-answer').checked = fullAnswer;
   $('#volume').value = volume;
@@ -88,7 +109,7 @@ $('#preferences').oninput = () => {
   volume = $('#volume').valueAsNumber;
   fullAnswer = $('#full-answer').checked;
   applySettings();
-  try { localStorage.setItem('quick_ears_settings', JSON.stringify({volume, fullAnswer})); } catch {}
+  saveSettings();
 };
 applySettings();
 function show(sceneName) {
@@ -282,6 +303,7 @@ async function playAudio() {
   const request = ++playRequest;
   $('#status').textContent = '';
   try {
+    if (player.playbackRate !== playbackRate) player.playbackRate = playbackRate;
     await player.play();
   } catch (error) {
     if (request !== playRequest || player.error || error?.name === 'AbortError') return;

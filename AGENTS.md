@@ -13,7 +13,7 @@ These instructions apply to this SpaceApps / LexicalSpace project.
   - Large update (more than one feature/change): increment `Y` (middle digit) and reset `Z` to `0`, e.g., `0.0.2 → 0.1.0`.
   - Major rollover (when `Y` exceeds `10`, i.e., after `Y = 10` on the next middle-digit increment): increment `X` (leftmost digit) and reset `Y` and `Z` to `0`, e.g., `0.10.x → 1.0.0`.
 - Keep SPACE-APP's `package.json`, `package-lock.json`, `suite/release.json`, and `apps/arcade/index.html` consistent. Keep LexicalSpace's `lexical-release.json`, `index.html` footer/settings, and `suite/release.json` (`lexicalVersion`/`lexicalUpdatedAt`) consistent. Refresh service-worker cache via `tools/build-suite.py` when app-shell assets change.
-- Current releases: SPACE-APP `0.0.1` · LexicalSpace `0.1.0`.
+- Current releases: SPACE-APP `0.0.2` · LexicalSpace `0.1.0`.
 - Never clear user storage, unregister the service worker, or purge all origin caches as an update step.
 - Commit/push only when the user requests it.
 

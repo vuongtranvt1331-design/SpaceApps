@@ -246,8 +246,16 @@ select { cursor: pointer; min-height: var(--row); text-overflow: ellipsis; }
   color: #dce8f5;
   margin-block: 0 18px;
 }
-.practice-actions { grid-template-columns: 1fr 1fr .73fr; }
-#next { grid-column: 2 / -1; }
+.practice-actions { grid-template-columns: 1fr 88px 1fr .7fr; }
+#playback-rate {
+  background-color: var(--dock);
+  color: var(--mint);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding-inline: 6px;
+  text-align: center;
+}
+#next { grid-column: 3 / -1; }
 .keyboard-tip {
   color: inherit;
   margin-left: 8px;
@@ -323,9 +331,12 @@ dialog::backdrop { background: #02070ecc; }
   .sky::before { top: 5%; left: 5%; }
   .sky::after { bottom: 6%; right: 8%; }
 }
-@media (pointer: coarse), (max-width: 615px) {
+@media (pointer: coarse), (max-width: 660px) {
   .keyboard-tip { display: none; }
-  .practice-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .practice-actions { grid-template-columns: 1fr 80px 1fr .85fr; }
+}
+@media (max-width: 560px) {
+  .practice-actions button { padding-inline: 2px; }
 }
 @media (max-width: 490px) {
   :root { --row: 48px; }
@@ -336,17 +347,23 @@ dialog::backdrop { background: #02070ecc; }
   .picker-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #start { grid-column: 1 / -1; }
   .practice-actions { gap: 6px; }
-  .practice-actions button { padding-inline: 2px; }
   .practice-actions [data-common-game-icon]::before { width: 18px; height: 18px; flex-basis: 18px; margin-right: 3px; }
   .history-controls { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .history-item { padding: 12px; }
   #guide { margin-bottom: 12px; }
+}
+@media (max-width: 430px) {
+  .practice-actions { grid-template-columns: var(--row) 76px 1fr .86fr; }
+  #replay span { display: none; }
+  #replay::before { width: 24px; height: 24px; flex-basis: 24px; margin: 0; }
+  #playback-rate { padding-inline: 2px; }
 }
 @media (max-width: 360px) {
   body { padding-inline: 7px; }
   main { padding: 12px; }
   #menu { grid-template-columns: 1.22fr 1fr; }
   .practice-actions button, .panel-actions button { font-size: .83rem; }
+  .practice-actions :is([type="submit"], #skip)::before { display: none; }
 }
 @media (max-height: 620px) {
   body { padding-block: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-bottom)); }

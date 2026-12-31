@@ -1,4 +1,6 @@
-# SPACE-APP 44.94.0
+# SPACE-APP 0.0.2
+
+[Dictation Practice · Chọn tốc độ nghe](docs/architecture-delta-0.0.2.md)
 
 [Bộ logo 8-bit cho năm ứng dụng học tập](docs/architecture-delta-44.94.0.md)
 

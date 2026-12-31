@@ -5,10 +5,10 @@
   <meta name="theme-color" content="#091425">
   <title>Dictation Practice | Listening practice</title>
   <link rel="preload" as="image" href="../../suite/wave/space-app.webp" fetchpriority="high">
-  <link rel="preload" as="script" href="../../suite/js/app-wave.js?v=0.0.1-3e15ff0bf9">
-  <link rel="stylesheet" href="../../suite/css/loader.css?v=0.0.1-43e5f2c566">
-  <link rel="stylesheet" href="../../suite/css/app-wave.css?v=0.0.1-7af552ceea">
-  <script defer src="../../js/features/loading.js?v=0.0.1-b12f63757e"></script>
+  <link rel="preload" as="script" href="../../suite/js/app-wave.js?v=0.0.2-3e15ff0bf9">
+  <link rel="stylesheet" href="../../suite/css/loader.css?v=0.0.2-43e5f2c566">
+  <link rel="stylesheet" href="../../suite/css/app-wave.css?v=0.0.2-7af552ceea">
+  <script defer src="../../js/features/loading.js?v=0.0.2-b12f63757e"></script>
 </head>
 <body>
   <section id="space-loader" class="startup-loader space-launch" role="status" aria-label="Đang mở Dictation Practice">
@@ -17,16 +17,16 @@
       <div class="app-wave" data-app-wave></div>
     </div>
   </section>
-  <script src="../../suite/js/app-wave.js?v=0.0.1-3e15ff0bf9"></script>
+  <script src="../../suite/js/app-wave.js?v=0.0.2-3e15ff0bf9"></script>
   <!-- The launch screen can paint before application styles and scripts arrive. -->
-  <link rel="stylesheet" href="../../suite/css/game-icons.css?v=0.0.1-18940026b2">
-  <link rel="stylesheet" href="practice.css?v=0.0.1-a3ae17a328">
-  <link rel="stylesheet" href="../../suite/css/volume-bar.css?v=0.0.1-96d0ca4c85">
-  <script src="../../suite/js/effects-volume.js?v=0.0.1-4bdd16f052"></script>
-  <script defer src="../../suite/js/game-menu-audio.js?v=0.0.1-ec6133cc70"></script>
-  <script defer src="i18n.js?v=0.0.1-eb3afdaa31"></script>
-  <script defer src="history.js?v=0.0.1-3054b0037e"></script>
-  <script defer src="practice.js?v=0.0.1-6f5fc9d4cb"></script>
+  <link rel="stylesheet" href="../../suite/css/game-icons.css?v=0.0.2-18940026b2">
+  <link rel="stylesheet" href="practice.css?v=0.0.2-98bb778c39">
+  <link rel="stylesheet" href="../../suite/css/volume-bar.css?v=0.0.2-96d0ca4c85">
+  <script src="../../suite/js/effects-volume.js?v=0.0.2-4bdd16f052"></script>
+  <script defer src="../../suite/js/game-menu-audio.js?v=0.0.2-ec6133cc70"></script>
+  <script defer src="i18n.js?v=0.0.2-51078ae732"></script>
+  <script defer src="history.js?v=0.0.2-3054b0037e"></script>
+  <script defer src="practice.js?v=0.0.2-8aed90a1c6"></script>
   <div class="sky" aria-hidden="true"></div>
   <main data-scene="menu" data-quiet-exercise>
     <header class="masthead">
@@ -91,7 +91,13 @@
         <p id="result" role="status"></p>
         <p id="translation" aria-live="polite" hidden></p>
         <div class="practice-actions">
-          <button type="button" id="replay" data-common-game-icon="sound-on" aria-keyshortcuts="Control" title="Press Ctrl on its own to replay">Replay<kbd class="keyboard-tip">Ctrl</kbd></button>
+          <button type="button" id="replay" data-common-game-icon="sound-on" aria-label="Replay" aria-keyshortcuts="Control" title="Press Ctrl on its own to replay"><span>Replay</span><kbd class="keyboard-tip">Ctrl</kbd></button>
+          <select id="playback-rate" aria-label="Playback speed" title="Playback speed">
+            <option value="0.8">0.8×</option>
+            <option value="0.85">0.85×</option>
+            <option value="0.9">0.9×</option>
+            <option value="1" selected>1×</option>
+          </select>
           <button type="submit" class="primary" data-common-game-icon="check" aria-keyshortcuts="Enter">Check<kbd class="keyboard-tip">Enter</kbd></button>
           <button type="button" id="skip" data-common-game-icon="next">Skip</button>
           <button type="button" id="next" class="primary" data-common-game-icon="next" aria-keyshortcuts="Enter" hidden><span id="next-label">Next sentence</span><kbd class="keyboard-tip">Enter</kbd></button>

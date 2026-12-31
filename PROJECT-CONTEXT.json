@@ -19,7 +19,7 @@
     "recent_space_game": "docs/architecture-delta-44.43.0.md",
     "checks": "package.json",
     "build": "tools/build-suite.py",
-    "recent_suite_update": "docs/architecture-delta-44.94.0.md"
+    "recent_suite_update": "docs/architecture-delta-0.0.2.md"
   },
   "routes": {
     "LexicalSpace | học từ, thư viện, hồ sơ": [
@@ -248,16 +248,22 @@
     "SPACE-APP mở trực tiếp từ chín thẻ, bỏ hàng nút lặp. Biểu trưng 8-bit mới cho LexicalSpace và Companion. Phiếu trả lời Listening thu gọn trên điện thoại."
   ],
   "checkpoint": {
-    "version": "0.0.1",
-    "release_date": "2026-12-26",
-    "updated_at": "2026-12-26T09:53:00+07:00",
+    "version": "0.0.2",
+    "release_date": "2026-12-31",
+    "updated_at": "2026-12-31T20:08:00+07:00",
     "lexical_version": "0.1.0",
     "lexical_updated_at": "2026-12-26T13:59:00+07:00",
-    "cache": "7588ee580156f9",
-    "validation": "335 kiểm thử Node và 15 kiểm thử Python đạt. Tách phiên bản SPACE-APP v0.0.1 và LexicalSpace v0.1.0 kèm ngày giờ, kiểm thử lại cơ chế cycle Cách B 144 từ, tách Practice/Review lên sidebar, xóa Favorites, lưới nút 2x2 và ô nhập 2 dòng.",
+    "cache": "bc495644ebed27",
+    "validation": "337 kiểm thử Node và 15 kiểm thử Python đạt. Chromium kiểm tra tốc độ phát ở 10 chiều rộng và 3 ngôn ngữ, chuyển câu, nghe lại, điều khiển âm lượng, phím tắt và khôi phục lựa chọn.",
     "deployment": "GitHub Pages · SpaceApps · main"
   },
   "recent_changes": [
+    {
+      "version": "0.0.2",
+      "scope": "Dictation Practice · Tốc độ nghe",
+      "note": "Chọn 0,8×, 0,85×, 0,9× hoặc 1× ngay bên cạnh nút Nghe lại. Tốc độ được lưu trên thiết bị và áp dụng cho câu tiếp theo.",
+      "source": "docs/architecture-delta-0.0.2.md"
+    },
     {
       "version": "LexicalSpace 0.1.0 · SPACE-APP 0.0.1",
       "scope": "LexicalSpace · Practice/Review, Cách B, UI 2×2 & phiên bản độc lập",
@@ -281,12 +287,6 @@
       "scope": "SPACE-APP · Âm lượng",
       "note": "Thanh hiệu ứng và thanh bài nghe chiếm toàn bộ chiều cao nút, chỉ hiển thị biểu tượng loa và mức màu. Giữ nhãn cho trình đọc màn hình.",
       "source": "docs/architecture-delta-44.92.0.md"
-    },
-    {
-      "version": "44.91.0",
-      "scope": "SPACE-APP · Thông tin phiên bản",
-      "note": "Trong Cài đặt, hiển thị phiên bản và ngày cập nhật theo ngôn ngữ đã chọn. Dữ liệu gắn với bản cài đặt cả khi ngoại tuyến.",
-      "source": "docs/architecture-delta-44.91.0.md"
     }
   ]
 }

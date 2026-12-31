@@ -32,6 +32,50 @@ async function practice(storage, resume=false) {
   return app;
 }
 
+test('lesson speed changes in place, survives replay and autoplay, and shares settings with volume', async t=>{
+  const {w,el,plays}=await practice({lexical_ui_language:'vi',quick_ears_settings:JSON.stringify({volume:63,fullAnswer:true})});
+  t.after(()=>w.close());
+  const audio=w.document.querySelector('audio'), rate=el('playback-rate');
+  assert.equal(rate.getAttribute('aria-label'),'Tốc độ nghe');
+  assert.deepEqual(Array.from(rate.options,o=>Number(o.value)),[.8,.85,.9,1]);
+  assert.equal(rate.value,'1');
+  audio.currentTime=1.25;
+  for (const speed of [.8,.9,1,.85]) {
+    rate.value=String(speed);
+    rate.dispatchEvent(new w.Event('change',{bubbles:true}));
+    assert.equal(audio.playbackRate,speed);
+    assert.equal(audio.defaultPlaybackRate,speed);
+    assert.equal(audio.currentTime,1.25);
+    assert.equal(audio.preservesPitch,true);
+  }
+  assert.deepEqual(plays,[rows[0].audio]);
+  assert.equal(audio.volume,.63);
+  el('volume').value=0;
+  el('volume').dispatchEvent(new w.Event('input',{bubbles:true}));
+  assert.deepEqual(JSON.parse(w.localStorage.quick_ears_settings),{volume:0,fullAnswer:true,playbackRate:.85});
+  const speeds=[];
+  audio.play=async()=>speeds.push(audio.playbackRate);
+  audio.playbackRate=1;
+  el('replay').click();
+  el('skip').click();
+  assert.deepEqual(speeds,[.85,.85]);
+  assert.equal(audio.src,rows[1].audio);
+  const reopened=await open({quick_ears_settings:w.localStorage.quick_ears_settings});
+  t.after(()=>reopened.w.close());
+  assert.equal(reopened.el('playback-rate').value,'0.85');
+  assert.equal(reopened.w.document.querySelector('audio').playbackRate,.85);
+  assert.ok(reopened.w.document.querySelector('audio').muted);
+  assert.ok(reopened.el('full-answer').checked);
+});
+
+test('unsupported saved speeds fall back to normal without discarding other preferences',async t=>{
+  const {w,el}=await practice({quick_ears_settings:JSON.stringify({playbackRate:1.1,volume:27})});
+  t.after(()=>w.close());
+  assert.equal(el('playback-rate').value,'1');
+  assert.equal(w.document.querySelector('audio').playbackRate,1);
+  assert.equal(w.document.querySelector('audio').volume,.27);
+});
+
 test('autoplay and Enter operate on one sentence; a solved draft cannot be skipped after reopening', async t=>{
   const app=await practice({lexical_ui_language:'vi'});
   t.after(()=>app.w.close());
